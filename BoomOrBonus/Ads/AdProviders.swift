@@ -45,11 +45,17 @@ struct AdServices {
     static let none = AdServices()
 
     /// The app's services: the real managers, or (Debug) nothing / the mock when ads are suppressed.
+    /// Remove-ads owners get no interstitial and no banners; the rewarded ad stays (it is opt-in).
     @MainActor
     static func current() -> AdServices {
         #if DEBUG
         if AdConfig.suppressed { return AdServices(mockRewarded: true) }
         #endif
+        if PurchaseManager.adsRemovedCached {
+            return AdServices(rewarded: RewardedAdManager.shared,
+                              interstitial: nil,
+                              bannersEnabled: false)
+        }
         return AdServices(rewarded: RewardedAdManager.shared,
                           interstitial: InterstitialAdManager.shared,
                           bannersEnabled: true)

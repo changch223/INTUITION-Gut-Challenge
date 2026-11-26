@@ -39,6 +39,7 @@ final class InterstitialAdManager: NSObject, InterstitialAdProviding, FullScreen
     }
 
     func load() {
+        guard !PurchaseManager.adsRemovedCached else { return }     // remove-ads owners never load one
         guard ConsentManager.shared.canRequestAds, AdConfig.interstitialConfigured, ad == nil, !isLoading else { return }
         isLoading = true
         InterstitialAd.load(with: AdConfig.interstitial, request: Request()) { [weak self] loaded, error in
@@ -80,6 +81,7 @@ final class InterstitialAdManager: NSObject, InterstitialAdProviding, FullScreen
     }
 
     func show(completion: @escaping (Bool) -> Void) {
+        if PurchaseManager.adsRemovedCached { completion(false); return }
         if self.completion != nil, released {          // an earlier presentation timed out and never appeared
             self.completion = nil
             presenting = nil

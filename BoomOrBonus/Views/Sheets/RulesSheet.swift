@@ -26,6 +26,7 @@ struct RulesSheet: View {
     let close: () -> Void
 
     @State private var confirming = false
+    @StateObject private var purchases = PurchaseManager.shared
 
     var body: some View {
         SheetScaffold {
@@ -67,6 +68,8 @@ struct RulesSheet: View {
                 SheetLabel(text: Text("破關之後"))
                 SheetBody(text: Text("可以接著打無盡關卡，沒有終點，每 2 關一個魔王，看能撐到第幾關。破關也會解鎖下一個難度，共六級，點上方的日期或難度標籤切換。")
                     + (deepest > Rules.STAGES ? Text("你的無盡紀錄：第 \(deepest + 1) 關。") : Text(verbatim: "")))
+
+                storeSection
             }
         } footer: {
             // Pinned outside the scroll area so the confirmation can never be clipped (iPhone SE).
@@ -74,6 +77,45 @@ struct RulesSheet: View {
                 confirmation
             } else {
                 buttons
+            }
+        }
+    }
+
+    // MARK: Store (remove ads)
+
+    /// The remove-ads purchase lives at the end of the rules list: one non-consumable, bought once.
+    /// The price comes from StoreKit (`displayPrice`); until the product loads, the button stays disabled.
+    @ViewBuilder
+    private var storeSection: some View {
+        SheetLabel(text: Text(verbatim: String(localized: "store.removeAds", defaultValue: "去除廣告")))
+        SheetBody(text: Text(verbatim: String(localized: "store.removeAds.desc", defaultValue: "移除結算前的插頁廣告，以及商店與結算頁的橫幅廣告。失敗時「看廣告續關」是自選的，不受影響。")))
+        if purchases.adsRemoved {
+            SheetBody(text: Text(verbatim: String(localized: "store.removeAds.done", defaultValue: "已購買，廣告已移除。謝謝你的支持！")))
+                .accessibilityIdentifier("store.done")
+        } else {
+            HStack(spacing: 8) {
+                Button {
+                    Task { await purchases.buyRemoveAds() }
+                } label: {
+                    if let price = purchases.product?.displayPrice {
+                        Text(verbatim: String(localized: "store.removeAds", defaultValue: "去除廣告") + " " + price)
+                    } else {
+                        Text(verbatim: String(localized: "store.removeAds", defaultValue: "去除廣告"))
+                    }
+                }
+                .disabled(purchases.purchasing || purchases.product == nil)
+                .accessibilityIdentifier("store.buy")
+                Button {
+                    Task { await purchases.restore() }
+                } label: {
+                    Text(verbatim: String(localized: "store.restore", defaultValue: "恢復購買"))
+                }
+                .accessibilityIdentifier("store.restore")
+            }
+            .buttonStyle(SheetButtonStyle(height: 42))
+            if purchases.purchaseFailed {
+                SheetBody(text: Text(verbatim: String(localized: "store.failed", defaultValue: "購買沒有完成，請稍後再試。")))
+                    .accessibilityIdentifier("store.failed")
             }
         }
     }

@@ -13,12 +13,14 @@ struct GameScreen: View {
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.scenePhase) private var scenePhase
+    @StateObject private var purchaseManager = PurchaseManager.shared
     /// The banner strip's measured height (it is taken off the space the sheet may use); 73 until measured.
     @State private var bannerHeight: CGFloat = AdBannerStrip.estimatedHeight
 
     /// Space the sheet gives up: only while the strip really draws something (no consent yet, or a failed load, takes none).
     private var bannerReserve: CGFloat {
-        vm.bannerVisible && ConsentManager.shared.canRequestAds && !AdConfig.suppressed ? bannerHeight : 0
+        vm.bannerVisible && !purchaseManager.adsRemoved
+            && ConsentManager.shared.canRequestAds && !AdConfig.suppressed ? bannerHeight : 0
     }
 
     init() {
@@ -118,7 +120,10 @@ struct GameScreen: View {
         .onChange(of: vm.toast) { _, toast in
             if let toast { AccessibilityNotification.Announcement(toast.text).post() }
         }
-        .task { ConsentManager.shared.start() }      // UMP consent, then the ads SDK; never blocks the game
+        .task {
+            ConsentManager.shared.start()            // UMP consent, then the ads SDK; never blocks the game
+            PurchaseManager.shared.start()           // StoreKit: product + entitlement for the remove-ads purchase
+        }
         .preferredColorScheme(.dark)
         .statusBarHidden(false)
         .navigationBarHidden(true)
