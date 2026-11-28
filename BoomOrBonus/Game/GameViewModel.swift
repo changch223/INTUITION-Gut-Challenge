@@ -112,6 +112,9 @@ final class GameViewModel {
     private(set) var difficultyReturn: Sheet?
     /// 02 §7: the coach mark step being shown (0-based), nil when the onboarding is not running.
     private(set) var coachStep: Int?
+    /// Set when the run that just finished earned a review ask (ReviewPrompter said yes).
+    /// The game screen shows the prompt when the result sheet opens, then calls `reviewPromptShown()`.
+    private(set) var reviewWanted = false
 
     /// Flat price of 「換一批」 at every difficulty (01 §11).
     static let rerollCost = 1
@@ -719,6 +722,9 @@ final class GameViewModel {
 
     // MARK: - Result sheet and the interstitial (02 §12)
 
+    /// The game screen showed the review prompt for the finished run; the flag is spent.
+    func reviewPromptShown() { reviewWanted = false }
+
     /// One interstitial per this many finished runs.
     static let interstitialEvery = 3
 
@@ -977,12 +983,16 @@ final class GameViewModel {
         ensureRecordBase()
         if !run.statsCounted {
             let six = run.marks.prefix(Rules.STAGES)
+            let won = DailyRecord.isWin(run.marks)
             stats.countRun(mode: run.mode, lv: run.lv,
-                           won: DailyRecord.isWin(run.marks),
+                           won: won,
                            allSuper: six.count == Rules.STAGES && six.allSatisfy { $0 == 2 },
                            abandoned: run.abandoned,
                            blessings: BlessingID.allCases.filter { run.has($0) })
             run.statsCounted = true
+            // A clear (free play or the daily challenge) is the one good moment to ask for a review;
+            // ReviewPrompter decides whether this clear is the one (3+ clears, 60+ days since the last).
+            if won && ReviewPrompter.recordClear() { reviewWanted = true }
         }
         stats.raiseBest(mode: run.mode, lv: run.lv, total: run.total)
         let cleared = run.marks.filter { $0 > 0 }.count

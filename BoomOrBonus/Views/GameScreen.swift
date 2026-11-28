@@ -6,12 +6,14 @@
 //  this view only lays the pieces out and shows the sheets / toast / mock ad on top.
 //
 
+import StoreKit
 import SwiftUI
 
 struct GameScreen: View {
     @State private var vm: GameViewModel
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.requestReview) private var requestReview
     @Environment(\.scenePhase) private var scenePhase
     /// The banner strip's measured height (it is taken off the space the sheet may use); 73 until measured.
     @State private var bannerHeight: CGFloat = AdBannerStrip.estimatedHeight
@@ -117,6 +119,14 @@ struct GameScreen: View {
         .animation(.easeOut(duration: 0.25), value: vm.adPlaying)
         .onChange(of: vm.toast) { _, toast in
             if let toast { AccessibilityNotification.Announcement(toast.text).post() }
+        }
+        .onChange(of: vm.sheet) { _, sheet in
+            // The review ask belongs on the result sheet of a cleared run, once any interstitial
+            // before it has closed (the sheet only becomes .result after the ad is gone).
+            if sheet == .result, vm.reviewWanted {
+                vm.reviewPromptShown()
+                requestReview()
+            }
         }
         .task { ConsentManager.shared.start() }      // UMP consent, then the ads SDK; never blocks the game
         .preferredColorScheme(.dark)
