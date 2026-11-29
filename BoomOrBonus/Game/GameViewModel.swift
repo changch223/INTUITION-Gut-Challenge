@@ -213,6 +213,7 @@ final class GameViewModel {
             let mode = store.data.mode ?? defaultMode
             if var restored = store.restorableRun(mode, today: day) {
                 if restored.day == 0 { restored.day = day }     // saved before runs carried a day
+                restored.coins = CoinWallet.shared.balance     // one wallet across modes and runs
                 initial = restored
             } else {
                 initial = Self.makeRun(mode: mode, seed: nil, lv: nil, data: store.data, day: day, randomSeed: randomSeed)
@@ -317,6 +318,9 @@ final class GameViewModel {
             r = GameEngine.newRun(seed: seed ?? randomSeed(), lv: lv ?? startLevel(data), mode: .free)
         }
         r.day = day
+        // The wallet carries over between runs: every new run starts from the persistent
+        // balance (Store/CoinWallet.swift), and its earns and spends sync back at save points.
+        r.coins = CoinWallet.shared.balance
         return r
     }
 
@@ -401,6 +405,7 @@ final class GameViewModel {
         let v0 = run.value
         let tgt = GameEngine.target(run)
         let first = isFirstPick
+        pullWalletCoins()
         let ev = GameEngine.pickCard(&run, index: i)
         let stats = recordPick(ev)          // written together with the run below, in one save
 
@@ -473,6 +478,7 @@ final class GameViewModel {
             isLocked = false
             return
         }
+        pullWalletCoins()
         if GameEngine.canClear(run) {
             await performClear()
         } else {
@@ -501,6 +507,7 @@ final class GameViewModel {
             return
         }
         isLocked = true
+        pullWalletCoins()     // before the reward lands, so the save below cannot overwrite a purchase
         GameEngine.clearStage(&run)
         settleClear()
         let stats = recordStageClear()
@@ -645,6 +652,7 @@ final class GameViewModel {
     func endRun() {
         if refreshDay() { return }
         guard sheet == .fail, run.phase == .play, !adPlaying else { return }
+        pullWalletCoins()
         GameEngine.failStage(&run)
         finishRun()
         presentResult()
@@ -833,6 +841,7 @@ final class GameViewModel {
         reveal = nil
         if var restored = store.restorableRun(new, today: day) {
             if restored.day == 0 { restored.day = day }
+            restored.coins = CoinWallet.shared.balance     // the other mode's run adopts the shared balance
             run = restored
         } else {
             run = Self.makeRun(mode: new, seed: nil, lv: nil, data: store.data, day: day, randomSeed: randomSeed)
@@ -872,11 +881,13 @@ final class GameViewModel {
     func openRules() {
         if refreshDay() { return }
         guard sheet == nil, canInteract else { return }
+        pullWalletCoins()     // the store section below shows (and tops up from) the wallet
         sheet = .rules
     }
 
     func closeRules() {
         guard sheet == .rules else { return }
+        pullWalletCoins()     // adopt any pack bought while the sheet was up
         sheet = nil
     }
 
@@ -892,6 +903,7 @@ final class GameViewModel {
     func abandon() {
         if refreshDay() { return }
         guard run.phase == .play, !isLocked, !adPlaying, sheet == nil || sheet == .rules else { return }
+        pullWalletCoins()
         let mode = run.mode, lv = run.lv
         if mode == .daily || runInProgress {
             GameEngine.failStage(&run)
@@ -912,6 +924,7 @@ final class GameViewModel {
     /// together with the run itself. Calling it again for the same run (endless ending after a clear) does not
     /// count the run again: it only refreshes total, marks, the best totals and the records.
     private func finishRun(stats pending: Stats? = nil) {
+        CoinWallet.shared.sync(to: run.coins)     // finishRun writes the run itself, not through save()
         var stats = pending ?? store.data.stats
         var record: DailyRecord?
         if run.mode == .daily {
@@ -1195,7 +1208,17 @@ final class GameViewModel {
 
     // MARK: - Side effects
 
+    /// Coins credited to the wallet outside the run's own flow (a coin-pack purchase, including
+    /// one delivered through `Transaction.updates` while playing) are adopted into the run here.
+    /// Only called at points where the run has not mutated its coins since the last save, so the
+    /// wallet can only be ahead, never behind a spend that has not synced yet.
+    private func pullWalletCoins() {
+        let balance = CoinWallet.shared.balance
+        if run.coins != balance { run.coins = balance }
+    }
+
     private func save(stats: Stats? = nil) {
+        CoinWallet.shared.sync(to: run.coins)     // the wallet follows every earn and spend
         let snapshot = run
         store.update {
             if let stats { $0.stats = stats }

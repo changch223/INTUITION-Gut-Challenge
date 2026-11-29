@@ -27,6 +27,7 @@ struct RulesSheet: View {
 
     @State private var confirming = false
     @StateObject private var purchases = PurchaseManager.shared
+    @StateObject private var wallet = CoinWallet.shared
 
     var body: some View {
         SheetScaffold {
@@ -117,6 +118,41 @@ struct RulesSheet: View {
                 SheetBody(text: Text(verbatim: String(localized: "store.failed", defaultValue: "購買沒有完成，請稍後再試。")))
                     .accessibilityIdentifier("store.failed")
             }
+        }
+        coinStoreSection
+    }
+
+    // MARK: Store (coin packs)
+
+    /// Coin packs sit under the remove-ads offer. The balance shown is the wallet's; a verified
+    /// purchase credits it at once (PurchaseManager -> CoinWallet), and the run adopts the new
+    /// balance when this sheet closes. Prices come from StoreKit (`displayPrice`); until a pack's
+    /// product loads (or exists in App Store Connect), its button stays disabled.
+    @ViewBuilder
+    private var coinStoreSection: some View {
+        SheetLabel(text: Text(verbatim: String(localized: "store.coins", defaultValue: "金幣")))
+        SheetBody(text: Text(verbatim: String(localized: "store.coins.desc", defaultValue: "金幣會保留在錢包裡，下一局也能用。在商店可以買祝福和道具。")))
+        SheetBody(text: Text(verbatim: String(localized: "store.coins.balance", defaultValue: "錢包餘額")) + Text(verbatim: " $\(wallet.balance)"))
+            .accessibilityIdentifier("store.coins.balance")
+        VStack(spacing: 8) {
+            ForEach(PurchaseManager.coinPacks) { pack in
+                Button {
+                    Task { await purchases.buyCoinPack(pack) }
+                } label: {
+                    if let price = purchases.coinProduct(pack)?.displayPrice {
+                        Text(verbatim: "$\(pack.coins) · " + price)
+                    } else {
+                        Text(verbatim: "$\(pack.coins)")
+                    }
+                }
+                .disabled(purchases.purchasing || purchases.coinProduct(pack) == nil)
+                .accessibilityIdentifier("store.coins.buy.\(pack.coins)")
+            }
+        }
+        .buttonStyle(SheetButtonStyle(height: 42))
+        if purchases.purchaseFailed {
+            SheetBody(text: Text(verbatim: String(localized: "store.failed", defaultValue: "購買沒有完成，請稍後再試。")))
+                .accessibilityIdentifier("store.coins.failed")
         }
     }
 
