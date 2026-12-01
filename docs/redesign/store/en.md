@@ -6,17 +6,17 @@ Source of truth for copy is zh-Hant (docs/redesign/README.md). Lengths are check
 
 Intuition++
 
-## Subtitle (28/30)
+## Subtitle (25/30)
 
-Pick a card. Trust your gut.
+A daily card game of guts
 
 ## Promotional text (169/170)
 
 Every card shows how dangerous it is: play it safe, or gamble big? Six stages, build-your-own Blessings, and a Daily Challenge with one deck a day. How good is your gut?
 
-## Keywords (92/100 bytes)
+## Keywords (83/100 bytes)
 
-luck,card,pick,odds,risk,daily,challenge,strategy,roguelike,puzzle,casual,quick,gamble,brain
+intuition,card,game,daily,challenge,deck,luck,strategy,boss,gamble,roguelike,puzzle
 
 ## Description (1849/4000)
 

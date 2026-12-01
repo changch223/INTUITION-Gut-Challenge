@@ -8,15 +8,15 @@ Source of truth for copy is zh-Hant (docs/redesign/README.md). Lengths are check
 
 ## Subtitle (13/30)
 
-2択カードで直感力を試そう
+直感で勝負するカードゲーム
 
 ## Promotional text (81/170)
 
 カードには危険度が表示されています。安全に稼ぐか、大きく賭けるか？6ステージ、祝福の組み合わせ、毎日1デッキのデイリーチャレンジ。あなたの直感はどこまで通用する？
 
-## Keywords (94/100 bytes)
+## Keywords (91/100 bytes)
 
-直感,運,カード,2択,確率,ローグライク,デイリー,戦略,パズル,暇つぶし
+直感,カード,ゲーム,運,デイリー,チャレンジ,戦略,ボス,2択,暇つぶし
 
 ## Description (876/4000)
 
