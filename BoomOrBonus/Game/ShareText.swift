@@ -8,12 +8,22 @@
 //    第 3 次挑戰破關 · 總分 682
 //    🟩🟨🟩🟩🟨🟩
 //
+//    #INTUITION
+//    https://intuition-gut.site
+//
 //  🟩 cleared, 🟨 stretch, 🟥 failed, ⬜ not reached (endless stages extend the row).
+//
+//  The footer is language-neutral on purpose: the same pasted text is shared
+//  from all six locales, and the hashtag matches the SNS posts (#INTUITION).
+//  The site links onward to the App Store, so a reader can install in one tap.
 //
 
 import Foundation
 
 enum ShareText {
+    /// Hashtag + site link appended to every shared result, so a pasted
+    /// result can turn a reader into an install (02-screens-ux.md §5.2).
+    static let footer = "#INTUITION\nhttps://intuition-gut.site"
     static func marksLine(_ marks: [Int]) -> String {
         (0..<max(Rules.STAGES, marks.count)).map { i -> String in
             guard i < marks.count else { return "⬜" }
@@ -48,6 +58,6 @@ enum ShareText {
         if cleared > Rules.STAGES { result += String(localized: "，無盡 +\(cleared - Rules.STAGES) 關") }
         result += " · " + String(localized: "總分 \(Fmt.int(run.total))")
 
-        return head + "\n" + result + "\n" + marksLine(run.marks)
+        return head + "\n" + result + "\n" + marksLine(run.marks) + "\n\n" + Self.footer
     }
 }
