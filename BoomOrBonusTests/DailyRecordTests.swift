@@ -284,21 +284,21 @@ final class DailyRecordTests: XCTestCase {
     func testDailyWinShareTextMatchesTheSpecExample() {
         var r = run(attempt: 3, marks: [1, 2, 1, 1, 2, 1], total: 682)
         r.phase = .win
-        XCTAssertEqual(ShareText.make(r), "INTUITION++ 11/16 今日挑戰\n第 3 次挑戰破關 · 總分 682\n🟩🟨🟩🟩🟨🟩")
+        XCTAssertEqual(ShareText.make(r), "INTUITION++ 11/16 今日挑戰\n第 3 次挑戰破關 · 總分 682\n🟩🟨🟩🟩🟨🟩\n\n#INTUITION\nhttps://intuition-gut.site")
     }
 
     func testDailyFailShareText() {
         var r = run(attempt: 2, marks: [1, 2, 0], total: 1234)
         r.stage = 3
         r.phase = .over
-        XCTAssertEqual(ShareText.make(r), "INTUITION++ 11/16 今日挑戰\n第 2 次挑戰，止步第 3 關 · 總分 1,234\n🟩🟨🟥⬜⬜⬜")
+        XCTAssertEqual(ShareText.make(r), "INTUITION++ 11/16 今日挑戰\n第 2 次挑戰，止步第 3 關 · 總分 1,234\n🟩🟨🟥⬜⬜⬜\n\n#INTUITION\nhttps://intuition-gut.site")
     }
 
     func testEndlessMarksExtendTheRow() {
         var r = run(attempt: 1, marks: six + [1, 0], total: 900)
         r.stage = 8
         r.phase = .over
-        XCTAssertEqual(ShareText.make(r), "INTUITION++ 11/16 今日挑戰\n第 1 次挑戰破關，無盡 +1 關 · 總分 900\n🟩🟨🟩🟩🟨🟩🟩🟥")
+        XCTAssertEqual(ShareText.make(r), "INTUITION++ 11/16 今日挑戰\n第 1 次挑戰破關，無盡 +1 關 · 總分 900\n🟩🟨🟩🟩🟨🟩🟩🟥\n\n#INTUITION\nhttps://intuition-gut.site")
     }
 
     func testFreeShareTexts() {
@@ -307,19 +307,19 @@ final class DailyRecordTests: XCTestCase {
         r.marks = six
         r.total = 500
         r.phase = .win
-        XCTAssertEqual(ShareText.make(r), "INTUITION++ 11/16 自由練習 · 進階\n六關全破 · 總分 500\n🟩🟨🟩🟩🟨🟩")
+        XCTAssertEqual(ShareText.make(r), "INTUITION++ 11/16 自由練習 · 進階\n六關全破 · 總分 500\n🟩🟨🟩🟩🟨🟩\n\n#INTUITION\nhttps://intuition-gut.site")
         r.marks = [1, 0]
         r.stage = 2
         r.phase = .over
-        XCTAssertEqual(ShareText.make(r), "INTUITION++ 11/16 自由練習 · 進階\n止步第 2 關 · 總分 500\n🟩🟥⬜⬜⬜⬜")
+        XCTAssertEqual(ShareText.make(r), "INTUITION++ 11/16 自由練習 · 進階\n止步第 2 關 · 總分 500\n🟩🟥⬜⬜⬜⬜\n\n#INTUITION\nhttps://intuition-gut.site")
         r.marks = six + [1, 1, 0]
         r.stage = 9
-        XCTAssertEqual(ShareText.make(r), "INTUITION++ 11/16 自由練習 · 進階\n無盡模式打到第 9 關，無盡 +2 關 · 總分 500\n🟩🟨🟩🟩🟨🟩🟩🟩🟥")
+        XCTAssertEqual(ShareText.make(r), "INTUITION++ 11/16 自由練習 · 進階\n無盡模式打到第 9 關，無盡 +2 關 · 總分 500\n🟩🟨🟩🟩🟨🟩🟩🟩🟥\n\n#INTUITION\nhttps://intuition-gut.site")
     }
 
     func testAbandonedZeroPickRunShareText() {
         var r = run(attempt: 1, marks: [0], total: 0)
         r.phase = .over
-        XCTAssertEqual(ShareText.make(r), "INTUITION++ 11/16 今日挑戰\n第 1 次挑戰，止步第 1 關 · 總分 0\n🟥⬜⬜⬜⬜⬜")
+        XCTAssertEqual(ShareText.make(r), "INTUITION++ 11/16 今日挑戰\n第 1 次挑戰，止步第 1 關 · 總分 0\n🟥⬜⬜⬜⬜⬜\n\n#INTUITION\nhttps://intuition-gut.site")
     }
 }
