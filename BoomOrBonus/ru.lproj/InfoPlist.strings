@@ -6,3 +6,4 @@
 //
 
 "CFBundleDisplayName" = "Интуиция++";
+"NSPhotoLibraryAddUsageDescription" = "Сохраняет картинку с результатом, когда вы выбираете «Сохранить изображение».";

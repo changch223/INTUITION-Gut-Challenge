@@ -33,7 +33,9 @@ Ads are from Google AdMob: a banner in the shop and result screens, an interstit
 
 The "Gut Score" compares the player's draws with the odds printed on the cards, for entertainment. There is no betting, no prize and no real money involved.
 
-Notifications are optional: the app asks only after the player taps "Remind me".
+Notifications are optional: the app asks only after the player taps "Remind me" (result screen) or "Turn on reminder" (? panel).
+
+Photos: the app never reads the photo library. Add-only permission is requested by iOS only if the player picks "Save Image" in the share sheet.
 
 ## Screenshots
 

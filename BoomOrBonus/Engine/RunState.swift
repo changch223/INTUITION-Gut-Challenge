@@ -104,7 +104,7 @@ struct RunState: Codable, Equatable {
     /// The rated picks of this run (Gut.swift). nil = not rated: a deck the player has seen before, or a run
     /// started by a version without the gut score.
     var gut: [GutPick]? = nil
-    /// The run's entry in SaveData.gut, so an endless ending updates it instead of adding a second one.
+    /// The run's entry in SaveData.gut, so an endless ending does not add a second one.
     var gutEntry: Int? = nil
 
     /// Stack count of a blessing (0 if not owned).

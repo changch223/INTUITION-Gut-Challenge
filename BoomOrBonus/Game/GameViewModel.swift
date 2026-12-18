@@ -213,6 +213,8 @@ final class GameViewModel {
                 $0.runsSinceInterstitial = max(0, hooks.adCounter ?? 0)
                 if hooks.adCounter != nil { $0.stats.runs = Self.interstitialGraceRuns }
                 if let seed = hooks.stats { Self.seedStats(&$0, kind: seed, today: today()) }
+                // A rated daily run is today's first try, so the sample history must not have one yet.
+                if hooks.daily, hooks.gut != nil { $0.daily[today()] = nil }
             }
             let day = today()
             var r = Self.makeRun(mode: hooks.daily ? .daily : .free, seed: launchSeed, lv: hooks.lv ?? 0,
@@ -472,9 +474,10 @@ final class GameViewModel {
         }
     }
 
-    /// Adds the pick to the run's 直覺力, unless the answer was already showing.
+    /// Adds the pick to the run's 直覺力, unless the answer was already showing. The reading is final once the six
+    /// stages are cleared: endless is extra play, and must not take back a best score or the theme it opened.
     private func rateGut(_ card: Card, other: Card) {
-        guard run.gut != nil, !run.peekArmed else { return }
+        guard run.gut != nil, !run.endless, !run.peekArmed else { return }
         run.gut?.append(GutPick(p: card.p, boom: card.boom, bold: card.fog || other.fog ? nil : card.danger > other.danger))
     }
 
@@ -976,7 +979,7 @@ final class GameViewModel {
 
     // MARK: - 直覺力
 
-    /// The gut history with this run's reading in it. A run that goes on into endless updates its own entry.
+    /// The gut history with this run's reading in it. A run that goes on into endless keeps its one entry.
     private func loggedGut() -> [GutEntry] {
         var log = store.data.gut
         guard !run.abandoned, let reading = run.gut.flatMap(Gut.read) else { gutIsBest = false; return log }

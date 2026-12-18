@@ -72,7 +72,8 @@ final class PurchaseManager: ObservableObject {
     }
 
     func loadProduct() async {
-        product = try? await Product.products(for: [Self.removeAdsID]).first
+        // A failed load never takes away a product that another load already brought.
+        if let loaded = try? await Product.products(for: [Self.removeAdsID]).first { product = loaded }
     }
 
     /// The offer came on screen: old messages go, and a product that failed to load at launch is tried again.

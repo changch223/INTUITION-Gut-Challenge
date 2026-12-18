@@ -2,7 +2,8 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-    
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Saves your result picture when you choose "Save Image".</string>
 	<key>GADApplicationIdentifier</key>
 	<string>ca-app-pub-9275380963550837~9068114885</string>
 	<key>SKAdNetworkItems</key>

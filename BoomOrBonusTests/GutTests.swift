@@ -122,11 +122,15 @@ final class GutTests: XCTestCase {
         XCTAssertEqual(s.data.gut, [])
     }
 
-    func testEndlessUpdatesTheRunsEntryInsteadOfAddingOne() async {
+    func testEndlessNeverChangesTheReadingOfTheClearedRun() async throws {
         var h = DebugHooks(); h.stage = 6; h.shop = true; h.gut = "high"
         let s = SaveStore(url: nil)
         let vm = makeVM(s, seed: 1, hooks: h)
         XCTAssertEqual(s.data.gut.count, 1)
+        let cleared = try XCTUnwrap(s.data.gut.first?.score)
+        XCTAssertGreaterThanOrEqual(cleared, 90)
+        let rated = vm.run.gut
+        XCTAssertTrue(Skin.sakura.isEarned(stats: s.data.stats, daily: s.data.daily, gut: s.data.gut))
         vm.startEndless()
         vm.nextStage()
         while vm.sheet == nil {
@@ -135,7 +139,9 @@ final class GutTests: XCTestCase {
         }
         if vm.sheet == .fail { vm.endRun() }
         XCTAssertEqual(s.data.gut.count, 1)
-        XCTAssertEqual(s.data.gut.first?.score, vm.run.gut.flatMap(Gut.read)?.score)
+        XCTAssertEqual(s.data.gut.first?.score, cleared)
+        XCTAssertEqual(vm.run.gut, rated)
+        XCTAssertTrue(Skin.sakura.isEarned(stats: s.data.stats, daily: s.data.daily, gut: s.data.gut), "the theme opened by the cleared run stays open")
     }
 
     func testTheFirstReadingIsNotARecordAndAHigherOneIs() {

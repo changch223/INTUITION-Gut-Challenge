@@ -6,3 +6,4 @@
 //
 
 "CFBundleDisplayName" = "天選之人++";
+"NSPhotoLibraryAddUsageDescription" = "選擇「儲存影像」時，把結果圖片存到相片。";

@@ -6,3 +6,4 @@
 //
 
 "CFBundleDisplayName" = "選ばれし者++";
+"NSPhotoLibraryAddUsageDescription" = "「画像を保存」を選んだときに、結果の画像を写真に保存します。";

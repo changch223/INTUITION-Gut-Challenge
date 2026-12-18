@@ -77,7 +77,7 @@ Also from `qa/phase7b-manual-tests.md`: set the phone to each of the six languag
 ## 5. TestFlight and App Review
 
 - [ ] Internal TestFlight: install on at least one device per size class (small iPhone, Pro Max) and repeat section 3.
-- [ ] **App Review notes** (paste into App Store Connect):
+- [ ] **App Review notes** (2.0 only; for 2.1 use the notes in `release-2.1.md`):
       "INTUITION++ is a single player card game. No account or login is needed. The first launch shows a short tutorial.
       The game shows ads from Google AdMob: a banner in the shop and result screens, a rewarded ad that is optional (extra picks after a failed stage)
       and an interstitial between runs. In the EEA / UK a Google UMP consent form appears at first launch; the game is playable while it is shown.

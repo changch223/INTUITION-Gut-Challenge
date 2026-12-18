@@ -115,7 +115,7 @@ struct DebugHooks: Equatable {
         if let streak { run.streak = streak }
         if let shield { run.shield = shield }
         if let peeks { run.inventory.peek = peeks }
-        if let gut {
+        if let gut, run.gut != nil {        // like the game: a deck the player has seen is never rated
             let high = gut == "high"
             run.gut = (0..<24).map { i in
                 GutPick(p: high ? (i % 3 == 0 ? 0.6 : 0.42) : 0.2, boom: high ? i % 3 == 1 : i % 3 == 0, bold: high)
