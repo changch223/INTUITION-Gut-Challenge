@@ -56,7 +56,7 @@ Source of truth for copy is zh-Hant (docs/redesign/README.md). Lengths are check
 
 広告が含まれます。買い切りの「広告オフ＋全テーマ」を購入すると、全画面広告とバナー広告が消え、すべてのテーマが使えます。
 
-## What's New in 2.1 (214/4000)
+## What's New in 2.2 (214/4000)
 
 「直感力」が登場しました。
 

@@ -56,7 +56,7 @@ Easy to learn, playable one-handed, a few minutes per run. How strong is your in
 
 Contains ads. An optional one-time purchase removes full-screen and banner ads and opens every theme.
 
-## What's New in 2.1 (478/4000)
+## What's New in 2.2 (478/4000)
 
 Meet your Gut Score.
 

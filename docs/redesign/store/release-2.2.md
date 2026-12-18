@@ -1,4 +1,4 @@
-# Release 2.1 (build 3)
+# Release 2.2 (build 3)
 
 What differs from [release-checklist.md](release-checklist.md), which stays valid for AdMob, privacy and device checks.
 
