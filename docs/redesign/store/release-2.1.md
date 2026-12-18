@@ -37,4 +37,4 @@ Notifications are optional: the app asks only after the player taps "Remind me".
 
 ## Screenshots
 
-Raw screens: `StoreScreenshotsUITests` on an iPhone 17 Pro Max simulator. Captions: `StoreFrameTests`. Output: `screenshots/<locale>/1-gut.png` to `6-themes.png`, 1320 x 2868.
+Raw screens: `StoreScreenshotsUITests` on an iPhone 17 Pro Max simulator. Captions: `StoreFrameTests`. Output: `screenshots/<locale>/1-gut.jpg` to `6-themes.jpg`, 1320 x 2868 (converted to JPEG, quality 93).
