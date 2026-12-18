@@ -170,7 +170,7 @@ struct ResultSheet: View {
     //   win:             [分享] [繼續無盡關卡 (primary)]
     //                    daily: [同一副牌再打] [去自由練習]   free: [挑戰難度「下一級」 或 再來一局] [同一副牌再打]
     //   daily not won:   [分享] [去自由練習]   [再挑戰一次（第 N 次）(primary)]
-    //   free not won:    [分享] [換難度] [同一副牌再打]   [再來一局 (primary)]
+    //   free not won:    [分享] [換難度] [再來一局]   [同一副牌再打 (primary)]
 
     /// A one-line nudge with its button.
     private func prompt(_ text: Text, button: Text, id: String, action: @escaping () -> Void) -> some View {
@@ -269,15 +269,14 @@ struct ResultSheet: View {
                 Button("換難度", action: actions.changeLevel)
                     .buttonStyle(SheetButtonStyle())
                     .accessibilityIdentifier("result.changeLevel")
-                Button("同一副牌再打", action: actions.sameDeck)
+                Button("再來一局", action: actions.newRun)
                     .buttonStyle(SheetButtonStyle())
-                    .accessibilityIdentifier("result.retry")
+                    .accessibilityIdentifier("result.new")
             }
             .padding(.top, 4)
-            // A new deck is the main way on: it is the one that gives a new 直覺力.
-            Button("再來一局", action: actions.newRun)
+            Button("同一副牌再打", action: actions.sameDeck)
                 .buttonStyle(SheetButtonStyle(primary: true))
-                .accessibilityIdentifier("result.new")
+                .accessibilityIdentifier("result.retry")
         }
     }
 

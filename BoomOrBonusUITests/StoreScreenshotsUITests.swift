@@ -2,13 +2,13 @@
 //  StoreScreenshotsUITests.swift
 //  BoomOrBonusUITests
 //
-//  Reproducible App Store screenshots: five per language, from the Debug hooks, with `-noAds` so no test ad UI shows.
+//  Reproducible App Store screenshots: six raw screens per language, from the Debug hooks, with `-noAds` so no test ad UI shows.
 //  Run on an iPhone 17 Pro Max simulator (1320 x 2868, the 6.9" set) after
 //    xcrun simctl status_bar <id> override --time 9:41 --batteryState discharging --batteryLevel 100 --wifiBars 3 --cellularBars 4 --operatorName ''
 //
 //    TEST_RUNNER_STORE_SHOTS=1 TEST_RUNNER_SHOTS_DIR=<dir> xcodebuild test ... -only-testing:BoomOrBonusUITests/StoreScreenshotsUITests
 //
-//  Files: <dir>/<locale>/1-main.png, 2-shop.png, 3-daily-result.png, 4-records.png, 5-boss.png.
+//  Files: <dir>/<locale>/1-gut.png ... 6-themes.png. StoreFrameTests (unit tests) then adds the captions.
 //  Skipped unless TEST_RUNNER_STORE_SHOTS is set, so the normal suites never run it.
 //
 
@@ -30,38 +30,46 @@ final class StoreScreenshotsUITests: XCTestCase {
     func testStoreShotsTraditionalChinese() { shots(LocalizationUITests.locales[4]) }
     func testStoreShotsHongKong() { shots(LocalizationUITests.locales[5]) }
 
+    /// The raw screens. `-skin.chosen` goes through UserDefaults' argument domain, so every shot wears its own theme.
     private func shots(_ l: LocalizationUITests.Loc) {
         loc = l
         let base = ["-seed", "20261116", "-noAds", "-today", "20261116"]
+        func skin(_ name: String) -> [String] { ["-skin.chosen", name] }
 
-        // 1. Main screen in the middle of a run.
-        var app = launch(base + ["-stage", "3", "-value", "31", "-coins", "9", "-streak", "3", "-peeks", "1",
-                                 "-blessings", "cool,hot,snow"])
-        if app.buttons["card.0"].waitForExistence(timeout: 10) { settle(app); shot(app, "1-main") }
+        // 1. The 直覺力 of a won daily challenge.
+        var app = launch(base + skin("cobalt") + ["-daily", "-shop", "-stage", "6", "-gut", "high", "-stats", "sample"])
+        if app.buttons["result.endless"].waitForExistence(timeout: 10) { settle(app); shot(app, "1-gut") }
         app.terminate()
 
-        // 2. Shop.
-        app = launch(base + ["-shop", "-stage", "3", "-coins", "14", "-blessings", "add,cool"])
-        if app.buttons["shop.next"].waitForExistence(timeout: 10) { settle(app); shot(app, "2-shop") }
+        // 2. Main screen in the middle of a run.
+        app = launch(base + skin("sunset") + ["-stage", "3", "-value", "31", "-coins", "9", "-streak", "6", "-peeks", "1",
+                                              "-blessings", "cool,hot,snow"])
+        if app.buttons["card.0"].waitForExistence(timeout: 10) { settle(app); shot(app, "2-main") }
         app.terminate()
 
-        // 3. Daily challenge result with the share text (a win).
-        app = launch(base + ["-daily", "-shop", "-stage", "6", "-blessings", "add,snow,hot"])
-        if app.buttons["result.endless"].waitForExistence(timeout: 10) { settle(app); shot(app, "3-daily-result") }
+        // 3. A boss stage (Fog: one card is hidden).
+        app = launch(base + skin("midnight") + ["-stage", "2", "-value", "14", "-coins", "12", "-streak", "2",
+                                                "-blessings", "cool,hot,eye"])
+        if app.buttons["card.0"].waitForExistence(timeout: 10) { settle(app); shot(app, "3-boss") }
         app.terminate()
 
-        // 4. My records.
-        app = launch(base + ["-stats", "sample"])
+        // 4. Shop.
+        app = launch(base + skin("forest") + ["-shop", "-stage", "3", "-coins", "14", "-blessings", "add,cool"])
+        if app.buttons["shop.next"].waitForExistence(timeout: 10) { settle(app); shot(app, "4-shop") }
+        app.terminate()
+
+        // 5. My records, 6. themes.
+        app = launch(base + skin("sakura") + ["-stats", "sample"])
         if app.buttons["topbar.records"].waitForExistence(timeout: 10) {
             settle(app)
             app.buttons["topbar.records"].tap()
-            if app.buttons["dash.close"].waitForExistence(timeout: 5) { shot(app, "4-records") }
+            if app.buttons["dash.close"].waitForExistence(timeout: 5) { usleep(600_000); shot(app, "5-records") }
+            app.buttons["dash.close"].tap()
+            usleep(600_000)
+            app.buttons["topbar.menu"].tap()
+            if app.buttons["rules.themes"].waitForExistence(timeout: 5) { app.buttons["rules.themes"].tap() }
+            if app.buttons["themes.close"].waitForExistence(timeout: 5) { usleep(600_000); shot(app, "6-themes") }
         }
-        app.terminate()
-
-        // 5. A boss stage (Fog: one card is hidden).
-        app = launch(base + ["-stage", "2", "-value", "14", "-coins", "12", "-streak", "2", "-blessings", "cool,hot,eye"])
-        if app.buttons["card.0"].waitForExistence(timeout: 10) { settle(app); shot(app, "5-boss") }
         app.terminate()
     }
 

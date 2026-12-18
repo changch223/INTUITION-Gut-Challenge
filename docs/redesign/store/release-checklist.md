@@ -1,5 +1,7 @@
 # Release checklist: INTUITION++ 2.0 (build 2)
 
+> 2.1 adds an in-app purchase and new screenshots: see [release-2.1.md](release-2.1.md).
+
 Things only the owner of the accounts can do before submitting. The app itself is feature complete (Phases 1 to 7b).
 
 ## 1. AdMob

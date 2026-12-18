@@ -3,7 +3,7 @@
 name / subtitle <= 30 characters, promotional text <= 170, description and What's New <= 4000,
 keywords <= 100 bytes (UTF-8, commas included). Usage: python3 check-lengths.py"""
 import glob, os, re, sys
-LIM = {"App name": 30, "Subtitle": 30, "Promotional text": 170, "Description": 4000, "What's New in 2.0": 4000}
+LIM = {"App name": 30, "Subtitle": 30, "Promotional text": 170, "Description": 4000, "What's New in 2.1": 4000}
 here = os.path.dirname(os.path.abspath(__file__))
 bad = 0
 for f in sorted(glob.glob(os.path.join(here, "*.md"))):
