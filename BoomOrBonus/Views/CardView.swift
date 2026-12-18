@@ -36,9 +36,11 @@ struct CardView: View {
             .accessibilityHidden(true)
             .background { background }
             .clipShape(RoundedRectangle(cornerRadius: 22))
+            .overlay { burst }
         }
         .buttonStyle(CardPressStyle())
         .scaleEffect(scale)
+        .zIndex(reveal == nil ? 0 : 1)
         .opacity(isDimmed ? 0.35 : 1)
         .animation(reduceMotion ? .easeOut(duration: 0.15) : .spring(response: 0.3, dampingFraction: 0.6),
                    value: reveal)
@@ -46,6 +48,20 @@ struct CardView: View {
         .animation(.easeOut(duration: 0.2), value: isDimmed)
         .onChange(of: isArmed) { _, armed in updateBlink(armed) }
         .accessibilityLabel(accessibilityText)
+    }
+
+    /// A safe pick on a card that was at least as likely to explode as not.
+    private var narrowEscape: Bool { card.p >= 0.5 }
+
+    @ViewBuilder
+    private var burst: some View {
+        if let reveal, !reduceMotion {
+            switch reveal {
+            case .safe: BurstView(kind: .safe(intensity: min(1, card.p / 0.6)), seed: UInt32(card.danger))
+            case .boom: BurstView(kind: .boom, seed: UInt32(card.danger))
+            case .shield, .defuse: BurstView(kind: .shield)
+            }
+        }
     }
 
     private var scale: CGFloat {
@@ -137,7 +153,10 @@ struct CardView: View {
         VStack(spacing: 6) {
             switch r {
             case .safe(let delta):
-                Text("+\(Fmt.int(delta))").font(Theme.number(34)).foregroundStyle(Color(hex: 0x062A20))
+                if narrowEscape {
+                    Text("神迴避！").font(.system(size: 19, weight: .heavy)).foregroundStyle(Color(hex: 0x062A20))
+                }
+                Text("+\(Fmt.int(delta))").font(Theme.number(46)).foregroundStyle(Color(hex: 0x062A20))
             case .boom(let lost):
                 Group {
                     if lost > 0 { Text("爆了 −\(Fmt.int(lost))") } else { Text("爆了") }

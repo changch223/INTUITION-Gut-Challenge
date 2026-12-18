@@ -14,6 +14,7 @@ import SwiftUI
 struct DashboardSheet: View {
     let stats: Stats
     let daily: [Int: DailyRecord]
+    var gut: [GutEntry] = []
     let unlock: Int
     let today: Int
     let hasRecords: Bool
@@ -99,7 +100,7 @@ struct DashboardSheet: View {
             VStack(alignment: .leading, spacing: 10) {
                 switch tab {
                 case .overview:
-                    OverviewTab(stats: data.0, unlock: data.2, broken: showSample ? [] : broken)
+                    OverviewTab(stats: data.0, gut: showSample ? SampleData.gut(today: today) : gut, unlock: data.2, broken: showSample ? [] : broken)
                 case .daily:
                     DailyTab(log: data.1, today: today)
                 case .levels:

@@ -15,6 +15,8 @@ struct ModeSwitch: View {
 
     let mode: Mode
     var enabled = true
+    /// Days in a row with a daily attempt; the flame shows from 2.
+    var playStreak = 0
     var select: (Mode) -> Void = { _ in }
 
     var body: some View {
@@ -34,7 +36,7 @@ struct ModeSwitch: View {
     private func segment(_ m: Mode, title: LocalizedStringKey, id: String) -> some View {
         let selected = mode == m
         return Button { select(m) } label: {
-            Text(title)
+            (Text(title) + Text(verbatim: m == .daily && playStreak >= 2 ? "  🔥\(playStreak)" : ""))
                 .font(.system(size: 14, weight: selected ? .bold : .medium))
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)

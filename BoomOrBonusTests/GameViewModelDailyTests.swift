@@ -556,7 +556,7 @@ final class GameViewModelDailyTests: XCTestCase {
         let expected = ShareText.make(vm.run)
         XCTAssertEqual(UIPasteboard.general.string, expected)
         XCTAssertTrue(expected.hasPrefix("INTUITION++ 11/16 今日挑戰\n第 1 次挑戰，止步第 3 關 · 總分 "))
-        XCTAssertTrue(expected.hasSuffix("🟩🟩🟥⬜⬜⬜"), expected)
+        XCTAssertTrue(expected.hasSuffix("🟩🟩🟥⬜⬜⬜\n\n" + ShareText.footer), expected)
         XCTAssertEqual(vm.toast?.text, "已複製戰績")
         XCTAssertEqual(vm.toast?.overSheet, true)
     }

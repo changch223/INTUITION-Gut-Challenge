@@ -15,9 +15,19 @@ struct ResultSheet: View {
     let deepest: Int
     var nextAttempt = 1          // 「再挑戰一次（第 N 次）」
     var broken: [(id: RecordID, value: Int)] = []     // records this run broke, with their final values
+    var skin = Skin.cobalt
+    var gutIsBest = false
+    var playStreak = 0
+    /// Free play, and today's daily challenge has not been tried yet.
+    var dailyWaiting = false
+    /// An interstitial just played: offer to remove ads.
+    var offersNoAds = false
     let actions: Actions
 
     @State private var copied = false
+    @State private var shareImage: UIImage?
+
+    private var reading: GutReading? { run.abandoned ? nil : run.gut.flatMap(Gut.read) }
 
     struct Actions {
         var sameDeck: () -> Void = {}
@@ -27,6 +37,9 @@ struct ResultSheet: View {
         var playLevel: (Int) -> Void = { _ in }
         var copy: () -> Void = {}
         var free: () -> Void = {}
+        var daily: () -> Void = {}
+        var remind: () -> Void = {}
+        var noAds: () -> Void = {}
     }
 
     /// The seven titles by stages cleared (0...6 and beyond).
@@ -40,22 +53,23 @@ struct ResultSheet: View {
     private var allStretch: Bool { firstSix.count == Rules.STAGES && firstSix.allSatisfy { $0 == 2 } }
     private var stretchCount: Int { firstSix.filter { $0 == 2 }.count }
 
-    private var headline: Text {
-        let head: Text
-        if run.phase == .win {
-            head = Text("六關全破")
-        } else if cleared >= Rules.STAGES {
-            head = Text("無盡模式止步第 \(run.stage) 關")
-        } else {
-            head = Text("止步第 \(run.stage) 關")
-        }
-        return head + Text(" · ")
-            + (run.mode == .daily ? Text("今日挑戰第 \(run.attempt) 次") : Text("難度「\(Rules.difficultyName(run.lv))」"))
+    private var outcome: String {
+        if run.phase == .win { return String(localized: "六關全破") }
+        return cleared >= Rules.STAGES ? String(localized: "無盡模式止步第 \(run.stage) 關") : String(localized: "止步第 \(run.stage) 關")
     }
+
+    private var played: Text {
+        run.mode == .daily ? Text("今日挑戰第 \(run.attempt) 次") : Text("難度「\(Rules.difficultyName(run.lv))」")
+    }
+
+    /// With a 直覺力 card the type below is the verdict, so the headline just says how far the run got;
+    /// without one (a replayed deck) the old title by stages cleared is the headline.
+    private var headline: Text { reading == nil ? Text(verbatim: outcome) + Text(" · ") + played : played }
 
     private var title: String {
         let tiers = Self.tiers
-        return tiers[min(cleared, tiers.count - 1)] + (allStretch ? " · " + String(localized: "全關超標") : "")
+        let name = reading == nil ? tiers[min(cleared, tiers.count - 1)] : outcome
+        return name + (allStretch ? " · " + String(localized: "全關超標") : "")
     }
 
     var body: some View {
@@ -64,13 +78,18 @@ struct ResultSheet: View {
         SheetScaffold {
             list
         } footer: {
-            VStack(spacing: 12) { buttons }
+            VStack(spacing: 10) { buttons }
         }
+        .task { shareImage = ShareCard.render(run, skin: skin) }
     }
 
     private var list: some View {
         VStack(alignment: .leading, spacing: 12) {
             SheetTitle(small: headline, big: Text(verbatim: title))
+
+            if let reading {
+                GutCard(reading: reading, tint: skin.mascot, isBest: gutIsBest)
+            }
 
             Text(Fmt.int(run.total))
                 .font(Theme.number(54))
@@ -84,6 +103,22 @@ struct ResultSheet: View {
 
             SheetBody(text: summary)
                 .accessibilityIdentifier("result.summary")
+
+            if dailyWaiting {
+                prompt(Text("今日挑戰還沒打。全世界同一副牌，只有第一次會算直覺力。"), button: Text("去挑戰"),
+                       id: "result.daily", action: actions.daily)
+            }
+            if run.mode == .daily {
+                if !DailyReminder.shared.isOn {
+                    prompt(playStreak >= 2 ? Text("已經連續挑戰 \(playStreak) 天。明天也提醒你？") : Text("明天會換一副新的牌。要提醒你嗎？"),
+                           button: Text("提醒我"), id: "result.remind", action: actions.remind)
+                } else if playStreak >= 2 {
+                    SheetBody(text: Text("🔥 已經連續挑戰 \(playStreak) 天"))
+                }
+            }
+            if offersNoAds {
+                prompt(Text("不想再看到廣告？買一次就好。"), button: Text("去除廣告"), id: "result.noAds", action: actions.noAds)
+            }
 
             if let lv = run.newlyUnlockedLevel, run.phase == .win {
                 Text("解鎖新難度「\(Rules.difficultyName(lv))」：\(Rules.difficultyDescription(lv))。難度會累加，前面的規則也一起生效。")
@@ -99,14 +134,17 @@ struct ResultSheet: View {
 
             SheetBody(text: blessingsText)
 
+            HStack(alignment: .top, spacing: 8) {
             Text(verbatim: ShareText.make(run))
                 .font(.system(size: 13, design: .monospaced))
                 .foregroundStyle(Theme.sheetText)
                 .textSelection(.enabled)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, 12).padding(.vertical, 9)
-                .background(Theme.sheetButton.opacity(0.7), in: RoundedRectangle(cornerRadius: 12))
                 .accessibilityIdentifier("result.shareText")
+                copyButton
+            }
+            .padding(.leading, 12).padding(.trailing, 8).padding(.vertical, 9)
+            .background(Theme.sheetButton.opacity(0.7), in: RoundedRectangle(cornerRadius: 12))
 
             if run.phase == .win {
                 SheetBody(text: Text("可以帶著金幣、祝福和道具繼續打無盡關卡。無盡關卡沒有終點，每 2 關一個魔王，看能撐到第幾關。"))
@@ -129,18 +167,53 @@ struct ResultSheet: View {
     }
 
     // MARK: Buttons (02 §5.2)
-    //   win:             [複製戰績] [繼續無盡關卡 (primary)]
+    //   win:             [分享] [繼續無盡關卡 (primary)]
     //                    daily: [同一副牌再打] [去自由練習]   free: [挑戰難度「下一級」 或 再來一局] [同一副牌再打]
-    //   daily not won:   [複製戰績] [去自由練習]   [再挑戰一次（第 N 次）(primary)]
-    //   free not won:    [複製戰績] [換難度] [再來一局]   [同一副牌再打 (primary)]
+    //   daily not won:   [分享] [去自由練習]   [再挑戰一次（第 N 次）(primary)]
+    //   free not won:    [分享] [換難度] [同一副牌再打]   [再來一局 (primary)]
+
+    /// A one-line nudge with its button.
+    private func prompt(_ text: Text, button: Text, id: String, action: @escaping () -> Void) -> some View {
+        HStack(spacing: 10) {
+            text.font(.system(size: 13.5, weight: .medium)).foregroundStyle(Theme.sheetText)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            Button(action: action) { button.lineLimit(1) }
+                .buttonStyle(SheetButtonStyle(height: 38)).frame(width: 104)
+                .accessibilityIdentifier(id)
+        }
+        .padding(.leading, 12).padding(.trailing, 8).padding(.vertical, 8)
+        .background(Color(hex: 0xF0F1FA), in: RoundedRectangle(cornerRadius: 12))
+    }
 
     private var copyButton: some View {
         Button {
             copied = true
             actions.copy()
-        } label: { Text(copied ? "已複製" : "複製戰績") }
-            .buttonStyle(SheetButtonStyle())
-            .accessibilityIdentifier("result.copy")
+        } label: {
+            Image(systemName: copied ? "checkmark" : "doc.on.doc").font(.system(size: 15, weight: .semibold))
+                .foregroundStyle(Theme.sheetText).frame(width: 44, height: 44)
+                .background(Theme.sheetBg, in: RoundedRectangle(cornerRadius: 10))
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text(copied ? "已複製" : "複製戰績"))
+        .accessibilityIdentifier("result.copy")
+    }
+
+    /// The system share sheet with the picture, and the text (with the App Store link) as its message.
+    @ViewBuilder
+    private var shareButton: some View {
+        let label = Label { Text("分享").lineLimit(1).minimumScaleFactor(0.6) } icon: { Image(systemName: "square.and.arrow.up") }
+        Group {
+            if let shareImage {
+                ShareLink(item: ShareImage(image: shareImage), message: Text(verbatim: ShareText.make(run)),
+                          preview: SharePreview("INTUITION++", image: Image(uiImage: shareImage))) { label }
+            } else {
+                ShareLink(item: ShareText.make(run)) { label }
+            }
+        }
+        .buttonStyle(SheetButtonStyle())
+        .accessibilityIdentifier("result.share")
     }
 
     private var freeButton: some View {
@@ -153,7 +226,7 @@ struct ResultSheet: View {
     private var buttons: some View {
         if run.phase == .win {
             HStack(spacing: 8) {
-                copyButton
+                shareButton
                 Button("繼續無盡關卡", action: actions.endless)
                     .buttonStyle(SheetButtonStyle(primary: true))
                     .accessibilityIdentifier("result.endless")
@@ -183,7 +256,7 @@ struct ResultSheet: View {
             }
         } else if run.mode == .daily {
             HStack(spacing: 8) {
-                copyButton
+                shareButton
                 freeButton
             }
             .padding(.top, 4)
@@ -192,18 +265,19 @@ struct ResultSheet: View {
                 .accessibilityIdentifier("result.retry")
         } else {
             HStack(spacing: 8) {
-                copyButton
+                shareButton
                 Button("換難度", action: actions.changeLevel)
                     .buttonStyle(SheetButtonStyle())
                     .accessibilityIdentifier("result.changeLevel")
-                Button("再來一局", action: actions.newRun)
+                Button("同一副牌再打", action: actions.sameDeck)
                     .buttonStyle(SheetButtonStyle())
-                    .accessibilityIdentifier("result.new")
+                    .accessibilityIdentifier("result.retry")
             }
             .padding(.top, 4)
-            Button("同一副牌再打", action: actions.sameDeck)
+            // A new deck is the main way on: it is the one that gives a new 直覺力.
+            Button("再來一局", action: actions.newRun)
                 .buttonStyle(SheetButtonStyle(primary: true))
-                .accessibilityIdentifier("result.retry")
+                .accessibilityIdentifier("result.new")
         }
     }
 

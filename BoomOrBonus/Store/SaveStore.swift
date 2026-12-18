@@ -43,10 +43,11 @@ struct SaveData: Codable, Equatable {
     var mode: Mode?                       // the mode the player was last in; nil = never saved (new install)
     var stats = Stats()                   // 03 §4: cumulative numbers and personal records
     var runsSinceInterstitial = 0         // Phase 7: finished runs since the last interstitial (02 §12: one per 3 runs)
+    var gut: [GutEntry] = []              // v2.1: gut scores of the rated runs, oldest first, at most GutHistory.limit
 
     init() {}
 
-    private enum CodingKeys: String, CodingKey { case runs, lastLevel, unlock, deepest, muted, onboardingDone, daily, mode, stats, runsSinceInterstitial }
+    private enum CodingKeys: String, CodingKey { case runs, lastLevel, unlock, deepest, muted, onboardingDone, daily, mode, stats, runsSinceInterstitial, gut }
 
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -62,6 +63,7 @@ struct SaveData: Codable, Equatable {
         mode = (try? c.decodeIfPresent(Mode.self, forKey: .mode)) ?? nil
         stats = (try? c.decodeIfPresent(Stats.self, forKey: .stats)) ?? Stats()
         runsSinceInterstitial = max(0, (try? c.decodeIfPresent(Int.self, forKey: .runsSinceInterstitial)) ?? 0)
+        gut = ((try? c.decodeIfPresent([GutEntry].self, forKey: .gut)) ?? nil) ?? []
     }
 
     func encode(to encoder: Encoder) throws {
@@ -76,6 +78,7 @@ struct SaveData: Codable, Equatable {
         try c.encodeIfPresent(mode, forKey: .mode)
         try c.encode(stats, forKey: .stats)
         try c.encode(runsSinceInterstitial, forKey: .runsSinceInterstitial)
+        try c.encode(gut, forKey: .gut)
     }
 
     private struct LossyDaily: Decodable {

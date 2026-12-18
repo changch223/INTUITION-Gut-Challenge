@@ -330,6 +330,41 @@ final class AdsAndSoundTests: XCTestCase {
 
     // MARK: - Interstitial
 
+    /// A player past the interstitial-free first runs.
+    private func veteranStore() -> SaveStore {
+        let s = SaveStore(url: nil)
+        s.update { $0.stats.runs = GameViewModel.interstitialGraceRuns }
+        return s
+    }
+
+    func testNoInterstitialInThePlayersFirstRuns() async {
+        let s = SaveStore(url: nil)
+        let ad = FakeInterstitial()
+        for n in 1...GameViewModel.interstitialGraceRuns {
+            let vm = await finishRun(store: s, ad: ad)
+            XCTAssertEqual(vm.sheet, .result, "run \(n)")
+            XCTAssertEqual(ad.shown, 0, "run \(n)")
+        }
+        _ = await finishRun(store: s, ad: ad)
+        XCTAssertEqual(ad.shown, 1, "then the usual rule applies")
+    }
+
+    func testTheOfferToRemoveAdsFollowsAnInterstitialOnly() async {
+        let s = veteranStore()
+        let ad = FakeInterstitial()
+        let first = await finishRun(store: s, ad: ad)
+        XCTAssertFalse(first.offersNoAds)
+        s.update { $0.runsSinceInterstitial = 5 }
+        let vm = await finishRun(store: s, ad: ad)
+        ad.close()
+        XCTAssertTrue(vm.offersNoAds)
+        vm.openThemes()
+        XCTAssertEqual(vm.sheet, .themes)
+        vm.closeThemes()
+        XCTAssertEqual(vm.sheet, .result, "back to the result")
+        XCTAssertFalse(vm.offersNoAds)
+    }
+
     /// Finishes a run the player ends from the fail sheet; returns the interstitial shown count after it.
     private func finishRun(store s: SaveStore, ad: FakeInterstitial, daily: Bool = false, attempt: Int = 1) async -> GameViewModel {
         s.update {
@@ -343,7 +378,7 @@ final class AdsAndSoundTests: XCTestCase {
     }
 
     func testInterstitialShowsOnTheThirdFinishedRunThenResetsTheCounter() async {
-        let s = SaveStore(url: nil)
+        let s = veteranStore()
         let ad = FakeInterstitial()
         for n in 1...2 {
             let vm = await finishRun(store: s, ad: ad)
@@ -370,7 +405,7 @@ final class AdsAndSoundTests: XCTestCase {
     }
 
     func testInterstitialNotLoadedIsSkippedSilentlyAndStaysDue() async {
-        let s = SaveStore(url: nil)
+        let s = veteranStore()
         s.update { $0.runsSinceInterstitial = 2 }
         let ad = FakeInterstitial(ready: false)
         let vm = await finishRun(store: s, ad: ad)
@@ -386,7 +421,7 @@ final class AdsAndSoundTests: XCTestCase {
     }
 
     func testInterstitialThatCouldNotBePresentedKeepsTheCounterDue() async {
-        let s = SaveStore(url: nil)
+        let s = veteranStore()
         s.update { $0.runsSinceInterstitial = 2 }
         let ad = FakeInterstitial()
         let vm = await finishRun(store: s, ad: ad)
@@ -397,7 +432,7 @@ final class AdsAndSoundTests: XCTestCase {
     }
 
     func testAWonRunContinuingIntoEndlessCountsOnce() async {
-        let s = SaveStore(url: nil)
+        let s = veteranStore()
         s.update { $0.runsSinceInterstitial = 0 }
         var r = lastPickRun()
         r.endless = true                              // the second result of a run that already won
@@ -412,7 +447,7 @@ final class AdsAndSoundTests: XCTestCase {
     }
 
     func testNoInterstitialOnTheFirstDailyAttemptOfTheDay() async {
-        let s = SaveStore(url: nil)
+        let s = veteranStore()
         s.update { $0.runsSinceInterstitial = 5 }       // long overdue
         let ad = FakeInterstitial()
         let first = await finishRun(store: s, ad: ad, daily: true, attempt: 1)
@@ -425,7 +460,7 @@ final class AdsAndSoundTests: XCTestCase {
     }
 
     func testInterstitialWithoutAServiceNeverShows() async {
-        let s = SaveStore(url: nil)
+        let s = veteranStore()
         s.update { $0.runsSinceInterstitial = 9 }
         s.update { $0.runs.free = self.lastPickRun(); $0.mode = .free }
         let vm = makeVM(store: s, ads: .none)

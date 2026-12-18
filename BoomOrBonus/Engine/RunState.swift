@@ -101,6 +101,11 @@ struct RunState: Codable, Equatable {
     var statsCounted: Bool = false
     var dailyCounted: Bool = false
     var abandoned: Bool = false
+    /// The rated picks of this run (Gut.swift). nil = not rated: a deck the player has seen before, or a run
+    /// started by a version without the gut score.
+    var gut: [GutPick]? = nil
+    /// The run's entry in SaveData.gut, so an endless ending updates it instead of adding a second one.
+    var gutEntry: Int? = nil
 
     /// Stack count of a blessing (0 if not owned).
     func level(_ b: BlessingID) -> Int { blessings[b] ?? 0 }

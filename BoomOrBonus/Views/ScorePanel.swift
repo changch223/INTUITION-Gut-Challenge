@@ -12,6 +12,8 @@ struct ScorePanel: View {
     let target: Int
     let stretch: Int
     let isFirstPick: Bool
+    var mood: MascotMood = .idle
+    var tint: Color = Theme.mascot
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -30,6 +32,8 @@ struct ScorePanel: View {
                 .contentTransition(.numericText(value: Double(value)))
                 .animation(reduceMotion ? nil : .easeOut(duration: 0.42), value: value)
                 .frame(height: 86)
+                .frame(maxWidth: .infinity)
+                .overlay(alignment: .leading) { if text.count <= 4 { mascot } }
                 .accessibilityLabel("分數 \(value)")
                 .accessibilityIdentifier("score")
 
@@ -45,6 +49,21 @@ struct ScorePanel: View {
             barLabels
         }
         .padding(.top, 2)
+    }
+
+    private var mascot: some View {
+        MascotView(mood: mood, size: 74, tint: tint, animated: !reduceMotion)
+            .id(mood == .boom)                       // the fuse is gone after an explosion: swap, do not morph
+            .keyframeAnimator(initialValue: CGSize(width: 1, height: 1), trigger: mood) { content, v in
+                content.scaleEffect(x: reduceMotion ? 1 : v.width, y: reduceMotion ? 1 : v.height, anchor: .bottom)
+            } keyframes: { _ in
+                KeyframeTrack(\.width) {
+                    SpringKeyframe(1.16, duration: 0.1); SpringKeyframe(0.92, duration: 0.12); SpringKeyframe(1, duration: 0.2)
+                }
+                KeyframeTrack(\.height) {
+                    SpringKeyframe(0.84, duration: 0.1); SpringKeyframe(1.12, duration: 0.12); SpringKeyframe(1, duration: 0.2)
+                }
+            }
     }
 
     /// 02 §2.3: 3 digits or fewer 84pt, 5 -> 64, 7 -> 50, 9 -> 40 (then 32 / 26 like the prototype).

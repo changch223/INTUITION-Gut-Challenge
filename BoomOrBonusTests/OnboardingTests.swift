@@ -34,8 +34,8 @@ final class OnboardingTests: XCTestCase {
     }
 
     func testStepsMatchTheSpec() {
-        XCTAssertEqual(CoachStep.all.map(\.target), [.score, .cards, .meta, .items, .bank, .score])
-        XCTAssertEqual(CoachStep.all.count, 6)
+        XCTAssertEqual(CoachStep.all.map(\.target), [.cards, .score, .bank])
+        XCTAssertEqual(CoachStep.all.count, 3, "short on purpose: the first card should be seconds away")
     }
 
     func testFirstLaunchShowsOnboardingAndBlocksTheGame() {

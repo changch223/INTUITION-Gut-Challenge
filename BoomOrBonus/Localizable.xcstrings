@@ -2380,47 +2380,6 @@
         }
       }
     },
-    "二選一，看危險度": {
-      "comment": "CoachMarkOverlay.swift:44",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pick one, mind the danger"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "2択！危険度をチェック"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Выберите одну, следите за опасностью"
-          }
-        },
-        "zh-HK": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "二選一，看危險度"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "二选一，看危险度"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "二選一，看危險度"
-          }
-        }
-      }
-    },
     "今天": {
       "comment": "DailyTab.swift:135",
       "localizations": {
@@ -2954,47 +2913,6 @@
         }
       }
     },
-    "保命符不用按。選到會爆的牌時它自動擋下：這手不算、不扣手數，連中也不會斷。透視、重抽、雙倍要自己按，用一次就沒了。": {
-      "comment": "CoachMarkOverlay.swift:49",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Shields work on their own: when you pick a card that blows, one is used up to block it. The pick doesn't count, you keep your pick and your streak. Peek, Reroll and Double you tap yourself, and each works once."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "お守りはタップ不要。爆発するカードを選ぶと自動で防いでくれます。その手はなかったことになり、手数も連続成功も減りません。透視・リロール・ダブルは自分でタップして使い、1回で消費されます。"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Щит нажимать не нужно. Если выбрана взрывоопасная карта, он сам её блокирует: ход не считается, не тратится и серия не прерывается. «Подсмотр», «Пересдачу» и «Удвоение» нажимайте сами, каждый срабатывает один раз."
-          }
-        },
-        "zh-HK": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "保命符不用按。選到會爆的牌時它自動擋下：這手不算、不扣手數，連中也不會斷。透視、重抽、雙倍要自己按，用一次就沒了。"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "保命符不用按。选到会爆的牌时它自动挡下：这手不算、不扣手数，连中也不会断。透视、重抽、双倍要自己按，用一次就没了。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "保命符不用按。選到會爆的牌時它自動擋下：這手不算、不扣手數，連中也不會斷。透視、重抽、雙倍要自己按，用一次就沒了。"
-          }
-        }
-      }
-    },
     "保命符擋下": {
       "comment": "CardView.swift:148",
       "localizations": {
@@ -3114,47 +3032,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "保命符擋下，不扣手數"
-          }
-        }
-      }
-    },
-    "保命符與道具": {
-      "comment": "CoachMarkOverlay.swift:50",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Shield and items"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "お守りとアイテム"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Щит и предметы"
-          }
-        },
-        "zh-HK": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "保命符與道具"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "保命符与道具"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "保命符與道具"
           }
         }
       }
@@ -6721,47 +6598,6 @@
         }
       }
     },
-    "底下的引信格數越多越容易爆，分數也越大。深色牌是倍數牌，乘在這關的分數上，分數越高越值錢。爆了只會扣 1 手，不會直接結束。": {
-      "comment": "CoachMarkOverlay.swift:43",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The more fuse segments under a card, the likelier it blows and the more it pays. Dark cards are multipliers: they multiply this stage's score, so they're worth more the higher it is. A boom only costs 1 pick; it doesn't end the run."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "カード下の導火線のマスが多いほど爆発しやすく、点数も高くなります。濃い色のカードは倍率カードで、そのステージのスコアにかかります。スコアが高いほどお得です。爆発しても減るのは1手だけで、ゲームは終わりません。"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Чем больше делений фитиля под картой, тем выше шанс взрыва и больше награда. Тёмные карты — множители: они умножают счёт этапа, и чем он выше, тем они выгоднее. Взрыв отнимает всего 1 ход и не заканчивает игру."
-          }
-        },
-        "zh-HK": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "底下的引信格數越多越容易爆，分數也越大。深色牌是倍數牌，乘在這關的分數上，分數越高越值錢。爆了只會扣 1 手，不會直接結束。"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "底下的引信格数越多越容易爆，分数也越大。深色牌是倍数牌，乘在这关的分数上，分数越高越值钱。爆了只会扣 1 手，不会直接结束。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "底下的引信格數越多越容易爆，分數也越大。深色牌是倍數牌，乘在這關的分數上，分數越高越值錢。爆了只會扣 1 手，不會直接結束。"
-          }
-        }
-      }
-    },
     "廣告": {
       "comment": "BannerAdView.swift:36",
       "localizations": {
@@ -9398,47 +9234,6 @@
         }
       }
     },
-    "每關要在 7 手內把分數打到目標，下一關從 0 開始。進度條上的白線是過關線，最右邊是超標線。上方的橫條是這關的特殊規則，每關都不一樣。": {
-      "comment": "CoachMarkOverlay.swift:40",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hit the target score within 7 picks each stage; the next stage starts again from 0. The white line on the bar is the clear line and the far right end is the stretch goal. The banner above shows this stage's rule, and it's different every stage."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "各ステージは7手以内に目標スコアを達成しましょう。次のステージは0から再スタートです。バーの白い線がクリアライン、右端がボーナスラインです。上のバーはそのステージの特別ルールで、毎回変わります。"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "В каждом этапе нужно набрать целевой счёт за 7 ходов, следующий этап начинается с нуля. Белая черта на шкале — линия прохождения, правый край — линия бонуса. Полоса сверху показывает правило этапа, оно каждый раз своё."
-          }
-        },
-        "zh-HK": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "每關要在 7 手內把分數打到目標，下一關從 0 開始。進度條上的白線是過關線，最右邊是超標線。上方的橫條是這關的特殊規則，每關都不一樣。"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "每关要在 7 手内把分数打到目标，下一关从 0 开始。进度条上的白线是过关线，最右边是超标线。上方的横条是这关的特殊规则，每关都不一样。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "每關要在 7 手內把分數打到目標，下一關從 0 開始。進度條上的白線是過關線，最右邊是超標線。上方的橫條是這關的特殊規則，每關都不一樣。"
-          }
-        }
-      }
-    },
     "每關開始時送 1 個透視": {
       "comment": "RulesDisplay.swift:37",
       "localizations": {
@@ -10312,47 +10107,6 @@
         }
       }
     },
-    "白點是剩下的手數。連續選中會累積連中，每次得分多 25%，最多兩倍。連中會帶到下一關，但爆一次就歸零。": {
-      "comment": "CoachMarkOverlay.swift:46",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The white dots are your picks left. Safe picks in a row build a streak: each one adds 25% to your score gain, up to double. The streak carries into the next stage, but one boom resets it."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "白い点は残りの手数です。連続でセーフを選ぶと連続成功が増え、1回ごとに獲得点が25%アップ、最大2倍になります。連続成功は次のステージにも持ち越せますが、爆発すると0に戻ります。"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Белые точки — оставшиеся ходы. Безопасные выборы подряд копят серию: каждый даёт +25% к очкам, максимум в два раза. Серия переходит на следующий этап, но один взрыв обнуляет её."
-          }
-        },
-        "zh-HK": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "白點是剩下的手數。連續選中會累積連中，每次得分多 25%，最多兩倍。連中會帶到下一關，但爆一次就歸零。"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "白点是剩下的手数。连续选中会累积连中，每次得分多 25%，最多两倍。连中会带到下一关，但爆一次就归零。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "白點是剩下的手數。連續選中會累積連中，每次得分多 25%，最多兩倍。連中會帶到下一關，但爆一次就歸零。"
-          }
-        }
-      }
-    },
     "目前": {
       "comment": "DifficultySheet.swift:90",
       "localizations": {
@@ -10472,47 +10226,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "目標 "
-          }
-        }
-      }
-    },
-    "目標分數": {
-      "comment": "CoachMarkOverlay.swift:41",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Target score"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "目標スコア"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Целевой счёт"
-          }
-        },
-        "zh-HK": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "目標分數"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "目标分数"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "目標分數"
           }
         }
       }
@@ -13018,47 +12731,6 @@
         }
       }
     },
-    "要不要拚超標？": {
-      "comment": "CoachMarkOverlay.swift:56",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Go for the stretch goal?"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ボーナスを狙う？"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Рискнуть ради бонуса?"
-          }
-        },
-        "zh-HK": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "要不要搏超標？"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "要不要拼超标？"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "要不要拚超標？"
-          }
-        }
-      }
-    },
     "規則": {
       "comment": "RulesSheet.swift:33",
       "localizations": {
@@ -14383,47 +14055,6 @@
         }
       }
     },
-    "過關拿金幣": {
-      "comment": "CoachMarkOverlay.swift:53",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Clear for coins"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "クリアでコイン"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Монеты за этап"
-          }
-        },
-        "zh-HK": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "過關拿金幣"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "过关拿金币"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "過關拿金幣"
-          }
-        }
-      }
-    },
     "過關按鈕": {
       "comment": "CoachMarkOverlay.swift:26",
       "localizations": {
@@ -14789,88 +14420,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "達到 %lld 分才能過關，還差 %lld 分"
-          }
-        }
-      }
-    },
-    "達標後可以繼續打。到超標線多拿 $3、戰績格變金色，分數也算進最後的總分。代價是每多用一手少 $1，也多一次爆炸的風險。破關後還有無盡關卡和更高的難度。": {
-      "comment": "CoachMarkOverlay.swift:55",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "You can keep playing after hitting the target. Reach the stretch goal for $3 more and a gold result tile, and the extra score counts toward your total. The price: each extra pick costs you $1 and risks another boom. After winning there are endless stages and harder difficulties."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "目標達成後も続けられます。ボーナスラインに届くと $3 追加で、成績マスが金色になり、スコアも最終合計に加算されます。ただし1手使うごとに $1 減り、爆発のリスクも増えます。全クリア後はエンドレスと高難度が待っています。"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Достигнув цели, можно играть дальше. Линия бонуса даёт ещё $3 и золотую отметку, а лишние очки идут в общий итог. Цена: каждый дополнительный ход стоит $1 и грозит новым взрывом. После победы открываются бесконечные этапы и сложности повыше."
-          }
-        },
-        "zh-HK": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "達標後可以繼續打。到超標線多拿 $3、戰績格變金色，分數也算進最後的總分。代價是每多用一手少 $1，也多一次爆炸的風險。破關後還有無盡關卡和更高的難度。"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "达标后可以继续打。到超标线多拿 $3、战绩格变金色，分数也算进最后的总分。代价是每多用一手少 $1，也多一次爆炸的风险。通关后还有无尽关卡和更高的难度。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "達標後可以繼續打。到超標線多拿 $3、戰績格變金色，分數也算進最後的總分。代價是每多用一手少 $1，也多一次爆炸的風險。破關後還有無盡關卡和更高的難度。"
-          }
-        }
-      }
-    },
-    "達標後按這裡過關。金幣＝基本 $3＋剩下每一手 $1，打到超標線（目標的 1.5 倍）再多 $3。金幣在關卡之間的商店買祝福和道具。": {
-      "comment": "CoachMarkOverlay.swift:52",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Once you hit the target, tap here to clear the stage. Coins = base $3 + $1 per pick left, and $3 more for reaching the stretch goal (1.5× the target). Spend coins on blessings and items in the shop between stages."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "目標を達成したらここをタップしてクリア。コインは基本 $3 ＋ 残り1手ごとに $1、ボーナスライン（目標の1.5倍）に届けばさらに $3。コインはステージの合間にショップで祝福やアイテムに使えます。"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Набрав цель, нажмите здесь, чтобы пройти этап. Монеты = базовые $3 + $1 за каждый оставшийся ход, ещё $3 за линию бонуса (цель ×1,5). В магазине между этапами монеты тратятся на дары и предметы."
-          }
-        },
-        "zh-HK": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "達標後按這裡過關。金幣＝基本 $3＋剩下每一手 $1，打到超標線（目標的 1.5 倍）再多 $3。金幣在關卡之間的商店買祝福和道具。"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "达标后点这里过关。金币＝基本 $3＋剩下每一手 $1，打到超标线（目标的 1.5 倍）再多 $3。金币在关卡之间的商店买祝福和道具。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "達標後按這裡過關。金幣＝基本 $3＋剩下每一手 $1，打到超標線（目標的 1.5 倍）再多 $3。金幣在關卡之間的商店買祝福和道具。"
           }
         }
       }
@@ -16310,13 +15859,968 @@
         }
       }
     },
-    "store.removeAds": {
-      "extractionState": "manual",
+    "一開始就有": {
+      "comment": "v2.1",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yours from the start"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最初から使えます"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Доступна сразу"
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "一開始就有"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "一开始就有"
+          }
+        },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "去除廣告"
+            "value": "一開始就有"
+          }
+        }
+      }
+    },
+    "不冒進，但每一步都踩對。": {
+      "comment": "v2.1",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Never rushes. Never steps wrong."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無理はしない。なのに、ぜんぶ当たる。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не спешит — и ни разу не ошибается."
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "不冒進，但每一步都踩對。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "不冒进，但每一步都踩对。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "不冒進，但每一步都踩對。"
+          }
+        }
+      }
+    },
+    "不想再看到廣告？買一次就好。": {
+      "comment": "v2.1",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Done with ads? One purchase removes them."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "広告を消しませんか？買い切りです。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Надоела реклама? Уберите её одной покупкой."
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "唔想再見到廣告？買一次就得。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "不想再看到广告？买一次就好。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "不想再看到廣告？買一次就好。"
+          }
+        }
+      }
+    },
+    "主題": {
+      "comment": "v2.1",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Themes"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "テーマ"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Темы"
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "主題"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "主题"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "主題"
+          }
+        }
+      }
+    },
+    "主題・去除廣告": {
+      "comment": "v2.1",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Themes & no ads"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "テーマ・広告オフ"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Темы и реклама"
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "主題・去除廣告"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "主题・去除广告"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "主題・去除廣告"
+          }
+        }
+      }
+    },
+    "主題只改變外觀，不影響機率和今日挑戰。": {
+      "comment": "v2.1",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Themes only change the look. Odds and the Daily Challenge stay the same."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "テーマは見た目だけ。確率やデイリーチャレンジには影響しません。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Темы меняют только вид: шансы и ежедневный вызов остаются прежними."
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "主題只會改變外觀，唔影響機率同今日挑戰。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "主题只改变外观，不影响概率和今日挑战。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "主題只改變外觀，不影響機率和今日挑戰。"
+          }
+        }
+      }
+    },
+    "今天的牌準備好了": {
+      "comment": "v2.1",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Today's deck is ready"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今日のデッキができました"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Колода дня готова"
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今日副牌準備好喇"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今天的牌准备好了"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今天的牌準備好了"
+          }
+        }
+      }
+    },
+    "今日挑戰還沒打。全世界同一副牌，只有第一次會算直覺力。": {
+      "comment": "v2.1",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You haven't played today's challenge. Same deck for everyone, and only the first try counts for Gut Score."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今日のデイリーがまだです。全員同じデッキ。直感力が出るのは1回目だけ。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вы ещё не играли сегодня. Колода у всех одна, а чутьё считается только с первой попытки."
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今日挑戰仲未打。全世界同一副牌，淨係第一次會計直覺力。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今日挑战还没打。全世界同一副牌，只有第一次会算直觉力。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今日挑戰還沒打。全世界同一副牌，只有第一次會算直覺力。"
+          }
+        }
+      }
+    },
+    "今晚的煙火，全部由你贊助。": {
+      "comment": "v2.1",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tonight's fireworks were sponsored by you."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今夜の花火は、ぜんぶあなたの提供です。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сегодняшний салют — целиком за ваш счёт."
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今晚啲煙花，全部由你贊助。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今晚的烟花，全部由你赞助。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今晚的煙火，全部由你贊助。"
+          }
+        }
+      }
+    },
+    "你和機率打成平手。": {
+      "comment": "v2.1",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You and the odds called it a draw."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "あなたと確率、ちょうど引き分け。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ничья: вы против вероятности."
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你同機率打成平手。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你和概率打成平手。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你和機率打成平手。"
+          }
+        }
+      }
+    },
+    "你已經連續挑戰 %lld 天，別在今天斷掉。": {
+      "comment": "v2.1",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You're on a %lld-day streak. Don't let it end today."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld日連続で挑戦中。今日で途切れさせないで。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Дней подряд: %lld. Не прерывайте серию сегодня."
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你已經連續挑戰 %lld 日，唔好今日斷咗。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你已经连续挑战 %lld 天，别在今天断掉。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你已經連續挑戰 %lld 天，別在今天斷掉。"
+          }
+        }
+      }
+    },
+    "你的直覺，贏得過機率嗎？": {
+      "comment": "v2.1",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Can your gut beat the odds?"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "あなたの直感は、確率に勝てる？"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Обыграет ли ваше чутьё вероятность?"
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你嘅直覺，贏唔贏到機率？"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你的直觉，赢得过概率吗？"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你的直覺，贏得過機率嗎？"
+          }
+        }
+      }
+    },
+    "你選的 %lld 張牌，照機率會爆 %@ 次，實際爆了 %lld 次。": {
+      "comment": "v2.1",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You picked %1$lld cards. The odds said %2$@ booms; you got %3$lld."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "選んだ%1$lld枚は、確率どおりなら%2$@回爆発。実際は%3$lld回でした。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выбрано карт: %1$lld. Взрывов по вероятности: %2$@, на деле: %3$lld."
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你揀嘅 %1$lld 張牌，照機率會爆 %2$@ 次，實際爆咗 %3$lld 次。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你选的 %1$lld 张牌，照概率会爆 %2$@ 次，实际爆了 %3$lld 次。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你選的 %lld 張牌，照機率會爆 %@ 次，實際爆了 %lld 次。"
+          }
+        }
+      }
+    },
+    "使用": {
+      "comment": "v2.1",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使う"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выбрать"
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用"
+          }
+        }
+      }
+    },
+    "使用中": {
+      "comment": "v2.1",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In use"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用中"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Используется"
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用中"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用中"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用中"
+          }
+        }
+      }
+    },
+    "先敲三下再過橋，穩穩走到最後。": {
+      "comment": "v2.1",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Knocks three times before every step."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "石橋は三回たたいてから渡る。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Трижды проверит, прежде чем шагнуть."
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "先敲三下再過橋，穩穩走到最後。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "先敲三下再过桥，稳稳走到最后。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "先敲三下再過橋，穩穩走到最後。"
+          }
+        }
+      }
+    },
+    "全世界同一副牌。你今天的直覺準不準？": {
+      "comment": "v2.1",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "One deck, the whole world. How sharp is your gut today?"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全員同じデッキ。今日の直感、冴えてる？"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Одна колода на всех. Как сегодня ваше чутьё?"
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全世界同一副牌。你今日嘅直覺準唔準？"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全世界同一副牌。你今天的直觉准不准？"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全世界同一副牌。你今天的直覺準不準？"
+          }
+        }
+      }
+    },
+    "六關全破 1 次": {
+      "comment": "v2.1",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clear all 6 stages once"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "6ステージを1回全クリア"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пройти все 6 этапов один раз"
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "六關全破 1 次"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "六关全破 1 次"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "六關全破 1 次"
+          }
+        }
+      }
+    },
+    "冷靜觀察家": {
+      "comment": "v2.1",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cool Observer"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "冷静な観察者"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Хладнокровный наблюдатель"
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "冷靜觀察家"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "冷静观察家"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "冷靜觀察家"
+          }
+        }
+      }
+    },
+    "分享": {
+      "comment": "v2.1",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "シェア"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Поделиться"
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "分享"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "分享"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "分享"
+          }
+        }
+      }
+    },
+    "判斷沒有錯，只是今天運氣不站你這邊。": {
+      "comment": "v2.1",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Good calls. Bad luck."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "判断は正しい。運だけが、味方しなかった。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Решения верные. Просто не повезло."
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "判斷冇錯，只係今日運氣唔喺你嗰邊。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "判断没有错，只是今天运气不站你这边。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "判斷沒有錯，只是今天運氣不站你這邊。"
+          }
+        }
+      }
+    },
+    "前 %lld%%": {
+      "comment": "v2.1",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Top %lld%%"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上位%lld%%"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Топ-%lld%%"
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "前 %lld%%"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "前 %lld%%"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "前 %lld%%"
+          }
+        }
+      }
+    },
+    "去挑戰": {
+      "comment": "v2.1",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Play it"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "挑戦する"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Играть"
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "去挑戰"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "去挑战"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "去挑戰"
+          }
+        }
+      }
+    },
+    "去除廣告": {
+      "comment": "v2.1",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove ads"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "広告をオフ"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Без рекламы"
           }
         },
         "zh-HK": {
@@ -16331,115 +16835,361 @@
             "value": "去除广告"
           }
         },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "去除廣告"
+          }
+        }
+      }
+    },
+    "去除廣告＋全部主題": {
+      "comment": "v2.1",
+      "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Remove Ads"
+            "value": "No ads + every theme"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "広告を削除"
+            "value": "広告オフ＋全テーマ"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Убрать рекламу"
-          }
-        }
-      }
-    },
-    "store.removeAds.desc": {
-      "extractionState": "manual",
-      "localizations": {
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "移除結算前的插頁廣告，以及商店與結算頁的橫幅廣告。失敗時「看廣告續關」是自選的，不受影響。"
+            "value": "Без рекламы + все темы"
           }
         },
         "zh-HK": {
           "stringUnit": {
             "state": "translated",
-            "value": "移除結算前的插頁廣告，以及商店與結算頁的橫幅廣告。失敗時「看廣告續關」是自選的，不受影響。"
+            "value": "去除廣告＋全部主題"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "移除结算前的插页广告，以及商店与结算页的横幅广告。失败时“看广告续关”是自选的，不受影响。"
+            "value": "去除广告＋全部主题"
           }
         },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "去除廣告＋全部主題"
+          }
+        }
+      }
+    },
+    "命運的考生": {
+      "comment": "v2.1",
+      "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Removes the interstitial ads before the result sheet and the banner ads on the shop and result sheets. Watching an ad to continue after a failed run stays your choice."
+            "value": "Tested by Fate"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "結果表示前のインタースティシャル広告と、ショップ・結果画面のバナー広告を削除します。失敗したときに広告を見て続けるかどうかは、今までどおり自分で選べます。"
+            "value": "運命に試される者"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Убирает межстраничную рекламу перед экраном результатов и баннеры в магазине и на экране результатов. Продолжение за просмотр рекламы после неудачной попытки остаётся на ваш выбор."
-          }
-        }
-      }
-    },
-    "store.removeAds.done": {
-      "extractionState": "manual",
-      "localizations": {
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "已購買，廣告已移除。謝謝你的支持！"
+            "value": "Испытуемый судьбы"
           }
         },
         "zh-HK": {
           "stringUnit": {
             "state": "translated",
-            "value": "已購買，廣告已移除。謝謝你的支持！"
+            "value": "命運的考生"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "已购买，广告已移除。谢谢你的支持！"
+            "value": "命运的考生"
           }
         },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "命運的考生"
+          }
+        }
+      }
+    },
+    "夜櫻": {
+      "comment": "v2.1",
+      "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Purchased — ads are off. Thank you for your support!"
+            "value": "Night Sakura"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "購入済みです。広告はオフになりました。応援ありがとうございます！"
+            "value": "夜桜"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Куплено — реклама отключена. Спасибо за поддержку!"
+            "value": "Ночная сакура"
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "夜櫻"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "夜樱"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "夜櫻"
           }
         }
       }
     },
-    "store.restore": {
-      "extractionState": "manual",
+    "天選勝負師": {
+      "comment": "v2.1",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The Chosen One"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "選ばれし勝負師"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Избранный"
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "天選勝負師"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "天选胜负师"
+          }
+        },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "恢復購買"
+            "value": "天選勝負師"
+          }
+        }
+      }
+    },
+    "專挑危險的牌，偏偏就是不爆。": {
+      "comment": "v2.1",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Always takes the dangerous card. It never blows."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "危ないほうばかり選ぶのに、なぜか爆発しない。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Всегда берёт опасную карту — и она не взрывается."
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "專揀危險嘅牌，偏偏就係唔爆。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "专挑危险的牌，偏偏就是不爆。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "專挑危險的牌，偏偏就是不爆。"
+          }
+        }
+      }
+    },
+    "已經連續挑戰 %lld 天。明天也提醒你？": {
+      "comment": "v2.1",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld days in a row. Remind you tomorrow?"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld日連続で挑戦中。明日もお知らせしますか？"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Дней подряд: %lld. Напомнить завтра?"
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已經連續挑戰 %lld 日。聽日都提你？"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已经连续挑战 %lld 天。明天也提醒你？"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已經連續挑戰 %lld 天。明天也提醒你？"
+          }
+        }
+      }
+    },
+    "已解鎖": {
+      "comment": "v2.1",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unlocked"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "解放済み"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Открыто"
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已解鎖"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已解锁"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已解鎖"
+          }
+        }
+      }
+    },
+    "已購買。謝謝你的支持！": {
+      "comment": "v2.1",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Purchased. Thank you for your support!"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "購入済みです。応援ありがとうございます！"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Куплено. Спасибо за поддержку!"
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已購買。多謝你嘅支持！"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已购买。谢谢你的支持！"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已購買。謝謝你的支持！"
+          }
+        }
+      }
+    },
+    "恢復購買": {
+      "comment": "v2.1",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restore"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "購入を復元"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Восстановить"
           }
         },
         "zh-HK": {
@@ -16454,47 +17204,1288 @@
             "value": "恢复购买"
           }
         },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "恢復購買"
+          }
+        }
+      }
+    },
+    "手數用完之前打到目標，這關就過了。": {
+      "comment": "v2.1",
+      "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Restore Purchases"
+            "value": "Reach the target before your picks run out to clear the stage."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "購入を復元"
+            "value": "手数がなくなる前に目標に届けばクリア。"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Восстановить покупки"
-          }
-        }
-      }
-    },
-    "store.failed": {
-      "extractionState": "manual",
-      "localizations": {
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "購買沒有完成，請稍後再試。"
+            "value": "Наберите цель, пока не кончились ходы, — и этап пройден."
           }
         },
         "zh-HK": {
           "stringUnit": {
             "state": "translated",
-            "value": "購買沒有完成，請稍後再試。"
+            "value": "手數用完之前打到目標，呢關就過到。"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "购买没有完成，请稍后再试。"
+            "value": "手数用完之前打到目标，这关就过了。"
           }
         },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "手數用完之前打到目標，這關就過了。"
+          }
+        }
+      }
+    },
+    "把你選的牌的爆炸機率加起來，就知道「照機率」會爆幾次。實際爆得比較少，直覺力就高；50 是平均。用透視看過的牌不算，重打同一副牌也不算，因為你已經知道答案。": {
+      "comment": "v2.1",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add up the boom chances of the cards you picked and you get how many booms the odds predict. Fewer than that means a high Gut Score; 50 is average. Cards you peeked at don't count, and neither do replays of the same deck, because you already know the answers."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "選んだカードの爆発率を足すと、「確率どおりなら何回爆発するか」がわかります。実際の爆発が少ないほど直感力は高く、50が平均です。透視したカードと、同じデッキの再挑戦は対象外です（答えを知っているため）。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сложите шансы взрыва выбранных карт — получится, сколько взрывов обещает вероятность. Чем меньше их было на деле, тем выше чутьё; 50 — среднее. Карты, увиденные через «Подсмотр», и повтор той же колоды не считаются: ответ уже известен."
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "將你揀嘅牌嘅爆炸機率加埋，就知「照機率」會爆幾多次。實際爆得少啲，直覺力就高；50 係平均。用透視睇過嘅牌唔計，重打同一副牌都唔計，因為你已經知道答案。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "把你选的牌的爆炸概率加起来，就知道「照概率」会爆几次。实际爆得比较少，直觉力就高；50 是平均。用透视看过的牌不算，重打同一副牌也不算，因为你已经知道答案。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "把你選的牌的爆炸機率加起來，就知道「照機率」會爆幾次。實際爆得比較少，直覺力就高；50 是平均。用透視看過的牌不算，重打同一副牌也不算，因為你已經知道答案。"
+          }
+        }
+      }
+    },
+    "把分數打到白線": {
+      "comment": "v2.1",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Push your score to the white line"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "スコアを白い線まで"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Доведите счёт до белой линии"
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "將分數打到白線"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "把分数打到白线"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "把分數打到白線"
+          }
+        }
+      }
+    },
+    "提醒我": {
+      "comment": "v2.1",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remind me"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "知らせて"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Напомнить"
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "提我"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "提醒我"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "提醒我"
+          }
+        }
+      }
+    },
+    "新紀錄": {
+      "comment": "v2.1",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New best"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新記録"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Рекорд"
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新紀錄"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新纪录"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新紀錄"
+          }
+        }
+      }
+    },
+    "明天會換一副新的牌。要提醒你嗎？": {
+      "comment": "v2.1",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A new deck arrives tomorrow. Want a reminder?"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "明日は新しいデッキです。お知らせしますか？"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Завтра будет новая колода. Напомнить?"
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "聽日會換一副新牌。使唔使提你？"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "明天会换一副新的牌。要提醒你吗？"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "明天會換一副新的牌。要提醒你嗎？"
+          }
+        }
+      }
+    },
+    "明明選了安全的牌，炸彈還是找上門。": {
+      "comment": "v2.1",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Picked the safe card. The bomb came anyway."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "安全なほうを選んだのに、爆弾のほうから来た。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выбирает безопасную карту, а бомба всё равно находит."
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "明明揀咗安全嘅牌，炸彈都係搵上門。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "明明选了安全的牌，炸弹还是找上门。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "明明選了安全的牌，炸彈還是找上門。"
+          }
+        }
+      }
+    },
+    "晚霞": {
+      "comment": "v2.1",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sunset"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "夕焼け"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Закат"
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "晚霞"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "晚霞"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "晚霞"
+          }
+        }
+      }
+    },
+    "最高 %lld": {
+      "comment": "v2.1",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Best %lld"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最高 %lld"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Лучшее %lld"
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最高 %lld"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最高 %lld"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最高 %lld"
+          }
+        }
+      }
+    },
+    "有中有爆，反正就是要刺激。": {
+      "comment": "v2.1",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Some hits, some booms. All thrills."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "当たりも爆発もある。とにかくスリルが好き。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "То удача, то взрыв. Главное — азарт."
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "有中有爆，總之就係要刺激。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "有中有爆，反正就是要刺激。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "有中有爆，反正就是要刺激。"
+          }
+        }
+      }
+    },
+    "格子越多越危險，分數也越高。爆了只會少一手，不會結束。": {
+      "comment": "v2.1",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "More segments, more danger, more points. A boom costs one pick, not the run."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "マスが多いほど危険で、得点も高い。爆発しても減るのは1手だけ。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Больше делений — больше риск и больше очков. Взрыв отнимает ход, но не игру."
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "格仔越多越危險，分數亦越高。爆咗只會少一手，唔會完。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "格子越多越危险，分数也越高。爆了只会少一手，不会结束。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "格子越多越危險，分數也越高。爆了只會少一手，不會結束。"
+          }
+        }
+      }
+    },
+    "森林": {
+      "comment": "v2.1",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Forest"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "森"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Лес"
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "森林"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "森林"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "森林"
+          }
+        }
+      }
+    },
+    "每天晚上 8 點提醒你": {
+      "comment": "v2.1",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "We'll remind you at 8 PM every day"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "毎日20時にお知らせします"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Напомним каждый день в 20:00"
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每晚 8 點提你"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每天晚上 8 点提醒你"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每天晚上 8 點提醒你"
+          }
+        }
+      }
+    },
+    "火藥味冒險家": {
+      "comment": "v2.1",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gunpowder Explorer"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "火薬くさい冒険家"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пороховой авантюрист"
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "火藥味冒險家"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "火药味冒险家"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "火藥味冒險家"
+          }
+        }
+      }
+    },
+    "爆炸藝術家": {
+      "comment": "v2.1",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Explosion Artist"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "爆発アーティスト"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Художник взрывов"
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "爆炸藝術家"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "爆炸艺术家"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "爆炸藝術家"
+          }
+        }
+      }
+    },
+    "玩 3 天今日挑戰": {
+      "comment": "v2.1",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Play the Daily Challenge on 3 days"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "デイリーチャレンジを3日プレイ"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сыграть ежедневный вызов 3 дня"
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "玩 3 日今日挑戰"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "玩 3 天今日挑战"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "玩 3 天今日挑戰"
+          }
+        }
+      }
+    },
+    "直覺力": {
+      "comment": "v2.1",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gut Score"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "直感力"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Чутьё"
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "直覺力"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "直觉力"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "直覺力"
+          }
+        }
+      }
+    },
+    "直覺力 %lld": {
+      "comment": "v2.1",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gut Score %lld"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "直感力 %lld"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Чутьё %lld"
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "直覺力 %lld"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "直觉力 %lld"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "直覺力 %lld"
+          }
+        }
+      }
+    },
+    "直覺力 %lld，%@，%@": {
+      "comment": "v2.1",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gut Score %1$lld, %2$@, %3$@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "直感力%1$lld、%2$@、%3$@"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Чутьё %1$lld, %2$@, %3$@"
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "直覺力 %1$lld，%2$@，%3$@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "直觉力 %1$lld，%2$@，%3$@"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "直覺力 %lld，%@，%@"
+          }
+        }
+      }
+    },
+    "直覺力最高 %lld，近 10 局平均 %lld": {
+      "comment": "v2.1",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Best Gut Score %1$lld, average of the last 10 runs %2$lld"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "直感力 最高%1$lld、直近10プレイの平均%2$lld"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Лучшее чутьё %1$lld, среднее за 10 игр %2$lld"
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "直覺力最高 %1$lld，近 10 局平均 %2$lld"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "直觉力最高 %1$lld，近 10 局平均 %2$lld"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "直覺力最高 %lld，近 10 局平均 %lld"
+          }
+        }
+      }
+    },
+    "直覺力達到 90": {
+      "comment": "v2.1",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reach a Gut Score of 90"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "直感力90に到達"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Чутьё 90 или выше"
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "直覺力達到 90"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "直觉力达到 90"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "直覺力達到 90"
+          }
+        }
+      }
+    },
+    "看廣告解鎖，%lld / %lld": {
+      "comment": "v2.1",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Watch an ad to unlock, %1$lld of %2$lld"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "広告を見て解放、%1$lld / %2$lld"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Открыть за рекламу, %1$lld из %2$lld"
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "睇廣告解鎖，%1$lld / %2$lld"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "看广告解锁，%1$lld / %2$lld"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "看廣告解鎖，%lld / %lld"
+          }
+        }
+      }
+    },
+    "石橋工程師": {
+      "comment": "v2.1",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bridge Tester"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "石橋たたきの達人"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Осторожный сапёр"
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "石橋工程師"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "石桥工程师"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "石橋工程師"
+          }
+        }
+      }
+    },
+    "神迴避！": {
+      "comment": "v2.1",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What a dodge!"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "神回避！"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пронесло!"
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "神迴避！"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "神回避！"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "神迴避！"
+          }
+        }
+      }
+    },
+    "第六感本尊": {
+      "comment": "v2.1",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sixth Sense"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "第六感の持ち主"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Шестое чувство"
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "第六感本尊"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "第六感本尊"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "第六感本尊"
+          }
+        }
+      }
+    },
+    "總分": {
+      "comment": "v2.1",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Total score"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "合計スコア"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Общий счёт"
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "總分"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "总分"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "總分"
+          }
+        }
+      }
+    },
+    "見好就收，還是再賭一把？": {
+      "comment": "v2.1",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bank it, or push your luck?"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ここで決める？ もう一手いく？"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Забрать или рискнуть ещё?"
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "見好就收，定係再搏一舖？"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "见好就收，还是再赌一把？"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "見好就收，還是再賭一把？"
+          }
+        }
+      }
+    },
+    "該衝就衝，該收就收，準得嚇人。": {
+      "comment": "v2.1",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Knows when to push and when to stop. Scary accurate."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "攻めどきも引きどきも、怖いくらい当たる。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Знает, когда рискнуть, а когда остановиться."
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "要衝就衝，要收就收，準到嚇親人。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "该冲就冲，该收就收，准得吓人。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "該衝就衝，該收就收，準得嚇人。"
+          }
+        }
+      }
+    },
+    "買一次，永久有效。全螢幕廣告和橫幅廣告都會消失，所有主題立刻解鎖。看廣告續關仍然可以自己選。": {
+      "comment": "v2.1",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "One purchase, forever. Full-screen and banner ads disappear and every theme opens at once. Watching an ad to continue stays your choice."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "買い切りで、ずっと有効。全画面広告とバナー広告が消え、すべてのテーマがすぐ使えます。「広告を見て続ける」は任意のまま残ります。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Одна покупка навсегда. Полноэкранная реклама и баннеры исчезнут, все темы откроются сразу. Реклама ради продолжения останется по желанию."
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "買一次，永久有效。全螢幕廣告同橫幅廣告都會消失，所有主題即刻解鎖。睇廣告續關仍然可以自己揀。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "买一次，永久有效。全屏广告和横幅广告都会消失，所有主题立刻解锁。看广告续关仍然可以自己选。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "買一次，永久有效。全螢幕廣告和橫幅廣告都會消失，所有主題立刻解鎖。看廣告續關仍然可以自己選。"
+          }
+        }
+      }
+    },
+    "購買": {
+      "comment": "v2.1",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buy"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "購入"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Купить"
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "購買"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "购买"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "購買"
+          }
+        }
+      }
+    },
+    "購買 %@": {
+      "comment": "v2.1",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buy %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "購入 %@"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Купить за %@"
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "購買 %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "购买 %@"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "購買 %@"
+          }
+        }
+      }
+    },
+    "購買沒有完成，請稍後再試。": {
+      "comment": "v2.1",
+      "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
@@ -16504,13 +18495,564 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "購入が完了しませんでした。しばらくしてからお試しください。"
+            "value": "購入を完了できませんでした。しばらくしてからお試しください。"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Покупка не завершена. Попробуйте позже."
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "購買未完成，請稍後再試。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "购买没有完成，请稍后再试。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "購買沒有完成，請稍後再試。"
+          }
+        }
+      }
+    },
+    "踩雷安全員": {
+      "comment": "v2.1",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unlucky Safety Officer"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "なぜか踏む安全主任"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Невезучий инспектор"
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "踩雷安全員"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "踩雷安全员"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "踩雷安全員"
+          }
+        }
+      }
+    },
+    "近 10 局平均 %lld": {
+      "comment": "v2.1",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last 10 avg %lld"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "直近10回の平均 %lld"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Среднее за 10: %lld"
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "近 10 局平均 %lld"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "近 10 局平均 %lld"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "近 10 局平均 %lld"
+          }
+        }
+      }
+    },
+    "返回": {
+      "comment": "v2.1",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Back"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "戻る"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Назад"
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "返回"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "返回"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "返回"
+          }
+        }
+      }
+    },
+    "通知被關閉了，可以在 iPhone 的「設定」裡打開": {
+      "comment": "v2.1",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notifications are off. You can turn them on in Settings."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通知がオフです。iPhoneの「設定」でオンにできます"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Уведомления выключены. Включить можно в Настройках."
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通知閂咗，可以喺 iPhone「設定」度開返"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通知被关闭了，可以在 iPhone 的「设置」里打开"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通知被關閉了，可以在 iPhone 的「設定」裡打開"
+          }
+        }
+      }
+    },
+    "連中 10 次": {
+      "comment": "v2.1",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reach a streak of 10"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "10連続成功"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Серия из 10"
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "連中 10 次"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "连中 10 次"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "連中 10 次"
+          }
+        }
+      }
+    },
+    "達標後按這裡過關，剩下的手數會換成金幣。繼續打到最右邊，獎勵更多。": {
+      "comment": "v2.1",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Past the target, tap here to clear; picks you have left become coins. Reach the far right for a bigger reward."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "目標に届いたらここでクリア。残った手数はコインになります。右端まで伸ばせば、ごほうびが増えます。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Набрали цель — жмите здесь: оставшиеся ходы станут монетами. Дойдёте до правого края — награда больше."
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "達標後撳呢度過關，剩低嘅手數會換成金幣。繼續打到最右邊，獎勵更多。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "达标后按这里过关，剩下的手数会换成金币。继续打到最右边，奖励更多。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "達標後按這裡過關，剩下的手數會換成金幣。繼續打到最右邊，獎勵更多。"
+          }
+        }
+      }
+    },
+    "選一張，相信直覺": {
+      "comment": "v2.1",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pick one. Trust your gut."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1枚えらぶ。直感を信じて。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выберите карту. Доверьтесь чутью."
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "揀一張，信直覺"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "选一张，相信直觉"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "選一張，相信直覺"
+          }
+        }
+      }
+    },
+    "鈷藍": {
+      "comment": "v2.1",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cobalt"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "コバルト"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Кобальт"
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "鈷藍"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "钴蓝"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "鈷藍"
+          }
+        }
+      }
+    },
+    "開啟每日提醒": {
+      "comment": "v2.1",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn on reminder"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "毎日のお知らせをオン"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вкл. напоминание"
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "開啟每日提醒"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "开启每日提醒"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "開啟每日提醒"
+          }
+        }
+      }
+    },
+    "關閉每日提醒": {
+      "comment": "v2.1",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn off reminder"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "毎日のお知らせをオフ"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выкл. напоминание"
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "關閉每日提醒"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "关闭每日提醒"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "關閉每日提醒"
+          }
+        }
+      }
+    },
+    "靜水先知": {
+      "comment": "v2.1",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quiet Prophet"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "静かなる預言者"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тихий пророк"
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "靜水先知"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "静水先知"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "靜水先知"
+          }
+        }
+      }
+    },
+    "黑金": {
+      "comment": "v2.1",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Black & Gold"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "黒金"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Чёрное золото"
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "黑金"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "黑金"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "黑金"
+          }
+        }
+      }
+    },
+    "🔥 已經連續挑戰 %lld 天": {
+      "comment": "v2.1",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "🔥 %lld days in a row"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "🔥 %lld日連続で挑戦中"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "🔥 Дней подряд: %lld"
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "🔥 已經連續挑戰 %lld 日"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "🔥 已经连续挑战 %lld 天"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "🔥 已經連續挑戰 %lld 天"
           }
         }
       }

@@ -164,6 +164,19 @@ enum DailyStats {
         return n
     }
 
+    /// Consecutive days with at least one finished attempt, cleared or not, counted back from today
+    /// (from yesterday while today has none yet). This is the habit the game rewards: showing up.
+    static func playStreak(_ log: [Int: DailyRecord], today: Int, calendar: Calendar = DayKey.gregorian()) -> Int {
+        func played(_ d: Int) -> Bool { (log[d]?.tries ?? 0) > 0 }
+        var day = played(today) ? today : DayKey.adding(-1, to: today, calendar: calendar)
+        var n = 0
+        while played(day) {
+            n += 1
+            day = DayKey.adding(-1, to: day, calendar: calendar)
+        }
+        return n
+    }
+
     /// Longest run of cleared days in the 400 days ending today.
     static func longestStreak(_ log: [Int: DailyRecord], today: Int, calendar: Calendar = DayKey.gregorian()) -> Int {
         var best = 0, run = 0
