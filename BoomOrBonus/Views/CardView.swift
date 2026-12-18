@@ -45,9 +45,13 @@ struct CardView: View {
         .animation(.easeOut(duration: reduceMotion ? 0.1 : 0.16), value: isArmed)
         .animation(.easeOut(duration: 0.2), value: isDimmed)
         .onChange(of: isArmed) { _, armed in updateBlink(armed) }
-        .accessibilityLabel(accessibilityText)
-        // Outside the button: the pieces fly past the card and must not stretch its accessibility frame.
         .overlay { burst }
+        .accessibilityElement(children: .ignore)
+        .accessibilityAddTraits(.isButton)
+        .accessibilityAction { action() }
+        .accessibilityLabel(accessibilityText)
+        // The pieces fly past the card; without this they would stretch its accessibility frame over its neighbours.
+        .contentShape(.accessibility, RoundedRectangle(cornerRadius: 22))
         .zIndex(reveal == nil ? 0 : 1)
     }
 
