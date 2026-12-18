@@ -30,7 +30,8 @@ final class StoreScreenshotsUITests: XCTestCase {
     func testStoreShotsTraditionalChinese() { shots(LocalizationUITests.locales[4]) }
     func testStoreShotsHongKong() { shots(LocalizationUITests.locales[5]) }
 
-    /// The raw screens. `-skin.chosen` goes through UserDefaults' argument domain, so every shot wears its own theme.
+    /// The raw screens. `-skin.chosen` goes through UserDefaults' argument domain, so every shot wears its own theme
+    /// (`-stats sample` has them all open).
     private func shots(_ l: LocalizationUITests.Loc) {
         loc = l
         let base = ["-seed", "20261116", "-noAds", "-today", "20261116"]
@@ -42,19 +43,19 @@ final class StoreScreenshotsUITests: XCTestCase {
         app.terminate()
 
         // 2. Main screen in the middle of a run.
-        app = launch(base + skin("sunset") + ["-stage", "3", "-value", "31", "-coins", "9", "-streak", "6", "-peeks", "1",
+        app = launch(base + skin("sunset") + ["-stats", "sample", "-stage", "3", "-value", "31", "-coins", "9", "-streak", "6", "-peeks", "1",
                                               "-blessings", "cool,hot,snow"])
         if app.buttons["card.0"].waitForExistence(timeout: 10) { settle(app); shot(app, "2-main") }
         app.terminate()
 
         // 3. A boss stage (Fog: one card is hidden).
-        app = launch(base + skin("midnight") + ["-stage", "2", "-value", "14", "-coins", "12", "-streak", "2",
+        app = launch(base + skin("midnight") + ["-stats", "sample", "-stage", "2", "-value", "14", "-coins", "12", "-streak", "2",
                                                 "-blessings", "cool,hot,eye"])
         if app.buttons["card.0"].waitForExistence(timeout: 10) { settle(app); shot(app, "3-boss") }
         app.terminate()
 
         // 4. Shop.
-        app = launch(base + skin("forest") + ["-shop", "-stage", "3", "-coins", "14", "-blessings", "add,cool"])
+        app = launch(base + skin("forest") + ["-stats", "sample", "-shop", "-stage", "3", "-coins", "14", "-blessings", "add,cool"])
         if app.buttons["shop.next"].waitForExistence(timeout: 10) { settle(app); shot(app, "4-shop") }
         app.terminate()
 

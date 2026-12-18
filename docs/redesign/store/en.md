@@ -14,7 +14,7 @@ A daily card game of guts
 
 Two cards, one gut feeling. Finish a new deck and your Gut Score shows if you beat the odds. A fresh daily deck, the same for everybody. Can you reach 90?
 
-## Keywords (98/100 bytes)
+## Keywords (98/100)
 
 luck,odds,risk,bomb,boss,deck,roguelike,puzzle,strategy,streak,casual,offline,quick,instinct,brain
 

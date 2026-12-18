@@ -893,10 +893,13 @@ final class GameViewModel {
         return true
     }
 
+    /// Where 「複製戰績」 puts its text. Unit tests replace it: the simulator's pasteboard can block for minutes.
+    @ObservationIgnored var copyText: (String) -> Void = { UIPasteboard.general.string = $0 }
+
     /// 「複製戰績」: the share text (ShareText) goes to the system pasteboard.
     func copyResult() {
         guard sheet == .result else { return }
-        UIPasteboard.general.string = ShareText.make(run)
+        copyText(ShareText.make(run))
         playSound("Click")
         showToast(String(localized: "已複製戰績"), overSheet: true)
     }

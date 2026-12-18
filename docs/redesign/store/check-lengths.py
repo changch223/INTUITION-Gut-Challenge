@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Checks the App Store metadata files in this folder against Apple's limits.
 name / subtitle <= 30 characters, promotional text <= 170, description and What's New <= 4000,
-keywords <= 100 bytes (UTF-8, commas included). Usage: python3 check-lengths.py"""
+keywords <= 100 characters (App Store Connect counts characters, commas included). Usage: python3 check-lengths.py"""
 import glob, os, re, sys
 LIM = {"App name": 30, "Subtitle": 30, "Promotional text": 170, "Description": 4000, "What's New in 2.1": 4000}
 here = os.path.dirname(os.path.abspath(__file__))
@@ -16,8 +16,8 @@ for f in sorted(glob.glob(os.path.join(here, "*.md"))):
         n = len(body)
         out.append(f"{name} {n}/{lim}")
         if n > lim: bad += 1; print("TOO LONG", f, name, n)
-    kb = len(secs["Keywords"].strip().encode("utf-8"))
-    out.append(f"Keywords {kb}/100 bytes")
+    kb = len(secs["Keywords"].strip())
+    out.append(f"Keywords {kb}/100")
     if kb > 100: bad += 1; print("TOO LONG", f, "Keywords", kb)
     print(os.path.basename(f), "|", " | ".join(out))
 print("OK" if not bad else "FAILED")

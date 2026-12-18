@@ -78,7 +78,8 @@ final class PurchaseManager: ObservableObject {
     /// The offer came on screen: old messages go, and a product that failed to load at launch is tried again.
     func offerAppeared() async {
         notice = nil
-        if product == nil, !busy { await reload() }
+        // UI tests and store screenshots (-noAds) run without an App Store: no error line there.
+        if product == nil, !busy, !AdConfig.suppressed { await reload() }
     }
 
     func buyOrReload() async {

@@ -60,13 +60,14 @@ final class AdsUITests: XCTestCase {
     private func tapClose(_ app: XCUIApplication, timeout: TimeInterval = 60) -> Bool {
         let close = app.buttons["Close"], closeAd = app.buttons["Close Advertisement"], skip = app.buttons["Skip"]
         let deadline = Date().addingTimeInterval(timeout)
-        var skipped = false
+        var tapped = false
+        // A tap during the ad's own animation is lost, so keep going until its buttons are gone.
         while Date() < deadline {
-            if close.exists { close.tap(); return true }
-            if closeAd.exists, closeAd.isEnabled { closeAd.tap(); return true }
-            if skip.exists, skip.isHittable { skip.tap(); skipped = true }
+            if close.exists { close.tap(); tapped = true }
+            else if closeAd.exists { if closeAd.isEnabled { closeAd.tap(); tapped = true } }
+            else if skip.exists { if skip.isHittable { skip.tap(); tapped = true } }
+            else if tapped { return true }
             sleep(1)
-            if skipped, !skip.exists, !close.exists, !closeAd.exists { return true }
         }
         return false
     }
