@@ -26,6 +26,7 @@ final class GameViewModel {
         var clearToSheet = 0.75    // 04 §4: clear -> panel
         var winToSheet = 0.95
         var ad = 2.5               // mocked rewarded ad
+        var suspense = 0.34        // extra held breath before a card at 50% or worse (half of it from 40%)
         var toast = 1.8
 
         static let standard = Timing()
@@ -36,6 +37,7 @@ final class GameViewModel {
             t.tickGap = 0
             t.reveal = min(reveal, 0.04)
             t.deal = min(deal, 0.26)
+            t.suspense = 0
             return t
         }
     }
@@ -61,6 +63,7 @@ final class GameViewModel {
         case result
         case rules         // the ? button: the rules panel with its buttons (02 §2.1, §8)
         case dashboard     // the ★ button: 我的紀錄 (02 §10)
+        case themes        // skins and the remove-ads purchase
     }
 
     /// The gold capsule under the score, `★ 新紀錄　最長連中 9` (02 §6).
@@ -112,6 +115,15 @@ final class GameViewModel {
     private(set) var difficultyReturn: Sheet?
     /// 02 §7: the coach mark step being shown (0-based), nil when the onboarding is not running.
     private(set) var coachStep: Int?
+    /// Set when the run that just finished earned a review ask (ReviewPrompter said yes).
+    /// The game screen shows the prompt when the result sheet opens, then calls `reviewPromptShown()`.
+    private(set) var reviewWanted = false
+    /// This run beat the best 直覺力 so far (result sheet).
+    private(set) var gutIsBest = false
+    /// An interstitial was just shown before this result: the sheet offers to remove ads.
+    private(set) var offersNoAds = false
+    /// Where 「返回」 in the themes sheet goes.
+    private(set) var themesReturn: Sheet?
 
     /// Flat price of 「換一批」 at every difficulty (01 §11).
     static let rerollCost = 1
@@ -146,10 +158,11 @@ final class GameViewModel {
     // MARK: - Setup
 
     /// One shared instance for the app, so a re-created GameScreen never re-runs init side effects.
-    /// A new install starts in the daily challenge (prototype `load('daily')`); after that the last mode is kept.
+    /// A new install starts in free play at the first difficulty: the daily's targets are 30% higher and about 7% of
+    /// first tries clear it, a bad first minute. After that the last mode is kept.
     static let live = GameViewModel(
         store: .shared, launchSeed: debugLaunchSeed(), hooks: DebugHooks.parse(),
-        today: DayKey.debugToday().map { fake in { fake } } ?? { DayKey.today() }, defaultMode: .daily,
+        today: DayKey.debugToday().map { fake in { fake } } ?? { DayKey.today() }, defaultMode: .free,
         showsOnboarding: !TestHost.isUnitTesting)
 
     /// - Parameter launchSeed: starts a new free run with this seed and ignores any save (QA hook).
@@ -198,7 +211,10 @@ final class GameViewModel {
                 // QA launches skip the onboarding (it would cover every UI test) unless `-onboarding` asks for it.
                 $0.onboardingDone = !hooks.onboarding
                 $0.runsSinceInterstitial = max(0, hooks.adCounter ?? 0)
+                if hooks.adCounter != nil { $0.stats.runs = Self.interstitialGraceRuns }
                 if let seed = hooks.stats { Self.seedStats(&$0, kind: seed, today: today()) }
+                // A rated daily run is today's first try, so the sample history must not have one yet.
+                if hooks.daily, hooks.gut != nil { $0.daily[today()] = nil }
             }
             let day = today()
             var r = Self.makeRun(mode: hooks.daily ? .daily : .free, seed: launchSeed, lv: hooks.lv ?? 0,
@@ -283,6 +299,7 @@ final class GameViewModel {
             data.stats = sample.stats
             data.daily = sample.daily
             data.unlock = max(data.unlock, sample.unlock)
+            data.gut = SampleData.gut(today: today)
         case .low:
             // One finished run with every record at 1: the next safe pick or two breaks some, so a pill shows.
             var s = Stats()
@@ -306,7 +323,7 @@ final class GameViewModel {
     /// 03 §2.2. Daily: `seed = day`, lv 0, x1.3, `attempt = tries + 1`. Free: the given or a random seed at the
     /// given or the remembered level. Every run carries the day it started on.
     private static func makeRun(
-        mode: Mode, seed: UInt32?, lv: Int?, data: SaveData, day: Int, randomSeed: () -> UInt32
+        mode: Mode, seed: UInt32?, lv: Int?, data: SaveData, day: Int, seenDeck: Bool = false, randomSeed: () -> UInt32
     ) -> RunState {
         var r: RunState
         switch mode {
@@ -317,6 +334,8 @@ final class GameViewModel {
             r = GameEngine.newRun(seed: seed ?? randomSeed(), lv: lv ?? startLevel(data), mode: .free)
         }
         r.day = day
+        // 直覺力 rates guesses, not memory: only a deck the player has not seen is rated.
+        r.gut = seenDeck || r.attempt > 1 ? nil : []
         return r
     }
 
@@ -388,7 +407,7 @@ final class GameViewModel {
             playTick(s)
             if t.tickGap > 0 { await sleeper(t.tickGap) }
         }
-        await sleeper(t.reveal)
+        await sleeper(t.reveal + (dealt.p >= 0.5 ? t.suspense : dealt.p >= 0.4 ? t.suspense / 2 : 0))
 
         // Stale-state guard: the pair must still be the one the player tapped.
         guard !Task.isCancelled, run.phase == .play, run.picks > 0,
@@ -401,6 +420,7 @@ final class GameViewModel {
         let v0 = run.value
         let tgt = GameEngine.target(run)
         let first = isFirstPick
+        rateGut(dealt, other: run.pair[1 - i])
         let ev = GameEngine.pickCard(&run, index: i)
         let stats = recordPick(ev)          // written together with the run below, in one save
 
@@ -452,6 +472,13 @@ final class GameViewModel {
             dealFaces()
             isLocked = false
         }
+    }
+
+    /// Adds the pick to the run's 直覺力, unless the answer was already showing. The reading is final once the six
+    /// stages are cleared: endless is extra play, and must not take back a best score or the theme it opened.
+    private func rateGut(_ card: Card, other: Card) {
+        guard run.gut != nil, !run.endless, !run.peekArmed else { return }
+        run.gut?.append(GutPick(p: card.p, boom: card.boom, bold: card.fog || other.fog ? nil : card.danger > other.danger))
     }
 
     private func dealFaces() {
@@ -719,19 +746,26 @@ final class GameViewModel {
 
     // MARK: - Result sheet and the interstitial (02 §12)
 
+    /// The game screen showed the review prompt for the finished run; the flag is spent.
+    func reviewPromptShown() { reviewWanted = false }
+
     /// One interstitial per this many finished runs.
     static let interstitialEvery = 3
+    /// No interstitial before the player has finished this many runs (abandoned ones do not count): the first impression is worth more than the ads.
+    static let interstitialGraceRuns = 5
 
     /// Opens the result sheet for a run that just finished. Before it, maybe an interstitial: every third finished
     /// run, never on the first daily attempt of the day, and only when the ad is loaded (otherwise it is skipped
     /// silently and the counter stays due). The sheet appears when the ad closes, or at once without one.
     private func presentResult() {
         // A won run that goes on into endless shows its result a second time: it was counted (and maybe shown) once.
+        offersNoAds = false
         if run.endless { sheet = .result; return }
         store.update { $0.runsSinceInterstitial += 1 }
         let firstDailyAttempt = run.mode == .daily && run.attempt <= 1
         guard let ad = ads.interstitial,
               store.data.runsSinceInterstitial >= Self.interstitialEvery,
+              store.data.stats.runs - store.data.stats.abandons > Self.interstitialGraceRuns,
               !firstDailyAttempt, ad.isReady else {
             sheet = .result
             return
@@ -748,6 +782,7 @@ final class GameViewModel {
             if shown { self.store.update { $0.runsSinceInterstitial = 0 } }
             guard token == self.adToken else { return }
             self.adPlaying = false
+            self.offersNoAds = shown
             self.sheet = .result
         }
     }
@@ -765,7 +800,7 @@ final class GameViewModel {
     /// the daily challenge starts the next attempt on today's deck (`attempt = tries + 1`).
     func retrySameDeck() {
         guard sheet == .result else { return }
-        if run.mode == .daily { begin(.daily) } else { begin(.free, seed: run.seed, lv: run.lv) }
+        if run.mode == .daily { begin(.daily) } else { begin(.free, seed: run.seed, lv: run.lv, seenDeck: true) }
     }
 
     /// A level in the difficulty sheet (also 「挑戰難度「X」」 on the win result): new free run, remembered in `lastLevel`.
@@ -790,12 +825,13 @@ final class GameViewModel {
     }
 
     /// Replaces the current run with a new one of `mode` (the old run is not saved: callers decide what it was).
-    private func begin(_ mode: Mode, seed: UInt32? = nil, lv: Int? = nil) {
+    private func begin(_ mode: Mode, seed: UInt32? = nil, lv: Int? = nil, seenDeck: Bool = false) {
         cancelFlows()
         clearPills()
         let day = today
         Self.discardStaleDaily(store, today: day)
-        run = Self.makeRun(mode: mode, seed: seed, lv: lv, data: store.data, day: day, randomSeed: randomSeed)
+        run = Self.makeRun(mode: mode, seed: seed, lv: lv, data: store.data, day: day, seenDeck: seenDeck,
+                           randomSeed: randomSeed)
         save()
         dealFaces()
         isLocked = false
@@ -812,6 +848,7 @@ final class GameViewModel {
         adToken += 1
         sheet = nil
         difficultyReturn = nil
+        themesReturn = nil
     }
 
     // MARK: - Modes (02 §11)
@@ -859,10 +896,13 @@ final class GameViewModel {
         return true
     }
 
+    /// Where 「複製戰績」 puts its text. Unit tests replace it: the simulator's pasteboard can block for minutes.
+    @ObservationIgnored var copyText: (String) -> Void = { UIPasteboard.general.string = $0 }
+
     /// 「複製戰績」: the share text (ShareText) goes to the system pasteboard.
     func copyResult() {
         guard sheet == .result else { return }
-        UIPasteboard.general.string = ShareText.make(run)
+        copyText(ShareText.make(run))
         playSound("Click")
         showToast(String(localized: "已複製戰績"), overSheet: true)
     }
@@ -921,9 +961,11 @@ final class GameViewModel {
         }
         // Finish-time records are listed on the result sheet; they do not pop a pill on the game behind it.
         noteBroken(countFinish(&stats), pill: false)
+        let gutLog = loggedGut()
         let snapshot = run, day = run.day
         store.update {
             $0.stats = stats
+            $0.gut = gutLog
             if let record {
                 $0.daily[day] = record
                 $0.runs.daily = snapshot
@@ -932,6 +974,88 @@ final class GameViewModel {
                 $0.runs.free = snapshot
                 $0.mode = .free
             }
+        }
+    }
+
+    // MARK: - 直覺力
+
+    /// The gut history with this run's reading in it. A run that goes on into endless keeps its one entry.
+    private func loggedGut() -> [GutEntry] {
+        var log = store.data.gut
+        guard !run.abandoned, let reading = run.gut.flatMap(Gut.read) else { gutIsBest = false; return log }
+        let earlier = log.filter { $0.id != run.gutEntry }
+        // The first rated run has nothing to beat, so it does not claim a record.
+        gutIsBest = GutHistory.best(earlier).map { reading.score > $0 } ?? false
+        let entry = GutEntry(id: run.gutEntry ?? (log.map(\.id).max() ?? 0) + 1, day: run.day,
+                             score: reading.score, daily: run.mode == .daily)
+        if let i = log.firstIndex(where: { $0.id == entry.id }) { log[i] = entry } else { log.append(entry) }
+        run.gutEntry = entry.id
+        return GutHistory.trimmed(log)
+    }
+
+    var gutLog: [GutEntry] { store.data.gut }
+
+    // MARK: - Daily habit
+
+    var playedToday: Bool { (store.data.daily[today]?.tries ?? 0) > 0 }
+    /// Consecutive days with a daily attempt (the flame on the mode switch).
+    var playStreak: Int { DailyStats.playStreak(store.data.daily, today: today) }
+
+    // MARK: - Themes
+
+    func openThemes() {
+        guard sheet == .rules || sheet == .result else { return }
+        themesReturn = sheet == .result ? .result : nil
+        sheet = .themes
+    }
+
+    func closeThemes() {
+        guard sheet == .themes, !adPlaying else { return }
+        sheet = themesReturn
+        themesReturn = nil
+        offersNoAds = false
+    }
+
+    func skinUnlocked(_ skin: Skin) -> Bool {
+        PurchaseManager.shared.adsRemoved || SkinStore.shared.openedByAds(skin)
+            || skin.isEarned(stats: store.data.stats, daily: store.data.daily, gut: store.data.gut)
+    }
+
+    /// The skin on screen: the chosen one, or the default when it is no longer open (a refunded purchase).
+    var skin: Skin { skinUnlocked(SkinStore.shared.chosen) ? SkinStore.shared.chosen : .cobalt }
+
+    func chooseSkin(_ skin: Skin) {
+        guard sheet == .themes, skinUnlocked(skin) else { return }
+        SkinStore.shared.choose(skin)
+        playSound("Click")
+    }
+
+    /// One rewarded ad towards a skin; at `SkinStore.adsNeeded` it opens and is put on.
+    func watchAdForSkin(_ skin: Skin) {
+        guard sheet == .themes, !adPlaying, rewardedReady, !skinUnlocked(skin) else { return }
+        guard let rewarded = ads.rewarded else {
+            if ads.mockRewarded { countAd(for: skin) }
+            return
+        }
+        adPlaying = true
+        adIsMock = false
+        setAdSilence(true)
+        let token = adToken
+        let silence = SilenceRelease()
+        rewarded.show { [weak self] outcome in
+            guard let self else { return }
+            if silence.release() { self.setAdSilence(false) }
+            if outcome == .rewarded { self.countAd(for: skin) }      // watched is watched, whatever is on screen now
+            guard token == self.adToken else { return }
+            self.adPlaying = false
+        }
+    }
+
+    private func countAd(for skin: Skin) {
+        SkinStore.shared.countAd(for: skin)
+        if SkinStore.shared.openedByAds(skin) {
+            SkinStore.shared.choose(skin)
+            play(.goal)
         }
     }
 
@@ -977,12 +1101,18 @@ final class GameViewModel {
         ensureRecordBase()
         if !run.statsCounted {
             let six = run.marks.prefix(Rules.STAGES)
+            let won = DailyRecord.isWin(run.marks)
             stats.countRun(mode: run.mode, lv: run.lv,
-                           won: DailyRecord.isWin(run.marks),
+                           won: won,
                            allSuper: six.count == Rules.STAGES && six.allSatisfy { $0 == 2 },
                            abandoned: run.abandoned,
                            blessings: BlessingID.allCases.filter { run.has($0) })
             run.statsCounted = true
+            // A run that felt good is the moment to ask for a review; ReviewPrompter decides. Never in tests or QA.
+            if !TestHost.isUnitTesting, !AdConfig.suppressed, !run.abandoned,
+               ReviewPrompter.shouldAsk(runs: stats.runs, won: won, gut: run.gut.flatMap(Gut.read)?.score) {
+                reviewWanted = true
+            }
         }
         stats.raiseBest(mode: run.mode, lv: run.lv, total: run.total)
         let cleared = run.marks.filter { $0 > 0 }.count
@@ -1214,6 +1344,7 @@ final class GameViewModel {
 
     private func playTick(_ step: Int) {
         play(.tick(step))
+        haptic { HapticManager.shared.playTick(step) }
     }
 
     private func haptic(_ f: () -> Void) {

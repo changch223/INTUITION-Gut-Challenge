@@ -20,6 +20,9 @@ struct RulesSheet: View {
     let replayTour: () -> Void
     let openLevel: () -> Void
     let openRecords: () -> Void
+    var openThemes: () -> Void = {}
+    var reminderOn = false
+    var toggleReminder: () -> Void = {}
     var showsPrivacyOptions = false           // UMP: only where the user must be able to change their consent
     var openPrivacy: () -> Void = {}
     let abandon: () -> Void
@@ -42,6 +45,9 @@ struct RulesSheet: View {
 
                 SheetLabel(text: Text("今日挑戰"))
                 SheetBody(text: Text("每天換一副牌，所有人拿到的牌和規則都一樣。目標比「入門」高 30%，第一次很難過，但可以無限重打：同樣的位置會發同樣的牌，哪張會爆也一樣，記住結果就能越打越遠。紀錄寫的是你第幾次破關。"))
+
+                SheetLabel(text: Text("直覺力"))
+                SheetBody(text: Text("把你選的牌的爆炸機率加起來，就知道「照機率」會爆幾次。實際爆得比較少，直覺力就高；50 是平均。用透視看過的牌不算，重打同一副牌也不算，因為你已經知道答案。"))
 
                 SheetLabel(text: Text("危險度"))
                 dangerTable
@@ -67,6 +73,7 @@ struct RulesSheet: View {
                 SheetLabel(text: Text("破關之後"))
                 SheetBody(text: Text("可以接著打無盡關卡，沒有終點，每 2 關一個魔王，看能撐到第幾關。破關也會解鎖下一個難度，共六級，點上方的日期或難度標籤切換。")
                     + (deepest > Rules.STAGES ? Text("你的無盡紀錄：第 \(deepest + 1) 關。") : Text(verbatim: "")))
+
             }
         } footer: {
             // Pinned outside the scroll area so the confirmation can never be clipped (iPhone SE).
@@ -93,6 +100,13 @@ struct RulesSheet: View {
                     .accessibilityIdentifier("rules.level")
                 Button(action: openRecords) { Text("我的紀錄") }
                     .accessibilityIdentifier("rules.records")
+            }
+            .buttonStyle(SheetButtonStyle(height: 42))
+            HStack(spacing: 8) {
+                Button(action: openThemes) { Text("主題・去除廣告") }
+                    .accessibilityIdentifier("rules.themes")
+                Button(action: toggleReminder) { Text(reminderOn ? "關閉每日提醒" : "開啟每日提醒") }
+                    .accessibilityIdentifier("rules.reminder")
             }
             .buttonStyle(SheetButtonStyle(height: 42))
             if showsPrivacyOptions {

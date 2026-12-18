@@ -6,3 +6,4 @@
 //
 
 "CFBundleDisplayName" = "天选之子++";
+"NSPhotoLibraryAddUsageDescription" = "选择“存储图像”时，把结果图片存到照片。";

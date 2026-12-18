@@ -31,6 +31,8 @@ enum Theme {
     static let night = Color(hex: 0x10133A)
     static let deepNight = Color(hex: 0x05071C)   // toast / scrim / ad screen (prototype)
 
+    static let mascot = Color(hex: 0xFF5A4E)      // the bomb in the default skin and on the app icon
+
     static let coachScrim = Color(hex: 0x05071C, opacity: 0.8)   // onboarding scrim (prototype .coach .hole)
 
     static let gold = Color(hex: 0xFFB21E)

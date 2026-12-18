@@ -55,12 +55,21 @@ final class AdsUITests: XCTestCase {
         return false
     }
 
-    /// Closes a full-screen test ad through its labelled "Close" button (it exists as soon as the ad can be closed).
+    /// Closes a full-screen test ad. Creatives differ: most have a labelled "Close" button (it exists as soon as the ad
+    /// can be closed), some a "Skip" button first and then "Close Advertisement".
     private func tapClose(_ app: XCUIApplication, timeout: TimeInterval = 60) -> Bool {
-        let close = app.buttons["Close"]
-        guard close.waitForExistence(timeout: timeout) else { return false }
-        close.tap()
-        return true
+        let close = app.buttons["Close"], closeAd = app.buttons["Close Advertisement"], skip = app.buttons["Skip"]
+        let deadline = Date().addingTimeInterval(timeout)
+        var tapped = false
+        // A tap during the ad's own animation is lost, so keep going until its buttons are gone.
+        while Date() < deadline {
+            if close.exists { close.tap(); tapped = true }
+            else if closeAd.exists { if closeAd.isEnabled { closeAd.tap(); tapped = true } }
+            else if skip.exists { if skip.isHittable { skip.tap(); tapped = true } }
+            else if tapped { return true }
+            sleep(1)
+        }
+        return false
     }
 
     func testRewardedTestAdGivesTwoPicks() throws {

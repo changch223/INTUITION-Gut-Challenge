@@ -45,7 +45,28 @@ struct CardView: View {
         .animation(.easeOut(duration: reduceMotion ? 0.1 : 0.16), value: isArmed)
         .animation(.easeOut(duration: 0.2), value: isDimmed)
         .onChange(of: isArmed) { _, armed in updateBlink(armed) }
+        .overlay { burst }
+        .accessibilityElement(children: .ignore)
+        .accessibilityAddTraits(.isButton)
+        .accessibilityAction { action() }
         .accessibilityLabel(accessibilityText)
+        // The pieces fly past the card; without this they would stretch its accessibility frame over its neighbours.
+        .contentShape(.accessibility, RoundedRectangle(cornerRadius: 22))
+        .zIndex(reveal == nil ? 0 : 1)
+    }
+
+    /// A safe pick on a card that was at least as likely to explode as not.
+    private var narrowEscape: Bool { card.p >= 0.5 }
+
+    @ViewBuilder
+    private var burst: some View {
+        if let reveal, !reduceMotion {
+            switch reveal {
+            case .safe: BurstView(kind: .safe(intensity: min(1, card.p / 0.6)), seed: UInt32(card.danger))
+            case .boom: BurstView(kind: .boom, seed: UInt32(card.danger))
+            case .shield, .defuse: BurstView(kind: .shield)
+            }
+        }
     }
 
     private var scale: CGFloat {
@@ -137,7 +158,10 @@ struct CardView: View {
         VStack(spacing: 6) {
             switch r {
             case .safe(let delta):
-                Text("+\(Fmt.int(delta))").font(Theme.number(34)).foregroundStyle(Color(hex: 0x062A20))
+                if narrowEscape {
+                    Text("神迴避！").font(.system(size: 19, weight: .heavy)).foregroundStyle(Color(hex: 0x062A20))
+                }
+                Text("+\(Fmt.int(delta))").font(Theme.number(46)).foregroundStyle(Color(hex: 0x062A20))
             case .boom(let lost):
                 Group {
                     if lost > 0 { Text("爆了 −\(Fmt.int(lost))") } else { Text("爆了") }

@@ -566,7 +566,7 @@ final class GameFlowUITests: XCTestCase {
     func testDailyWinResult() throws {
         let app = launch(extra: ["-daily", "-stage", "6", "-shop"])
         XCTAssertTrue(app.buttons["result.endless"].waitForExistence(timeout: 10))
-        for id in ["result.copy", "result.retry", "result.free"] {
+        for id in ["result.share", "result.retry", "result.free"] {
             XCTAssertTrue(app.buttons[id].isHittable, id)
         }
         XCTAssertFalse(app.descendants(matching: .any)["result.dailyHint"].exists, "the explanation is for a fail")
@@ -703,10 +703,8 @@ final class GameFlowUITests: XCTestCase {
     /// The real elements each step circles (02 §7), as the user sees them.
     private func coachTargets(_ app: XCUIApplication, step: Int) -> [XCUIElement] {
         switch step {
-        case 0, 5: return [app.staticTexts["score"]]
-        case 1: return [app.buttons["card.0"], app.buttons["card.1"]]
-        case 2: return [any(app, "picks")]
-        case 3: return [app.buttons["item.shield"], app.buttons["item.dbl"]]
+        case 0: return [app.buttons["card.0"], app.buttons["card.1"]]
+        case 1: return [app.staticTexts["score"]]
         default: return [app.buttons["bank"]]
         }
     }
@@ -727,21 +725,18 @@ final class GameFlowUITests: XCTestCase {
         XCTAssertTrue(window.insetBy(dx: -tolerance, dy: -tolerance).contains(r), "highlight on screen \(r)", file: file, line: line)
         // The ring hugs its target: never more than the 5pt inset plus tolerance beyond it vertically,
         // except the score step, where the target element is only the number inside a taller block.
-        if step != 0 && step != 5 && step != 2 {
+        if step != 1 {
             XCTAssertLessThanOrEqual(union.minY - r.minY, 5 + tolerance + 12, "ring top hugs the target", file: file, line: line)
             XCTAssertLessThanOrEqual(r.maxY - union.maxY, 5 + tolerance + 12, "ring bottom hugs the target", file: file, line: line)
         }
         // The ring does not swallow its neighbours (rule banner above the score, cards below the meta row, ...).
-        let banner = any(app, "ruleBanner").frame, picks = any(app, "picks").frame, card0 = app.buttons["card.0"].frame
+        let banner = any(app, "ruleBanner").frame, picks = any(app, "picks").frame
         switch step {
-        case 0, 5:
+        case 1:
             XCTAssertGreaterThanOrEqual(r.minY, banner.maxY - 6, "step \(step + 1): ring \(r) stays below the rule banner \(banner)", file: file, line: line)
             XCTAssertLessThanOrEqual(r.maxY, picks.minY, "step \(step + 1): ring stays above the picks row \(picks)", file: file, line: line)
-        case 2:
-            XCTAssertGreaterThanOrEqual(r.minY, app.staticTexts["score"].frame.maxY, "step 3: ring below the score", file: file, line: line)
-            XCTAssertLessThanOrEqual(r.maxY, card0.minY, "step 3: ring above the cards", file: file, line: line)
-        case 1:
-            XCTAssertGreaterThanOrEqual(r.minY, picks.maxY, "step 2: ring below the meta row", file: file, line: line)
+        case 0:
+            XCTAssertGreaterThanOrEqual(r.minY, picks.maxY, "step 1: ring below the meta row", file: file, line: line)
         default: break
         }
         // The callout is fully on screen and does not cover the circled area.
@@ -751,16 +746,16 @@ final class GameFlowUITests: XCTestCase {
         XCTAssertFalse(card.frame.insetBy(dx: 0, dy: 1).intersects(r.insetBy(dx: 0, dy: 3)), "callout \(card.frame) clear of ring \(r)", file: file, line: line)
     }
 
-    func testOnboardingWalksSixStepsAlignedThenNeverReturns() throws {
+    func testOnboardingWalksThreeStepsAlignedThenNeverReturns() throws {
         let app = launch(extra: ["-onboarding"])
         XCTAssertTrue(any(app, "coach.callout").waitForExistence(timeout: 10), "onboarding opens by itself")
-        for step in 0..<6 {
+        for step in 0..<3 {
             assertHighlight(app, step: step)
-            XCTAssertTrue(any(app, "coach.text").label.contains("新手導覽 \(step + 1) / 6"), any(app, "coach.text").label)
-            XCTAssertEqual(app.buttons["coach.next"].label, step == 5 ? "開始玩" : "下一步")
-            XCTAssertEqual(app.buttons["coach.skip"].exists, step < 5, "no skip on the last step")
+            XCTAssertTrue(any(app, "coach.text").label.contains("新手導覽 \(step + 1) / 3"), any(app, "coach.text").label)
+            XCTAssertEqual(app.buttons["coach.next"].label, step == 2 ? "開始玩" : "下一步")
+            XCTAssertEqual(app.buttons["coach.skip"].exists, step < 2, "no skip on the last step")
             screenshot(app, "coach-step-\(step + 1)")
-            if step == 1 {
+            if step == 0 {
                 // Taps outside the callout, even right on a card, must not reach the game.
                 let before = cardState(app)
                 let c = app.buttons["card.0"].frame
@@ -786,7 +781,7 @@ final class GameFlowUITests: XCTestCase {
     func testOnboardingSkipOnStepOneAndReplayFromMenu() throws {
         let app = launch(extra: ["-onboarding"])
         XCTAssertTrue(any(app, "coach.callout").waitForExistence(timeout: 10))
-        XCTAssertTrue(any(app, "coach.text").label.contains("1 / 6"))
+        XCTAssertTrue(any(app, "coach.text").label.contains("1 / 3"))
         app.buttons["coach.skip"].tap()
         XCTAssertFalse(any(app, "coach.callout").waitForExistence(timeout: 1.5))
         app.terminate()

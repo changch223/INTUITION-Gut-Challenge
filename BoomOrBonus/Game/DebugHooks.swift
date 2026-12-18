@@ -23,6 +23,7 @@
 //    -stats low         one finished run with every personal record at 1, so the next run pops new-record pills
 //    -testAds           with Google's test ads on (lifts -seed / -noAds suppression); use -adCounter to make the interstitial due
 //    -adCounter N       finished runs counted towards the next interstitial (it shows when the count reaches 3)
+//    -gut high|low     the run already has 24 rated picks behind it (bold and lucky, or careful and unlucky)
 //    -legacySample      the 舊版紀錄 link shows three old-style records (never reads or writes the real UserDefaults)
 //
 
@@ -61,6 +62,7 @@ struct DebugHooks: Equatable {
     var stats: StatsSeed?
     var legacySample = false
     var adCounter: Int?
+    var gut: String?
 
     enum StatsSeed: String { case sample, low }
 
@@ -88,6 +90,7 @@ struct DebugHooks: Equatable {
         h.onboarding = arguments.contains("-onboarding")
         h.legacySample = arguments.contains("-legacySample")
         h.adCounter = int("-adCounter")
+        if let i = arguments.firstIndex(of: "-gut"), i + 1 < arguments.count { h.gut = arguments[i + 1] }
         if let i = arguments.firstIndex(of: "-stats"), i + 1 < arguments.count {
             h.stats = StatsSeed(rawValue: arguments[i + 1])
         }
@@ -112,6 +115,12 @@ struct DebugHooks: Equatable {
         if let streak { run.streak = streak }
         if let shield { run.shield = shield }
         if let peeks { run.inventory.peek = peeks }
+        if let gut, run.gut != nil {        // like the game: a deck the player has seen is never rated
+            let high = gut == "high"
+            run.gut = (0..<24).map { i in
+                GutPick(p: high ? (i % 3 == 0 ? 0.6 : 0.42) : 0.2, boom: high ? i % 3 == 1 : i % 3 == 0, bold: high)
+            }
+        }
         run.value = value ?? 0
         run.picks = GameEngine.stagePicks(run)
         run.stagePicksAtStart = run.picks

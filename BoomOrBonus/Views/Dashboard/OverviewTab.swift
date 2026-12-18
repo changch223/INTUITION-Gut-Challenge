@@ -9,6 +9,7 @@ import SwiftUI
 
 struct OverviewTab: View {
     let stats: Stats
+    var gut: [GutEntry] = []
     let unlock: Int
     let broken: [String]
 
@@ -17,6 +18,7 @@ struct OverviewTab: View {
     }
 
     var body: some View {
+        if !gut.isEmpty { gutPanel }
         DashTiles {
             DashTile(label: Text(RecordID.total.name), value: dashNumber(stats.value(.total)),
                      sub: setOn(.total), id: "total")
@@ -40,6 +42,41 @@ struct OverviewTab: View {
 
         SheetLabel(text: Text("累計"))
         totals
+    }
+
+    /// 直覺力: best, recent average, and the last 14 rated runs around the 50 line (above = luckier than the odds).
+    private var gutPanel: some View {
+        let recent = Array(gut.suffix(14))
+        return VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .firstTextBaseline) {
+                Text("直覺力").font(.system(size: 14, weight: .bold)).foregroundStyle(Theme.ink)
+                Spacer()
+                Text("最高 \(GutHistory.best(gut) ?? 0)").font(Theme.number(15)).foregroundStyle(Theme.gold)
+                Text("近 10 局平均 \(GutHistory.average(gut) ?? 0)").font(Theme.number(13)).foregroundStyle(Theme.inkMuted)
+            }
+            .lineLimit(1).minimumScaleFactor(0.7)
+            HStack(alignment: .center, spacing: 5) {
+                ForEach(recent, id: \.id) { e in
+                    let h = max(3, CGFloat(abs(e.score - 50)) / 50 * 26)
+                    VStack(spacing: 0) {
+                        Color.clear.frame(height: 26).overlay(alignment: .bottom) {
+                            if e.score >= 50 { RoundedRectangle(cornerRadius: 3).fill(Theme.gold).frame(height: h) }
+                        }
+                        Color.clear.frame(height: 26).overlay(alignment: .top) {
+                            if e.score < 50 { RoundedRectangle(cornerRadius: 3).fill(Theme.red).frame(height: h) }
+                        }
+                    }
+                    .frame(maxWidth: 24)
+                }
+                Spacer(minLength: 0)
+            }
+            .background { Rectangle().fill(Color.white.opacity(0.3)).frame(height: 1) }
+        }
+        .padding(14)
+        .background(Theme.bgBottom, in: RoundedRectangle(cornerRadius: 16))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text("直覺力最高 \(GutHistory.best(gut) ?? 0)，近 10 局平均 \(GutHistory.average(gut) ?? 0)"))
+        .accessibilityIdentifier("dash.gut")
     }
 
     private var totals: some View {

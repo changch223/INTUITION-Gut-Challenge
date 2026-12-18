@@ -23,8 +23,10 @@ struct AdBannerStrip: View {
 
     private var total: CGFloat { height > 0 ? 8 + 13 + 2 + height : 0 }
 
+    @ObservedObject private var purchases = PurchaseManager.shared
+
     var body: some View {
-        if AdConfig.suppressed || !ConsentManager.shared.canRequestAds {
+        if purchases.adsRemoved || AdConfig.suppressed || !ConsentManager.shared.canRequestAds {
             EmptyView()
         } else {
             VStack(spacing: 0) {

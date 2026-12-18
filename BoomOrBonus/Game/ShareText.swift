@@ -8,12 +8,20 @@
 //    第 3 次挑戰破關 · 總分 682
 //    🟩🟨🟩🟩🟨🟩
 //
+//    直覺力 92 · 天選勝負師        (rated runs only)
+//
+//    https://apps.apple.com/app/id6744003417
+//
 //  🟩 cleared, 🟨 stretch, 🟥 failed, ⬜ not reached (endless stages extend the row).
+//
+//  The link is the App Store page itself: one tap to install, and the store picks the reader's own country.
 //
 
 import Foundation
 
 enum ShareText {
+    /// Appended to every shared result, so a pasted result can turn a reader into an install.
+    static let footer = "https://apps.apple.com/app/id6744003417"
     static func marksLine(_ marks: [Int]) -> String {
         (0..<max(Rules.STAGES, marks.count)).map { i -> String in
             guard i < marks.count else { return "⬜" }
@@ -48,6 +56,10 @@ enum ShareText {
         if cleared > Rules.STAGES { result += String(localized: "，無盡 +\(cleared - Rules.STAGES) 關") }
         result += " · " + String(localized: "總分 \(Fmt.int(run.total))")
 
-        return head + "\n" + result + "\n" + marksLine(run.marks)
+        var lines = [head, result, marksLine(run.marks)]
+        if let gut = run.gut.flatMap(Gut.read) {
+            lines.append(String(localized: "直覺力 \(gut.score)") + " · " + gut.type.name)
+        }
+        return lines.joined(separator: "\n") + "\n\n" + Self.footer
     }
 }

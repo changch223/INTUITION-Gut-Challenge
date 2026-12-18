@@ -21,6 +21,11 @@ class HapticManager {
         generator.notificationOccurred(.error)
     }
 
+    /// A fuse tick: firmer with every step.
+    func playTick(_ step: Int) {
+        UIImpactFeedbackGenerator(style: .rigid).impactOccurred(intensity: min(1, 0.35 + 0.16 * Double(step)))
+    }
+
     func playClick() {
         let generator = UIImpactFeedbackGenerator(style: .light)
         generator.impactOccurred()

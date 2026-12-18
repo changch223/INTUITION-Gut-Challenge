@@ -2,7 +2,8 @@
 //  CoachMarkOverlay.swift
 //  BoomOrBonus
 //
-//  02-screens-ux.md §7: the six-step onboarding. A dark scrim with a cut-out around the step's target, a gold
+//  02-screens-ux.md §7: the onboarding, three steps since 2.1 (the rest is taught by toasts when it first
+//  happens, and by the rules panel). A dark scrim with a cut-out around the step's target, a gold
 //  ring and a callout card (above the target when the target is in the lower half, below otherwise).
 //  Targets are measured with anchor preferences (`coachTarget`), never hard-coded, so the cut-out follows
 //  the layout on every screen size. The scrim swallows every tap; only the callout's buttons act.
@@ -34,26 +35,17 @@ struct CoachStep: Equatable {
     let text: LocalizedStringKey
     let a11yTitle: String
 
-    /// Copy and order from 02 §7 (prototype COACH).
+    /// Only what the first stage needs, in the order the player needs it.
     static let all: [CoachStep] = [
-        CoachStep(target: .score, title: "目標分數",
-                  text: "每關要在 7 手內把分數打到目標，下一關從 0 開始。進度條上的白線是過關線，最右邊是超標線。上方的橫條是這關的特殊規則，每關都不一樣。",
-                  a11yTitle: String(localized: "目標分數")),
-        CoachStep(target: .cards, title: "二選一，看危險度",
-                  text: "底下的引信格數越多越容易爆，分數也越大。深色牌是倍數牌，乘在這關的分數上，分數越高越值錢。爆了只會扣 1 手，不會直接結束。",
-                  a11yTitle: String(localized: "二選一，看危險度")),
-        CoachStep(target: .meta, title: "手數與連中",
-                  text: "白點是剩下的手數。連續選中會累積連中，每次得分多 25%，最多兩倍。連中會帶到下一關，但爆一次就歸零。",
-                  a11yTitle: String(localized: "手數與連中")),
-        CoachStep(target: .items, title: "保命符與道具",
-                  text: "保命符不用按。選到會爆的牌時它自動擋下：這手不算、不扣手數，連中也不會斷。透視、重抽、雙倍要自己按，用一次就沒了。",
-                  a11yTitle: String(localized: "保命符與道具")),
-        CoachStep(target: .bank, title: "過關拿金幣",
-                  text: "達標後按這裡過關。金幣＝基本 $3＋剩下每一手 $1，打到超標線（目標的 1.5 倍）再多 $3。金幣在關卡之間的商店買祝福和道具。",
-                  a11yTitle: String(localized: "過關拿金幣")),
-        CoachStep(target: .score, title: "要不要拚超標？",
-                  text: "達標後可以繼續打。到超標線多拿 $3、戰績格變金色，分數也算進最後的總分。代價是每多用一手少 $1，也多一次爆炸的風險。破關後還有無盡關卡和更高的難度。",
-                  a11yTitle: String(localized: "要不要拚超標？")),
+        CoachStep(target: .cards, title: "選一張，相信直覺",
+                  text: "格子越多越危險，分數也越高。爆了只會少一手，不會結束。",
+                  a11yTitle: String(localized: "選一張，相信直覺")),
+        CoachStep(target: .score, title: "把分數打到白線",
+                  text: "手數用完之前打到目標，這關就過了。",
+                  a11yTitle: String(localized: "把分數打到白線")),
+        CoachStep(target: .bank, title: "見好就收，還是再拚一手？",
+                  text: "達標後按這裡過關，剩下的手數會換成金幣。繼續打到最右邊，獎勵更多。",
+                  a11yTitle: String(localized: "見好就收，還是再拚一手？")),
     ]
 }
 

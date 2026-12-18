@@ -237,9 +237,9 @@ final class LocalizationUITests: XCTestCase {
         }
         app.terminate()
 
-        // 15. Onboarding, all six steps.
+        // 15. Onboarding, all three steps.
         app = launch(base + ["-onboarding"])
-        for step in 1...6 {
+        for step in 1...3 {
             guard app.buttons["coach.next"].waitForExistence(timeout: 8) else { break }
             shot(app, "onboarding-\(step)")
             app.buttons["coach.next"].tap()

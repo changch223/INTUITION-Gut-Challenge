@@ -551,21 +551,21 @@ final class GameViewModelDailyTests: XCTestCase {
         var h = DebugHooks(); h.daily = true; h.fail = true; h.stage = 3
         let vm = makeVM(day: Day(d1), seed: 1, hooks: h)
         XCTAssertEqual(vm.sheet, .result)
-        UIPasteboard.general.string = "old"
+        var copied: String?
+        vm.copyText = { copied = $0 }
         vm.copyResult()
         let expected = ShareText.make(vm.run)
-        XCTAssertEqual(UIPasteboard.general.string, expected)
+        XCTAssertEqual(copied, expected)
         XCTAssertTrue(expected.hasPrefix("INTUITION++ 11/16 今日挑戰\n第 1 次挑戰，止步第 3 關 · 總分 "))
-        XCTAssertTrue(expected.hasSuffix("🟩🟩🟥⬜⬜⬜"), expected)
+        XCTAssertTrue(expected.hasSuffix("🟩🟩🟥⬜⬜⬜\n\n" + ShareText.footer), expected)
         XCTAssertEqual(vm.toast?.text, "已複製戰績")
         XCTAssertEqual(vm.toast?.overSheet, true)
     }
 
     func testCopyDoesNothingWithoutTheResultSheet() {
         let vm = makeVM(day: Day(d1))
-        UIPasteboard.general.string = "keep"
+        vm.copyText = { _ in XCTFail("nothing to copy") }
         vm.copyResult()
-        XCTAssertEqual(UIPasteboard.general.string, "keep")
     }
 
     func testRulesPanelMuteToggleIsSaved() {

@@ -6,19 +6,23 @@
 //  this view only lays the pieces out and shows the sheets / toast / mock ad on top.
 //
 
+import StoreKit
 import SwiftUI
 
 struct GameScreen: View {
     @State private var vm: GameViewModel
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.requestReview) private var requestReview
     @Environment(\.scenePhase) private var scenePhase
+    @StateObject private var purchaseManager = PurchaseManager.shared
     /// The banner strip's measured height (it is taken off the space the sheet may use); 73 until measured.
     @State private var bannerHeight: CGFloat = AdBannerStrip.estimatedHeight
 
     /// Space the sheet gives up: only while the strip really draws something (no consent yet, or a failed load, takes none).
     private var bannerReserve: CGFloat {
-        vm.bannerVisible && ConsentManager.shared.canRequestAds && !AdConfig.suppressed ? bannerHeight : 0
+        vm.bannerVisible && !purchaseManager.adsRemoved
+            && ConsentManager.shared.canRequestAds && !AdConfig.suppressed ? bannerHeight : 0
     }
 
     init() {
@@ -27,10 +31,22 @@ struct GameScreen: View {
 
     var body: some View {
         ZStack {
-            Theme.background.ignoresSafeArea()
+            vm.skin.background.ignoresSafeArea()
+            HeatGlow(streak: vm.run.streak)
 
             game
                 .allowsHitTesting(vm.sheet == nil && !vm.adPlaying && vm.coachStep == nil)
+
+            // One soft flash per explosion (the shake counter does not move with Reduce Motion).
+            Color(hex: 0xFFE2B8).ignoresSafeArea()
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+                .keyframeAnimator(initialValue: 0.0, trigger: vm.shakeCount) { content, v in
+                    content.opacity(v)
+                } keyframes: { _ in
+                    LinearKeyframe(0.32, duration: 0.03)
+                    CubicKeyframe(0, duration: 0.3)
+                }
 
             if vm.sheet != nil {
                 Theme.deepNight.opacity(0.62)
@@ -58,7 +74,7 @@ struct GameScreen: View {
             // 02 §11: the mode switch lives outside the sheets (prototype tabs), so it stays usable above the scrim.
             // It is only blocked while a pick or clear animation runs, or the mock ad plays.
             VStack(spacing: 0) {
-                ModeSwitch(mode: vm.mode, enabled: vm.canSwitchMode, select: { vm.switchMode($0) })
+                ModeSwitch(mode: vm.mode, enabled: vm.canSwitchMode, playStreak: vm.playStreak, select: { vm.switchMode($0) })
                     .accessibilityHidden(vm.coachStep != nil)      // the onboarding is modal for VoiceOver too
                     .padding(.horizontal, 16)
                     .padding(.top, 8)
@@ -104,6 +120,7 @@ struct GameScreen: View {
             // 03 §2.1: back from the background after midnight, yesterday's daily run is void.
             if phase == .active {
                 vm.refreshDay()
+                DailyReminder.shared.refresh(playedToday: vm.playedToday, streak: vm.playStreak)
                 ConsentManager.shared.appBecameActive()
             }
         }
@@ -118,10 +135,38 @@ struct GameScreen: View {
         .onChange(of: vm.toast) { _, toast in
             if let toast { AccessibilityNotification.Announcement(toast.text).post() }
         }
-        .task { ConsentManager.shared.start() }      // UMP consent, then the ads SDK; never blocks the game
+        .onChange(of: vm.playedToday) { _, played in
+            // However the attempt ended (also an abandoned one): tonight's reminder is no longer wanted.
+            if played { DailyReminder.shared.refresh(playedToday: true, streak: vm.playStreak) }
+        }
+        .onChange(of: vm.sheet) { _, sheet in
+            // The review ask belongs on the result sheet of a cleared run, once any interstitial
+            // before it has closed (the sheet only becomes .result after the ad is gone).
+            if sheet == .result, vm.reviewWanted {
+                vm.reviewPromptShown()
+                requestReview()
+            }
+        }
+        .task {
+            ConsentManager.shared.start()            // UMP consent, then the ads SDK; never blocks the game
+            PurchaseManager.shared.start()           // StoreKit: product + entitlement for the remove-ads purchase
+        }
         .preferredColorScheme(.dark)
         .statusBarHidden(false)
         .navigationBarHidden(true)
+    }
+
+    /// The bomb's face: what just happened first, then how the stage is going.
+    private var mood: MascotMood {
+        switch vm.reveal {
+        case .safe: return (vm.pickedIndex.map { vm.faces[$0].card.p } ?? 0) >= 0.5 ? .amazed : .happy
+        case .boom: return .boom
+        case .shield, .defuse: return .relieved
+        case nil: break
+        }
+        if vm.pickedIndex != nil { return .nervous }
+        if vm.run.value >= vm.target { return .cool }
+        return vm.run.picks <= 2 ? .worried : .idle
     }
 
     private var covered: Bool { vm.sheet != nil || vm.adPlaying || vm.coachStep != nil }
@@ -166,7 +211,8 @@ struct GameScreen: View {
                    menuEnabled: vm.canInteract, openMenu: { vm.openRules() },
                    recordsEnabled: vm.canInteract, openRecords: { vm.openDashboard() })
             RuleBanner(boss: vm.boss, mod: vm.mod)
-            ScorePanel(value: vm.run.value, target: vm.target, stretch: vm.stretch, isFirstPick: vm.isFirstPick)
+            ScorePanel(value: vm.run.value, target: vm.target, stretch: vm.stretch, isFirstPick: vm.isFirstPick,
+                       mood: mood, tint: vm.skin.mascot)
                 .coachTarget(.score)
                 .overlay(alignment: .bottom) { toastView }
                 .overlay(alignment: .bottom) { pillView }
@@ -255,13 +301,18 @@ struct GameScreen: View {
         case .result:
             ResultSheet(run: vm.run, unlock: vm.unlock, deepest: vm.deepest,
                         nextAttempt: vm.nextDailyAttempt, broken: vm.brokenRecords,
+                        skin: vm.skin, gutIsBest: vm.gutIsBest, playStreak: vm.playStreak,
+                        dailyWaiting: vm.mode == .free && !vm.playedToday, offersNoAds: vm.offersNoAds,
                         actions: .init(sameDeck: { vm.retrySameDeck() },
                                        newRun: { vm.startNewRun() },
                                        endless: { vm.startEndless() },
                                        changeLevel: { vm.openDifficulty() },
                                        playLevel: { vm.startLevel($0) },
                                        copy: { vm.copyResult() },
-                                       free: { vm.switchMode(.free) }))
+                                       free: { vm.switchMode(.free) },
+                                       daily: { vm.switchMode(.daily) },
+                                       remind: { askForReminder() },
+                                       noAds: { vm.openThemes() }))
         case .rules:
             RulesSheet(mode: vm.mode, attempt: vm.run.attempt,
                        targets: (1...Rules.STAGES).map { GameEngine.targetOf(vm.run, stage: $0) },
@@ -270,16 +321,31 @@ struct GameScreen: View {
                        replayTour: { vm.replayOnboarding() },
                        openLevel: { vm.openDifficulty() },
                        openRecords: { vm.openDashboard() },
+                       openThemes: { vm.openThemes() },
+                       reminderOn: DailyReminder.shared.isOn,
+                       toggleReminder: { DailyReminder.shared.isOn ? DailyReminder.shared.turnOff() : askForReminder() },
                        showsPrivacyOptions: ConsentManager.shared.privacyOptionsRequired,
                        openPrivacy: { ConsentManager.shared.presentPrivacyOptions() },
                        abandon: { vm.abandon() },
                        close: { vm.closeRules() })
         case .dashboard:
-            DashboardSheet(stats: vm.stats, daily: vm.dailyLog, unlock: vm.unlock, today: vm.today,
+            DashboardSheet(stats: vm.stats, daily: vm.dailyLog, gut: vm.gutLog, unlock: vm.unlock, today: vm.today,
                            hasRecords: vm.hasRecords, broken: vm.run.brokenRecords,
                            close: { vm.closeDashboard() })
+        case .themes:
+            ThemesSheet(chosen: vm.skin, unlocked: { vm.skinUnlocked($0) }, views: { SkinStore.shared.views($0) },
+                        adReady: vm.rewardedReady, choose: { vm.chooseSkin($0) },
+                        watchAd: { vm.watchAdForSkin($0) }, close: { vm.closeThemes() })
         case nil:
             EmptyView()
+        }
+    }
+
+    private func askForReminder() {
+        Task {
+            let on = await DailyReminder.shared.turnOn(playedToday: vm.playedToday, streak: vm.playStreak)
+            vm.showToast(on ? String(localized: "每天晚上 8 點提醒你")
+                            : String(localized: "通知被關閉了，可以在 iPhone 的「設定」裡打開"), seconds: 2.6, overSheet: true)
         }
     }
 }

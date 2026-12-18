@@ -6,3 +6,4 @@
 //
 
 "CFBundleDisplayName" = "Intuition++";
+"NSPhotoLibraryAddUsageDescription" = "Saves your result picture when you choose \"Save Image\".";

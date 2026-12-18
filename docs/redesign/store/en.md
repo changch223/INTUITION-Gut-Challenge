@@ -2,30 +2,35 @@
 
 Source of truth for copy is zh-Hant (docs/redesign/README.md). Lengths are checked by `docs/redesign/store/check-lengths.py`.
 
-## App name (11/30)
+## App name (25/30)
 
-Intuition++
+INTUITION++ Gut Challenge
 
-## Subtitle (28/30)
+## Subtitle (25/30)
 
-Pick a card. Trust your gut.
+A daily card game of guts
 
-## Promotional text (169/170)
+## Promotional text (154/170)
 
-Every card shows how dangerous it is: play it safe, or gamble big? Six stages, build-your-own Blessings, and a Daily Challenge with one deck a day. How good is your gut?
+Two cards, one gut feeling. Finish a new deck and your Gut Score shows if you beat the odds. A fresh daily deck, the same for everybody. Can you reach 90?
 
-## Keywords (92/100 bytes)
+## Keywords (98/100)
 
-luck,card,pick,odds,risk,daily,challenge,strategy,roguelike,puzzle,casual,quick,gamble,brain
+luck,odds,risk,bomb,boss,deck,roguelike,puzzle,strategy,streak,casual,offline,quick,instinct,brain
 
-## Description (1849/4000)
+## Description (2342/4000)
+
+Can your gut beat the odds?
 
 Every stage, you get 7 picks. Every pick, you choose one of two cards.
 
-Each card shows its Danger right on its face: 1 to 4 fuse segments. More segments means a bigger chance to blow up, and a bigger payout. Play it safe or gamble on a big multiplier? Every card is a small trade-off, and no choice is best every time.
+Each card shows its Danger right on its face: 1 to 4 fuse segments. More segments means a bigger chance to blow up, and a bigger payout. Play it safe or go for a big multiplier? Every card is a small trade-off, and no choice is best every time.
 
 BOOM ONLY COSTS ONE PICK
 A bomb takes one pick, not your whole run. Reach the target score to clear the stage and turn the picks you have left into coins, or push on to the Stretch goal for a bonus. Safe picks in a row build a Streak that boosts your score and carries into the next stage, until one boom resets it.
+
+YOUR GUT SCORE
+The odds are printed on every card, so the game can work out how many booms you should have had. Draw fewer and your Gut Score climbs; 50 is average, 99 is uncanny. It also names your type, from Quiet Prophet to Explosion Artist, and makes a picture to share.
 
 SIX STAGES, YOUR OWN PLAYSTYLE
 - Spend coins in the shop between stages on 10 Blessings and 4 items
@@ -35,6 +40,9 @@ SIX STAGES, YOUR OWN PLAYSTYLE
 
 DAILY CHALLENGE
 One deck a day, the same cards and rules for everyone. The first try is tough, but you can retry as often as you like: the same spot always deals the same card, so remembering the results takes you further each time. Your record is which try won, and you can share your result grid with friends.
+
+THEMES
+Five looks for the game and its little bomb. Earn them by playing; they never change the odds.
 
 KEEP GOING AFTER YOU WIN
 - Endless stages with a Boss every 2 stages: how far can you get?
@@ -46,19 +54,17 @@ Best score, longest streak, most stages cleared, a Daily Challenge calendar, win
 
 Easy to learn, playable one-handed, a few minutes per run. How strong is your intuition, really?
 
-Contains ads.
+Contains ads. An optional one-time purchase removes full-screen and banner ads and opens every theme.
 
-## What's New in 2.0 (672/4000)
+## What's New in 2.2 (478/4000)
 
-Version 2.0 is a complete redesign, from the rules to the look.
+Meet your Gut Score.
 
-- New gameplay: every card rolls on its own and shows its Danger on its face
-- A boom costs one pick instead of ending your run
-- Six stages with a Boss every 2 stages and a special rule on the others
-- Coins, a shop, 10 Blessings and 4 items to build your own playstyle
-- Daily Challenge: one deck a day, retry as often as you like, records which try won
-- Endless stages and six difficulties after you win
-- New My Records page: personal records, milestones, a Daily Challenge calendar and stats
-- A guided tutorial and a rules panel
-- New sounds and haptics
-- All text fully retranslated in six languages
+- Gut Score: finish a new deck and see how well you beat the odds, with nine player types
+- Share a picture of your result
+- A little bomb that cheers, sweats and panics along with you, plus livelier cards and effects
+- A gentler start: new players begin in Free Play with a three-step tutorial
+- Daily streak, and a reminder if you want one
+- Five themes to earn by playing
+- New one-time purchase: no full-screen or banner ads, and every theme
+- New icon

@@ -238,6 +238,12 @@ struct Stats: Codable, Equatable {
 /// What 「先看範例」 shows while there is no data (prototype `sampleData()`). Always labelled as a sample
 /// in the UI; never written to the save by the app (only the `-stats sample` debug hook does that).
 enum SampleData {
+    static func gut(today: Int) -> [GutEntry] {
+        [44, 61, 38, 72, 55, 83, 29, 66, 91, 58, 74].enumerated().map {
+            GutEntry(id: $0.offset + 1, day: DayKey.adding($0.offset - 10, to: today), score: $0.element, daily: $0.offset % 2 == 0)
+        }
+    }
+
     static func make(today: Int) -> (stats: Stats, daily: [Int: DailyRecord], unlock: Int) {
         func ago(_ n: Int) -> Int { DayKey.adding(-n, to: today) }
         var s = Stats()
