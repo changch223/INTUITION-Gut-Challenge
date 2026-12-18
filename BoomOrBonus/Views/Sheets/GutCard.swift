@@ -32,10 +32,8 @@ struct GutCard: View {
                     HStack(alignment: .firstTextBaseline, spacing: 8) {
                         Text(verbatim: "\(shown)").font(Theme.number(48)).foregroundStyle(Theme.gold)
                             .contentTransition(.numericText(value: Double(shown)))
-                        if let top = reading.topPercent {
-                            Text("前 \(top)%").font(.system(size: 14, weight: .bold)).foregroundStyle(Theme.ink)
-                                .lineLimit(1).minimumScaleFactor(0.7)
-                        }
+                        Text("50 是平均").font(.system(size: 13, weight: .semibold)).foregroundStyle(Theme.inkMuted)
+                            .lineLimit(1).minimumScaleFactor(0.7)
                     }
                     .frame(height: 50)
                     Text(verbatim: reading.type.name).font(Theme.number(18)).foregroundStyle(Theme.ink)

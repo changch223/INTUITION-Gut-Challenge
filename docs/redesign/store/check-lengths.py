@@ -7,7 +7,7 @@ LIM = {"App name": 30, "Subtitle": 30, "Promotional text": 170, "Description": 4
 here = os.path.dirname(os.path.abspath(__file__))
 bad = 0
 for f in sorted(glob.glob(os.path.join(here, "*.md"))):
-    if os.path.basename(f) in ("release-checklist.md", "README.md"): continue
+    if os.path.basename(f).startswith("release-") or os.path.basename(f) == "README.md": continue
     text = open(f, encoding="utf-8").read()
     secs = dict(re.findall(r"^## (.+?)(?: \(.*?\))?\n\n(.*?)(?=\n## |\Z)", text, re.S | re.M))
     out = []

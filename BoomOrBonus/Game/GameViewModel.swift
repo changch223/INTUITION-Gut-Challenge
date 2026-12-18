@@ -748,7 +748,7 @@ final class GameViewModel {
 
     /// One interstitial per this many finished runs.
     static let interstitialEvery = 3
-    /// No interstitial before the player has finished this many runs: the first impression is worth more than the ads.
+    /// No interstitial before the player has finished this many runs (abandoned ones do not count): the first impression is worth more than the ads.
     static let interstitialGraceRuns = 5
 
     /// Opens the result sheet for a run that just finished. Before it, maybe an interstitial: every third finished
@@ -762,7 +762,7 @@ final class GameViewModel {
         let firstDailyAttempt = run.mode == .daily && run.attempt <= 1
         guard let ad = ads.interstitial,
               store.data.runsSinceInterstitial >= Self.interstitialEvery,
-              store.data.stats.runs > Self.interstitialGraceRuns,
+              store.data.stats.runs - store.data.stats.abandons > Self.interstitialGraceRuns,
               !firstDailyAttempt, ad.isReady else {
             sheet = .result
             return
@@ -984,7 +984,7 @@ final class GameViewModel {
                              score: reading.score, daily: run.mode == .daily)
         if let i = log.firstIndex(where: { $0.id == entry.id }) { log[i] = entry } else { log.append(entry) }
         run.gutEntry = entry.id
-        return Array(log.suffix(GutHistory.limit))
+        return GutHistory.trimmed(log)
     }
 
     var gutLog: [GutEntry] { store.data.gut }

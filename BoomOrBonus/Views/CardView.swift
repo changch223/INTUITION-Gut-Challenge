@@ -36,11 +36,9 @@ struct CardView: View {
             .accessibilityHidden(true)
             .background { background }
             .clipShape(RoundedRectangle(cornerRadius: 22))
-            .overlay { burst }
         }
         .buttonStyle(CardPressStyle())
         .scaleEffect(scale)
-        .zIndex(reveal == nil ? 0 : 1)
         .opacity(isDimmed ? 0.35 : 1)
         .animation(reduceMotion ? .easeOut(duration: 0.15) : .spring(response: 0.3, dampingFraction: 0.6),
                    value: reveal)
@@ -48,6 +46,9 @@ struct CardView: View {
         .animation(.easeOut(duration: 0.2), value: isDimmed)
         .onChange(of: isArmed) { _, armed in updateBlink(armed) }
         .accessibilityLabel(accessibilityText)
+        // Outside the button: the pieces fly past the card and must not stretch its accessibility frame.
+        .overlay { burst }
+        .zIndex(reveal == nil ? 0 : 1)
     }
 
     /// A safe pick on a card that was at least as likely to explode as not.

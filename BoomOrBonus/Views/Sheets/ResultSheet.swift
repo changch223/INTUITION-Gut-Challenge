@@ -104,20 +104,17 @@ struct ResultSheet: View {
             SheetBody(text: summary)
                 .accessibilityIdentifier("result.summary")
 
-            if dailyWaiting {
-                prompt(Text("今日挑戰還沒打。全世界同一副牌，只有第一次會算直覺力。"), button: Text("去挑戰"),
-                       id: "result.daily", action: actions.daily)
-            }
-            if run.mode == .daily {
-                if !DailyReminder.shared.isOn {
-                    prompt(playStreak >= 2 ? Text("已經連續挑戰 \(playStreak) 天。明天也提醒你？") : Text("明天會換一副新的牌。要提醒你嗎？"),
-                           button: Text("提醒我"), id: "result.remind", action: actions.remind)
-                } else if playStreak >= 2 {
-                    SheetBody(text: Text("🔥 已經連續挑戰 \(playStreak) 天"))
-                }
-            }
+            // One prompt at most. Right after an interstitial, removing ads is what is on the player's mind.
             if offersNoAds {
                 prompt(Text("不想再看到廣告？買一次就好。"), button: Text("去除廣告"), id: "result.noAds", action: actions.noAds)
+            } else if dailyWaiting {
+                prompt(Text("今日挑戰還沒打。全世界同一副牌，只有第一次會算直覺力。"), button: Text("去挑戰"),
+                       id: "result.daily", action: actions.daily)
+            } else if run.mode == .daily, !DailyReminder.shared.isOn {
+                prompt(playStreak >= 2 ? Text("已經連續挑戰 \(playStreak) 天。明天也提醒你？") : Text("明天會換一副新的牌。要提醒你嗎？"),
+                       button: Text("提醒我"), id: "result.remind", action: actions.remind)
+            } else if run.mode == .daily, playStreak >= 2 {
+                SheetBody(text: Text("🔥 已經連續挑戰 \(playStreak) 天"))
             }
 
             if let lv = run.newlyUnlockedLevel, run.phase == .win {

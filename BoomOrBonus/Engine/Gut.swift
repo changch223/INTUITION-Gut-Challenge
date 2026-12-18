@@ -39,9 +39,6 @@ struct GutReading: Equatable {
     let booms: Int            // explosions drawn
     let picks: Int
     let type: GutType
-
-    /// "Top N%", only worth saying on the good side.
-    var topPercent: Int? { score > 50 ? max(1, 100 - score) : nil }
 }
 
 enum Gut {
@@ -97,6 +94,14 @@ enum GutHistory {
     static let limit = 200
 
     static func best(_ log: [GutEntry]) -> Int? { log.map(\.score).max() }
+
+    /// The newest `limit` entries; a best score older than that stays, so 「最高」 never goes down.
+    static func trimmed(_ log: [GutEntry]) -> [GutEntry] {
+        guard log.count > limit, let top = best(log) else { return log }
+        let recent = Array(log.suffix(limit))
+        if best(recent) == top { return recent }
+        return log.filter { $0.score == top }.suffix(1) + recent.dropFirst()
+    }
 
     /// Average of the last `n` rated runs.
     static func average(_ log: [GutEntry], last n: Int = 10) -> Int? {

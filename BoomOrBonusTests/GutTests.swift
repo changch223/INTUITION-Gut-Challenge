@@ -36,11 +36,9 @@ final class GutTests: XCTestCase {
         // 5 cards at 50%, no boom: P(X > 0) = 31/32, half of P(X = 0) = 1/64 -> 98.4.
         let lucky = try XCTUnwrap(Gut.read(picks(5, p: 0.5, booms: 0)))
         XCTAssertEqual(lucky.score, 98)
-        XCTAssertEqual(lucky.topPercent, 2)
         XCTAssertEqual(lucky.expected, 2.5, accuracy: 1e-12)
         let unlucky = try XCTUnwrap(Gut.read(picks(5, p: 0.5, booms: 5)))
         XCTAssertEqual(unlucky.score, 2)
-        XCTAssertNil(unlucky.topPercent)
         XCTAssertEqual(try XCTUnwrap(Gut.read(picks(8, p: 0.5, booms: 4))).score, 50, "exactly as predicted is average")
     }
 
@@ -156,6 +154,16 @@ final class GutTests: XCTestCase {
         XCTAssertEqual(ShareCard.render(vm.run, skin: .cobalt)?.cgImage?.width, 1080)
     }
 
+    func testTrimmingTheHistoryKeepsTheBest() {
+        let top = GutEntry(id: 1, day: 1, score: 99, daily: false)
+        let log = [top] + (2...(GutHistory.limit + 50)).map { GutEntry(id: $0, day: 1, score: 40, daily: false) }
+        let t = GutHistory.trimmed(log)
+        XCTAssertEqual(t.count, GutHistory.limit)
+        XCTAssertEqual(t.first, top)
+        XCTAssertEqual(t.last, log.last)
+        XCTAssertEqual(GutHistory.trimmed(Array(log.prefix(10))).count, 10)
+    }
+
     // MARK: Saves
 
     func testOldSavesAndOldRunsDecode() throws {
@@ -203,6 +211,26 @@ final class GutTests: XCTestCase {
         XCTAssertTrue(DailyReminder.plan(now: noon, playedToday: false).allSatisfy { cal.component(.hour, from: $0) == 20 })
     }
 
+    func testReminderPromisesTheStreakOnlyWhileItIsAlive() throws {
+        let cal = DayKey.gregorian()
+        func at(_ h: Int) throws -> Date { try XCTUnwrap(cal.date(from: DateComponents(year: 2026, month: 11, day: 16, hour: h))) }
+        func keeps(_ h: Int, _ played: Bool) throws -> Bool {
+            let now = try at(h)
+            let first = try XCTUnwrap(DailyReminder.plan(now: now, playedToday: played).first)
+            return DailyReminder.keepsStreak(first: first, now: now, playedToday: played)
+        }
+        XCTAssertTrue(try keeps(12, false))
+        XCTAssertTrue(try keeps(21, true))
+        XCTAssertFalse(try keeps(21, false), "by tomorrow evening it is gone")
+    }
+
+    func testAnAbandonedDailyCountsAsPlayed() {
+        let vm = makeVM(SaveStore(url: nil), mode: .daily)
+        XCTAssertFalse(vm.playedToday)
+        vm.abandon()
+        XCTAssertTrue(vm.playedToday)
+    }
+
     // MARK: Skins
 
     func testSkinsAreEarnedByPlaying() {
@@ -237,6 +265,40 @@ final class GutTests: XCTestCase {
         vm.closeThemes()
         XCTAssertNil(vm.sheet)
         XCTAssertTrue(vm.canInteract)
+    }
+
+    /// Rewarded ads for a skin: only a watched one counts, once, and nothing leaves the game locked.
+    func testAdsForASkinCountOnlyWhenWatched() {
+        let ad = FakeRewarded(ready: true)
+        let vm = makeVM(SaveStore(url: nil), ads: AdServices(rewarded: ad))
+        let skin = Skin.forest, before = SkinStore.shared.views(skin)
+        vm.watchAdForSkin(skin)
+        XCTAssertEqual(ad.shown, 0, "only from the themes sheet")
+        vm.openRules()
+        vm.openThemes()
+
+        for outcome in [RewardedOutcome.dismissed, .failed] {
+            ad.isReady = true
+            vm.watchAdForSkin(skin)
+            XCTAssertTrue(vm.adPlaying)
+            vm.watchAdForSkin(skin)
+            vm.closeThemes()
+            XCTAssertEqual(vm.sheet, .themes, "blocked while the ad is up")
+            ad.finish(outcome)
+            XCTAssertFalse(vm.adPlaying)
+            XCTAssertEqual(SkinStore.shared.views(skin), before)
+        }
+        XCTAssertEqual(ad.shown, 2, "the second tap did nothing")
+
+        // The watchdog gave up, the player left the sheet, and then the ad was watched after all.
+        vm.closeThemes()
+        ad.finishLate(.rewarded)
+        XCTAssertEqual(SkinStore.shared.views(skin), before + 1)
+        XCTAssertNil(vm.sheet)
+        XCTAssertTrue(vm.canInteract)
+        ad.isReady = true
+        vm.watchAdForSkin(skin)
+        XCTAssertEqual(ad.shown, 2, "not without the sheet")
     }
 
     // MARK: Review

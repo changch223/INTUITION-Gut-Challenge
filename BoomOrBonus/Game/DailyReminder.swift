@@ -33,6 +33,12 @@ final class DailyReminder {
         }
     }
 
+    /// Whether the streak is still alive when the first planned reminder fires: it is for today, or for tomorrow with
+    /// today already played. (Today unplayed and past the hour: by tomorrow evening the streak is gone.)
+    nonisolated static func keepsStreak(first: Date, now: Date, playedToday: Bool, calendar: Calendar = DayKey.gregorian()) -> Bool {
+        playedToday || calendar.isDate(first, inSameDayAs: now)
+    }
+
     /// Asks for permission and schedules. False when the player (or the system settings) said no.
     func turnOn(playedToday: Bool, streak: Int) async -> Bool {
         let granted = (try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound])) ?? false
@@ -47,15 +53,16 @@ final class DailyReminder {
         clear()
     }
 
-    /// Re-plans the week: on launch, on coming back, and when a daily attempt ends.
+    /// Re-plans the week: on launch, on coming back, and as soon as the day counts as played.
     func refresh(playedToday: Bool, streak: Int) {
         guard isOn else { return }
         clear()
-        for (i, date) in Self.plan(now: Date(), playedToday: playedToday).enumerated() {
+        let now = Date()
+        for (i, date) in Self.plan(now: now, playedToday: playedToday).enumerated() {
             let content = UNMutableNotificationContent()
             content.title = String(localized: "今天的牌準備好了")
             // The streak is only still alive for the next reminder; later ones cannot promise it.
-            content.body = i == 0 && streak >= 2
+            content.body = i == 0 && streak >= 2 && Self.keepsStreak(first: date, now: now, playedToday: playedToday)
                 ? String(localized: "你已經連續挑戰 \(streak) 天，別在今天斷掉。")
                 : String(localized: "全世界同一副牌。你今天的直覺準不準？")
             content.sound = .default

@@ -135,12 +135,13 @@ struct GameScreen: View {
         .onChange(of: vm.toast) { _, toast in
             if let toast { AccessibilityNotification.Announcement(toast.text).post() }
         }
+        .onChange(of: vm.playedToday) { _, played in
+            // However the attempt ended (also an abandoned one): tonight's reminder is no longer wanted.
+            if played { DailyReminder.shared.refresh(playedToday: true, streak: vm.playStreak) }
+        }
         .onChange(of: vm.sheet) { _, sheet in
             // The review ask belongs on the result sheet of a cleared run, once any interstitial
             // before it has closed (the sheet only becomes .result after the ad is gone).
-            if sheet == .result, vm.mode == .daily {
-                DailyReminder.shared.refresh(playedToday: vm.playedToday, streak: vm.playStreak)
-            }
             if sheet == .result, vm.reviewWanted {
                 vm.reviewPromptShown()
                 requestReview()

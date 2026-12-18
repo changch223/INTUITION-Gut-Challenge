@@ -10,12 +10,26 @@
 //  managers can check it synchronously (`adsRemovedCached`) before the first verification of a
 //  session finishes, and so a verified purchase keeps working offline.
 //
-//  Coin packs are deliberately not sold yet: coins live inside a run (`RunState.coins`) and do not
-//  persist between runs, so selling them needs a wallet design first (see the monetization plan).
+//  Coins are deliberately not sold: they buy blessings, so selling them would sell wins and make the
+//  shared daily deck unfair (docs/redesign/05-gut-score.md, section 4).
 //
 
 import StoreKit
 import SwiftUI
+
+/// What the offer says when a tap did not lead to a purchase.
+enum PurchaseNotice: Equatable {
+    case storeUnreachable, purchaseFailed, pending, nothingToRestore
+
+    var text: String {
+        switch self {
+        case .storeUnreachable: return String(localized: "現在連不上 App Store，請稍後再試。")
+        case .purchaseFailed: return String(localized: "購買沒有完成，請稍後再試。")
+        case .pending: return String(localized: "已送出購買請求，等待核准。")
+        case .nothingToRestore: return String(localized: "這個 Apple 帳號沒有可以恢復的購買。")
+        }
+    }
+}
 
 @MainActor
 final class PurchaseManager: ObservableObject {
@@ -28,8 +42,9 @@ final class PurchaseManager: ObservableObject {
     /// True once the remove-ads purchase is owned. Starts from the cache; StoreKit verification corrects it.
     @Published private(set) var adsRemoved: Bool
     @Published private(set) var product: Product?
-    @Published private(set) var purchasing = false
-    @Published private(set) var purchaseFailed = false
+    /// A purchase, a restore or a product load is running: the buttons wait.
+    @Published private(set) var busy = false
+    @Published private(set) var notice: PurchaseNotice?
 
     /// Synchronous check for the ad managers, which cannot await StoreKit.
     static var adsRemovedCached: Bool { UserDefaults.standard.bool(forKey: cacheKey) }
@@ -60,6 +75,25 @@ final class PurchaseManager: ObservableObject {
         product = try? await Product.products(for: [Self.removeAdsID]).first
     }
 
+    /// The offer came on screen: old messages go, and a product that failed to load at launch is tried again.
+    func offerAppeared() async {
+        notice = nil
+        if product == nil, !busy { await reload() }
+    }
+
+    func buyOrReload() async {
+        guard !busy else { return }
+        if product == nil { await reload() } else { _ = await buyRemoveAds() }
+    }
+
+    private func reload() async {
+        busy = true
+        notice = nil
+        await loadProduct()
+        if product == nil { notice = .storeUnreachable }
+        busy = false
+    }
+
     func refreshEntitlement() async {
         var owned = false
         for await result in Transaction.currentEntitlements {
@@ -73,34 +107,50 @@ final class PurchaseManager: ObservableObject {
 
     /// True when the purchase went through. A cancel or a pending (ask-to-buy) approval is not a failure.
     func buyRemoveAds() async -> Bool {
-        guard let product else { purchaseFailed = true; return false }
-        purchasing = true
-        purchaseFailed = false
-        defer { purchasing = false }
+        guard let product, !busy else { return false }
+        busy = true
+        notice = nil
+        defer { busy = false }
         do {
             switch try await product.purchase() {
             case .success(let verification):
                 guard case .verified(let transaction) = verification else {
-                    purchaseFailed = true
+                    notice = .purchaseFailed
                     return false
                 }
                 await transaction.finish()
                 await refreshEntitlement()
                 return adsRemoved
-            case .userCancelled, .pending:
+            case .pending:
+                notice = .pending                    // ask-to-buy: Transaction.updates delivers it once approved
+                return false
+            case .userCancelled:
                 return false
             @unknown default:
                 return false
             }
         } catch {
-            purchaseFailed = true
+            notice = .purchaseFailed
             return false
         }
     }
 
     func restore() async {
-        try? await AppStore.sync()
+        guard !busy else { return }
+        busy = true
+        notice = nil
+        defer { busy = false }
+        do {
+            try await AppStore.sync()
+        } catch StoreKitError.userCancelled {
+            return
+        } catch {
+            await refreshEntitlement()
+            if !adsRemoved { notice = .storeUnreachable }
+            return
+        }
         await refreshEntitlement()
+        if !adsRemoved { notice = .nothingToRestore }
     }
 
     private func setAdsRemoved(_ value: Bool) {

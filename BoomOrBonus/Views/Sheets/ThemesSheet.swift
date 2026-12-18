@@ -49,10 +49,11 @@ struct ThemesSheet: View {
             if skin == chosen {
                 Image(systemName: "checkmark.circle.fill").font(.system(size: 24)).foregroundStyle(Theme.sheetPrimary)
                     .padding(.trailing, 8)
-                    .accessibilityLabel(Text("使用中"))
+                    .accessibilityLabel(Text(verbatim: Fmt.join([skin.name, String(localized: "使用中")])))
             } else if open {
                 Button { choose(skin) } label: { Text("使用") }
                     .buttonStyle(SheetButtonStyle(primary: true, height: 38)).frame(width: 92)
+                    .accessibilityLabel(Text(verbatim: Fmt.join([skin.name, String(localized: "使用")])))
                     .accessibilityIdentifier("themes.use.\(skin.rawValue)")
             } else {
                 Button { watchAd(skin) } label: {
@@ -60,7 +61,7 @@ struct ThemesSheet: View {
                 }
                 .buttonStyle(SheetButtonStyle(height: 38)).frame(width: 92)
                 .disabled(!adReady).opacity(adReady ? 1 : 0.45)
-                .accessibilityLabel(Text("看廣告解鎖，\(views(skin)) / \(SkinStore.adsNeeded)"))
+                .accessibilityLabel(Text(verbatim: Fmt.join([skin.name, String(localized: "看廣告解鎖，\(views(skin)) / \(SkinStore.adsNeeded)")])))
                 .accessibilityIdentifier("themes.ad.\(skin.rawValue)")
             }
         }
@@ -69,8 +70,8 @@ struct ThemesSheet: View {
     }
 }
 
-/// The remove-ads purchase (one non-consumable, bought once). The price comes from StoreKit; until the product
-/// loads the button stays disabled. Restore is always available, as App Review asks.
+/// The remove-ads purchase (one non-consumable, bought once). The price comes from StoreKit; if the product
+/// cannot be loaded the button becomes 「再試一次」. Restore is always available, as App Review asks.
 struct PlusOffer: View {
     @ObservedObject private var purchases = PurchaseManager.shared
 
@@ -82,24 +83,30 @@ struct PlusOffer: View {
             } else {
                 SheetBody(text: Text("買一次，永久有效。全螢幕廣告和橫幅廣告都會消失，所有主題立刻解鎖。看廣告續關仍然可以自己選。"))
                 HStack(spacing: 8) {
-                    Button { Task { _ = await purchases.buyRemoveAds() } } label: {
-                        if let price = purchases.product?.displayPrice { Text("購買 \(price)") } else { Text("購買") }
+                    Button { Task { await purchases.buyOrReload() } } label: {
+                        if let price = purchases.product?.displayPrice { Text("購買 \(price)") }
+                        else if purchases.notice == .storeUnreachable { Text("再試一次") }
+                        else { Text("購買") }
                     }
                     .buttonStyle(SheetButtonStyle(primary: true, height: 42))
-                    .disabled(purchases.purchasing || purchases.product == nil)
-                    .opacity(purchases.product == nil ? 0.5 : 1)
+                    .disabled(purchases.busy)
+                    .opacity(purchases.busy ? 0.5 : 1)
                     .accessibilityIdentifier("store.buy")
                     Button { Task { await purchases.restore() } } label: { Text("恢復購買") }
                         .buttonStyle(SheetButtonStyle(height: 42))
+                        .disabled(purchases.busy)
                         .accessibilityIdentifier("store.restore")
                 }
-                if purchases.purchaseFailed {
-                    SheetBody(text: Text("購買沒有完成，請稍後再試。")).accessibilityIdentifier("store.failed")
+                if let notice = purchases.notice {
+                    SheetBody(text: Text(verbatim: notice.text)).accessibilityIdentifier("store.notice")
                 }
             }
         }
         .padding(12)
         .background(Theme.gold.opacity(0.22), in: RoundedRectangle(cornerRadius: 16))
-        .task { if purchases.product == nil { await purchases.loadProduct() } }
+        .task { await purchases.offerAppeared() }
+        .onChange(of: purchases.notice) { _, notice in
+            if let notice { AccessibilityNotification.Announcement(notice.text).post() }
+        }
     }
 }

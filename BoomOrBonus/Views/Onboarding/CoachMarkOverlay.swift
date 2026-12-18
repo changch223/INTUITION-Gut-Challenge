@@ -43,9 +43,9 @@ struct CoachStep: Equatable {
         CoachStep(target: .score, title: "把分數打到白線",
                   text: "手數用完之前打到目標，這關就過了。",
                   a11yTitle: String(localized: "把分數打到白線")),
-        CoachStep(target: .bank, title: "見好就收，還是再賭一把？",
+        CoachStep(target: .bank, title: "見好就收，還是再拚一手？",
                   text: "達標後按這裡過關，剩下的手數會換成金幣。繼續打到最右邊，獎勵更多。",
-                  a11yTitle: String(localized: "見好就收，還是再賭一把？")),
+                  a11yTitle: String(localized: "見好就收，還是再拚一手？")),
     ]
 }
 
