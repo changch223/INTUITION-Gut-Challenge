@@ -2,7 +2,7 @@
 //  ItemBar.swift
 //  BoomOrBonus
 //
-//  02-screens-ux.md §2.7. Shield is passive (dashed, tap shows an explanation).
+//  Only what the player has. The shield works by itself; tapping it says so.
 //
 
 import SwiftUI
@@ -12,61 +12,77 @@ struct ItemBar: View {
     let enabled: Bool
     let use: (ItemID) -> Void
 
-    var body: some View {
-        HStack(spacing: 6) {
-            shieldCell
-            activeCell(.peek, hint: "看會不會爆", armed: run.peekArmed, count: run.inventory.peek)
-            activeCell(.roll, hint: "換一組牌", armed: false, count: run.inventory.roll)
-            activeCell(.dbl, hint: "得分 ×2", armed: run.doubleArmed, count: run.inventory.dbl)
+    private func count(_ item: ItemID) -> Int {
+        switch item {
+        case .shield: return run.shield
+        case .peek: return run.inventory.peek
+        case .roll: return run.inventory.roll
+        case .dbl: return run.inventory.dbl
         }
     }
 
-    private var shieldCell: some View {
-        Button { use(.shield) } label: {
-            cell(count: "\(run.shield)", name: ItemID.shield.displayName, hint: "自動擋爆")
-                .overlay(RoundedRectangle(cornerRadius: 12)
-                    .strokeBorder(Color.white.opacity(0.35), style: StrokeStyle(lineWidth: 1, dash: [4, 3])))
-                .opacity(run.shield > 0 ? 1 : 0.4)
+    private func armed(_ item: ItemID) -> Bool {
+        (item == .peek && run.peekArmed) || (item == .dbl && run.doubleArmed)
+    }
+
+    private var owned: [ItemID] { [.shield, .peek, .roll, .dbl].filter { count($0) > 0 || armed($0) } }
+
+    var body: some View {
+        if !owned.isEmpty {
+            HStack(spacing: 8) { ForEach(owned, id: \.self) { cell($0) } }
+        }
+    }
+
+    private func cell(_ item: ItemID) -> some View {
+        let on = armed(item), n = count(item)
+        return Button { use(item) } label: {
+            // Icon beside the words; above them when four items (or a long language) leave no room.
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 6) { icon(item); words(item, on: on, n: n) }
+                VStack(spacing: 2) { icon(item); words(item, on: on, n: n) }
+            }
+            .foregroundStyle(on ? Theme.goldText : Theme.ink)
+            .frame(maxWidth: .infinity, minHeight: 52)
+            .padding(.horizontal, 4)
+            .background(on ? Theme.gold : Color.white.opacity(0.14), in: RoundedRectangle(cornerRadius: 14))
+            .contentShape(RoundedRectangle(cornerRadius: 14))
         }
         .buttonStyle(.plain)
         .disabled(!enabled)
-        .accessibilityLabel("保命符，\(run.shield) 張，自動擋下爆炸")
-        .accessibilityIdentifier("item.shield")
-    }
-
-    private func activeCell(_ item: ItemID, hint: LocalizedStringKey, armed: Bool, count: Int) -> some View {
-        Button { use(item) } label: {
-            cell(count: armed ? "✓" : "\(count)", name: item.displayName, hint: hint, armed: armed)
-                .opacity(!armed && count <= 0 ? 0.38 : 1)
-        }
-        .buttonStyle(.plain)
-        .disabled(!enabled || (!armed && count <= 0))
+        .accessibilityLabel(label(item, on: on, n: n))
         .accessibilityIdentifier("item.\(item.rawValue)")
-        .accessibilityLabel(armed
-            ? "\(item.displayName)，已啟用"
-            : "\(item.displayName)，\(count) 個，\(Self.hintText(item))")
     }
 
-    private static func hintText(_ item: ItemID) -> String {
+    private func icon(_ item: ItemID) -> some View {
+        let name: String
         switch item {
-        case .peek: return String(localized: "看會不會爆")
-        case .roll: return String(localized: "換一組牌")
-        case .dbl: return String(localized: "下一張牌得分加倍")
-        case .shield: return String(localized: "自動擋爆")
+        case .shield: name = "shield"
+        case .peek: name = "eye"
+        case .roll: name = "arrow.clockwise"
+        case .dbl: name = "multiply"
         }
+        return Image(systemName: name).appFont(18, .bold)
     }
 
-    private func cell(count: String, name: String, hint: LocalizedStringKey, armed: Bool = false) -> some View {
-        VStack(spacing: 4) {
-            Text(count).font(Theme.number(17))
-            Text(verbatim: name).font(.system(size: 12))
-            Text(hint).font(.system(size: 10.5, weight: .medium)).opacity(0.72)
+    private func words(_ item: ItemID, on: Bool, n: Int) -> some View {
+        VStack(spacing: 0) {
+            Text(verbatim: item.displayName).appFont(14, .bold)
+            Text(verbatim: on ? "✓" : "×\(n)").font(Theme.number(14))
         }
         .lineLimit(1)
         .minimumScaleFactor(0.7)
-        .foregroundStyle(armed ? Theme.goldText : Theme.ink)
-        .frame(maxWidth: .infinity)
-        .padding(.top, 8).padding(.bottom, 7).padding(.horizontal, 2)
-        .background(armed ? Theme.gold : Color.white.opacity(0.12), in: RoundedRectangle(cornerRadius: 12))
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private func label(_ item: ItemID, on: Bool, n: Int) -> String {
+        if on { return String(localized: "\(item.displayName)，已啟用") }
+        if item == .shield { return String(localized: "保命符，\(n) 張，自動擋下落空") }
+        let hint: String
+        switch item {
+        case .peek: hint = String(localized: "看會不會落空")
+        case .roll: hint = String(localized: "換一組牌")
+        default: hint = String(localized: "下一張牌得分加倍")
+        }
+        return String(localized: "\(item.displayName)，\(n) 個，\(hint)")
     }
 }

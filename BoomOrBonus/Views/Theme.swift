@@ -8,18 +8,6 @@
 
 import SwiftUI
 
-extension Color {
-    init(hex: UInt32, opacity: Double = 1) {
-        self.init(
-            .sRGB,
-            red: Double((hex >> 16) & 0xFF) / 255,
-            green: Double((hex >> 8) & 0xFF) / 255,
-            blue: Double(hex & 0xFF) / 255,
-            opacity: opacity
-        )
-    }
-}
-
 enum Theme {
     static let bgTop = Color(hex: 0x2638DC)
     static let bgMid = Color(hex: 0x131C96)
@@ -31,7 +19,7 @@ enum Theme {
     static let night = Color(hex: 0x10133A)
     static let deepNight = Color(hex: 0x05071C)   // toast / scrim / ad screen (prototype)
 
-    static let mascot = Color(hex: 0xFF5A4E)      // the bomb in the default skin and on the app icon
+    static let mascot = MascotView.gold           // the ++ face in the default skin and on the app icon
 
     static let coachScrim = Color(hex: 0x05071C, opacity: 0.8)   // onboarding scrim (prototype .coach .hole)
 
@@ -56,6 +44,19 @@ enum Theme {
     static let sheetButton = Color(hex: 0xE3E5F5)
     static let sheetPrimary = Color(hex: 0x2638DC)
 
+    static let ready = Color(hex: 0x0D8F6B)       // the progress fill of the clear button (white text on it)
+    static let miss = Color(hex: 0xFF9187)        // the back of a card that missed
+
+    /// How far the card is coloured in is the chance to miss; the colour says the same thing again.
+    static func level(_ d: Int) -> Color {
+        switch d {
+        case 1: return Color(hex: 0x8FE0C4)
+        case 2: return Color(hex: 0xFFD66B)
+        case 3: return Color(hex: 0xFFB07C)
+        default: return miss
+        }
+    }
+
     static func danger(_ d: Int) -> Color {
         switch d {
         case 1: return danger1
@@ -79,6 +80,27 @@ enum Theme {
     /// Rounded heavy digits, always monospaced (02 §1).
     static func number(_ size: CGFloat, weight: Font.Weight = .heavy) -> Font {
         .system(size: size, weight: weight, design: .rounded).monospacedDigit()
+    }
+}
+
+/// System text at a design size that follows the iPhone's text size setting.
+private struct AppFont: ViewModifier {
+    @ScaledMetric private var size: CGFloat
+    private let weight: Font.Weight
+    private let design: Font.Design
+
+    init(_ size: CGFloat, _ weight: Font.Weight, _ design: Font.Design) {
+        _size = ScaledMetric(wrappedValue: size, relativeTo: .body)
+        self.weight = weight
+        self.design = design
+    }
+
+    func body(content: Content) -> some View { content.font(.system(size: size, weight: weight, design: design)) }
+}
+
+extension View {
+    func appFont(_ size: CGFloat, _ weight: Font.Weight = .regular, design: Font.Design = .default) -> some View {
+        modifier(AppFont(size, weight, design))
     }
 }
 

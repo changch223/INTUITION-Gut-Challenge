@@ -36,7 +36,7 @@ struct AdBannerStrip: View {
                     HStack(spacing: 8) {
                         Rectangle().fill(Theme.sheetMuted.opacity(0.25)).frame(height: 0.5)
                         Text("廣告")
-                            .font(.system(size: 10.5, weight: .medium))
+                            .appFont(13, .medium)
                             .foregroundStyle(Theme.sheetMuted)
                             .fixedSize()
                         Rectangle().fill(Theme.sheetMuted.opacity(0.25)).frame(height: 0.5)

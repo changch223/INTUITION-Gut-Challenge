@@ -11,28 +11,23 @@ struct BlessingChips: View {
     let blessings: [BlessingID: Int]
 
     var body: some View {
-        WrapLayout(spacing: 5) {
-            if blessings.isEmpty {
-                Text("還沒有祝福，過關後可以在商店買")
-                    .font(.system(size: 11.5))
-                    .foregroundStyle(Theme.inkFaint)
-                    .padding(.vertical, 5)
-            } else {
+        if !blessings.isEmpty {
+            WrapLayout(spacing: 5) {
                 // Declaration order keeps the row stable between renders.
                 ForEach(BlessingID.allCases.filter { blessings[$0] != nil }, id: \.self) { b in
                     let n = blessings[b] ?? 0
-                    Text(n > 1 ? "\(b.displayName) ×\(n)" : b.displayName)
-                        .font(.system(size: 11.5))
-                        .foregroundStyle(Color(hex: 0xE2E5FF))
+                    Text(verbatim: n > 1 ? "\(b.displayName) ×\(n)" : b.displayName)
+                        .appFont(16, .semibold)
+                        .foregroundStyle(Theme.ink)
                         .lineLimit(1)
                         .fixedSize()
-                        .padding(.horizontal, 7).padding(.vertical, 5)
-                        .overlay(RoundedRectangle(cornerRadius: 6).stroke(Color.white.opacity(0.35), lineWidth: 1))
+                        .padding(.horizontal, 8).padding(.vertical, 3)
+                        .background(Color.white.opacity(0.14), in: Capsule())
                         .accessibilityLabel(n > 1 ? "祝福 \(b.displayName) \(n) 層" : "祝福 \(b.displayName)")
                 }
             }
+            .frame(maxWidth: .infinity, alignment: .topLeading)
         }
-        .frame(maxWidth: .infinity, minHeight: 22, alignment: .topLeading)
     }
 }
 
@@ -55,7 +50,10 @@ struct WrapLayout: Layout {
     }
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-        rows(subviews, width: proposal.width ?? .infinity).size
+        // Takes the whole offered width: placing in a width trimmed to the longest row could wrap once more than measured.
+        let size = rows(subviews, width: proposal.width ?? .infinity).size
+        guard let width = proposal.width, width.isFinite else { return size }
+        return CGSize(width: max(width, size.width), height: size.height)
     }
 
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {

@@ -38,9 +38,50 @@ final class OnboardingTests: XCTestCase {
         XCTAssertEqual(CoachStep.all.count, 3, "short on purpose: the first card should be seconds away")
     }
 
-    func testFirstLaunchShowsOnboardingAndBlocksTheGame() {
+    /// 2.3: the first launch is the game itself. No tour in front of it; one line beside the face says what to do.
+    func testFirstLaunchIsPlayableAtOnce() {
         let vm = makeVM(SaveStore(url: nil))
+        XCTAssertNil(vm.coachStep)
+        XCTAssertTrue(vm.novice)
+        XCTAssertTrue(vm.canInteract)
+        XCTAssertFalse(vm.say.isEmpty)
+        XCTAssertNil(vm.toast, "nothing on top of the first cards")
+        vm.pick(0)
+        XCTAssertEqual(vm.pickedIndex, 0)
+    }
+
+    func testClearingTheFirstStageEndsTheNoviceLinesForGood() async {
+        let url = tempURL()
+        let store = SaveStore(url: url)
+        let vm = makeVM(store)
+        for _ in 0..<400 where vm.novice {
+            if GameEngine.canClear(vm.run) { vm.bank() } else { vm.pick(0) }
+            await vm.waitUntilSettled()
+            if vm.sheet == .fail { vm.endRun() }
+            if vm.sheet == .result { vm.retrySameDeck() }
+        }
+        XCTAssertFalse(vm.novice)
+        XCTAssertTrue(SaveStore(url: url).data.onboardingDone, "written to disk")
+        XCTAssertFalse(makeVM(SaveStore(url: url)).novice, "the next launch")
+    }
+
+    func testSwitchingModesShowsTheWholeScreen() {
+        let vm = makeVM(SaveStore(url: nil))
+        XCTAssertTrue(vm.novice)
+        vm.switchMode(vm.run.mode == .daily ? .free : .daily)
+        XCTAssertFalse(vm.novice)
+    }
+
+    /// The tour is opened from the rules sheet.
+    private func openTour(_ vm: GameViewModel) {
+        vm.openRules()
+        vm.replayOnboarding()
         XCTAssertEqual(vm.coachStep, 0)
+    }
+
+    func testTheTourBlocksTheGameAndWalksAllSteps() {
+        let vm = makeVM(SaveStore(url: nil), showsOnboarding: false)
+        openTour(vm)
         XCTAssertFalse(vm.canInteract, "taps cannot reach the cards, items or bank")
         XCTAssertFalse(vm.canSwitchMode)
         vm.pick(0)
@@ -48,42 +89,22 @@ final class OnboardingTests: XCTestCase {
         XCTAssertFalse(vm.isLocked)
         vm.openRules()
         XCTAssertNil(vm.sheet)
-    }
-
-    func testNextWalksAllStepsAndTheLastOneFinishesAndSaves() {
-        let url = tempURL()
-        let store = SaveStore(url: url)
-        let vm = makeVM(store)
         for step in 1..<CoachStep.all.count {
             vm.nextCoach()
             XCTAssertEqual(vm.coachStep, step)
-            XCTAssertFalse(store.data.onboardingDone, "only finishing counts")
         }
         vm.nextCoach()
         XCTAssertNil(vm.coachStep)
-        XCTAssertTrue(store.data.onboardingDone)
-        XCTAssertTrue(SaveStore(url: url).data.onboardingDone, "written to disk")
         XCTAssertTrue(vm.canInteract)
     }
 
     func testSkipFinishesAndIsSaved() {
         let url = tempURL()
-        let store = SaveStore(url: url)
-        let vm = makeVM(store)
-        vm.nextCoach()
+        let vm = makeVM(SaveStore(url: url))
+        openTour(vm)
         vm.skipCoach()
         XCTAssertNil(vm.coachStep)
         XCTAssertTrue(SaveStore(url: url).data.onboardingDone)
-    }
-
-    func testNotShownAgainAfterDoneOrSkip() {
-        let url = tempURL()
-        let first = makeVM(SaveStore(url: url))
-        XCTAssertEqual(first.coachStep, 0)
-        first.skipCoach()
-        let second = makeVM(SaveStore(url: url))
-        XCTAssertNil(second.coachStep, "the next launch")
-        XCTAssertTrue(second.canInteract)
     }
 
     func testAnExistingSaveWithOnboardingDoneNeverShowsIt() {
@@ -91,7 +112,7 @@ final class OnboardingTests: XCTestCase {
         data.onboardingDone = true
         let url = tempURL()
         try? JSONEncoder().encode(data).write(to: url)
-        XCTAssertNil(makeVM(SaveStore(url: url)).coachStep)
+        XCTAssertFalse(makeVM(SaveStore(url: url)).novice)
     }
 
     func testOldSavesWithoutTheFlagCountAsNotDone() throws {
@@ -99,13 +120,12 @@ final class OnboardingTests: XCTestCase {
         try Data("{}".utf8).write(to: url)
         let store = SaveStore(url: url)
         XCTAssertFalse(store.data.onboardingDone)
-        XCTAssertEqual(makeVM(store).coachStep, 0)
+        XCTAssertTrue(makeVM(store).novice)
     }
 
     func testReplayFromTheRulesPanelStartsAtStepOneAndCloses() {
         let store = SaveStore(url: nil)
         let vm = makeVM(store)
-        vm.skipCoach()
         vm.openRules()
         XCTAssertEqual(vm.sheet, .rules)
         vm.replayOnboarding()
@@ -126,22 +146,20 @@ final class OnboardingTests: XCTestCase {
 
     func testQaSeedLaunchSkipsOnboardingUnlessAsked() {
         let plain = makeVM(SaveStore(url: nil), seed: 20261116)
-        XCTAssertNil(plain.coachStep)
+        XCTAssertFalse(plain.novice)
         XCTAssertTrue(plain.canInteract)
 
         var hooks = DebugHooks()
         hooks.onboarding = true
         let store = SaveStore(url: nil)
         let asked = makeVM(store, seed: 20261116, hooks: hooks, showsOnboarding: false)
-        XCTAssertEqual(asked.coachStep, 0)
+        XCTAssertTrue(asked.novice)
         XCTAssertFalse(store.data.onboardingDone)
-        asked.skipCoach()
-        XCTAssertTrue(store.data.onboardingDone)
     }
 
     func testDefaultViewModelDoesNotShowOnboarding() {
         // Tests and previews build a view model without the app's `showsOnboarding`.
-        XCTAssertNil(makeVM(SaveStore(url: nil), showsOnboarding: false).coachStep)
+        XCTAssertFalse(makeVM(SaveStore(url: nil), showsOnboarding: false).novice)
     }
 
     func testNoOnboardingOverARestoredShop() {
@@ -154,7 +172,7 @@ final class OnboardingTests: XCTestCase {
         store.update { $0.runs.free = r; $0.mode = .free }
         let vm = makeVM(store)
         XCTAssertEqual(vm.sheet, .shop)
-        XCTAssertNil(vm.coachStep)
+        XCTAssertFalse(vm.novice)
     }
 
     func testQuestionMarkOpensTheRulesPanelAndAbandonWorksThere() {
@@ -179,8 +197,8 @@ final class OnboardingTests: XCTestCase {
     }
 
     func testItemsAreBlockedWhileTheOnboardingShows() {
-        let vm = makeVM(SaveStore(url: nil))
-        XCTAssertEqual(vm.coachStep, 0)
+        let vm = makeVM(SaveStore(url: nil), showsOnboarding: false)
+        openTour(vm)
         let before = vm.run
         vm.useItem(.roll)
         vm.useItem(.peek)

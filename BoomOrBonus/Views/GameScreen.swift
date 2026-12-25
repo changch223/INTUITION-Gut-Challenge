@@ -8,6 +8,7 @@
 
 import StoreKit
 import SwiftUI
+import WidgetKit
 
 struct GameScreen: View {
     @State private var vm: GameViewModel
@@ -35,18 +36,12 @@ struct GameScreen: View {
             HeatGlow(streak: vm.run.streak)
 
             game
-                .allowsHitTesting(vm.sheet == nil && !vm.adPlaying && vm.coachStep == nil)
-
-            // One soft flash per explosion (the shake counter does not move with Reduce Motion).
-            Color(hex: 0xFFE2B8).ignoresSafeArea()
-                .allowsHitTesting(false)
-                .accessibilityHidden(true)
-                .keyframeAnimator(initialValue: 0.0, trigger: vm.shakeCount) { content, v in
-                    content.opacity(v)
-                } keyframes: { _ in
-                    LinearKeyframe(0.32, duration: 0.03)
-                    CubicKeyframe(0, duration: 0.3)
+                .dynamicTypeSize(...DynamicTypeSize.xxLarge)      // one screen without scrolling: it can only grow so far
+                .overlay {
+                    // While a result shows, a tap anywhere goes straight to the next cards.
+                    if vm.reveal != nil { Color.clear.contentShape(Rectangle()).onTapGesture { vm.skipWait() }.accessibilityHidden(true) }
                 }
+                .allowsHitTesting(vm.sheet == nil && !vm.adPlaying && vm.coachStep == nil)
 
             if vm.sheet != nil {
                 Theme.deepNight.opacity(0.62)
@@ -61,6 +56,7 @@ struct GameScreen: View {
                     VStack(spacing: 0) {
                         Spacer(minLength: 58)          // room for the mode switch above the scrim
                         sheetContent
+                            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
                             .environment(\.sheetMaxHeight, max(0, area - 58 - bannerReserve))
                         if vm.bannerVisible { AdBannerStrip(onTotalHeight: { bannerHeight = $0 }) }
                     }
@@ -120,6 +116,7 @@ struct GameScreen: View {
             // 03 §2.1: back from the background after midnight, yesterday's daily run is void.
             if phase == .active {
                 vm.refreshDay()
+                updateWidget()
                 DailyReminder.shared.refresh(playedToday: vm.playedToday, streak: vm.playStreak)
                 ConsentManager.shared.appBecameActive()
             }
@@ -138,6 +135,7 @@ struct GameScreen: View {
         .onChange(of: vm.playedToday) { _, played in
             // However the attempt ended (also an abandoned one): tonight's reminder is no longer wanted.
             if played { DailyReminder.shared.refresh(playedToday: true, streak: vm.playStreak) }
+            updateWidget()
         }
         .onChange(of: vm.sheet) { _, sheet in
             // The review ask belongs on the result sheet of a cleared run, once any interstitial
@@ -150,17 +148,21 @@ struct GameScreen: View {
         .task {
             ConsentManager.shared.start()            // UMP consent, then the ads SDK; never blocks the game
             PurchaseManager.shared.start()           // StoreKit: product + entitlement for the remove-ads purchase
+            vm.onDailyFirst = { GameCenter.shared.submit($0) }
+            GameCenter.shared.resume()
+            updateWidget()
         }
+        .onOpenURL { if $0.host() == "daily" { vm.openDaily() } }     // the widget
         .preferredColorScheme(.dark)
         .statusBarHidden(false)
         .navigationBarHidden(true)
     }
 
-    /// The bomb's face: what just happened first, then how the stage is going.
+    /// The ++ face: what just happened first, then how the stage is going.
     private var mood: MascotMood {
         switch vm.reveal {
         case .safe: return (vm.pickedIndex.map { vm.faces[$0].card.p } ?? 0) >= 0.5 ? .amazed : .happy
-        case .boom: return .boom
+        case .boom: return .miss
         case .shield, .defuse: return .relieved
         case nil: break
         }
@@ -171,30 +173,19 @@ struct GameScreen: View {
 
     private var covered: Bool { vm.sheet != nil || vm.adPlaying || vm.coachStep != nil }
 
-    /// Over the goal line and progress bar: never on the rule banner, the cards or the bank button.
-    @ViewBuilder
-    private var toastView: some View {
-        if let toast = vm.toast, !toast.overSheet {
-            ToastView(text: toast.text)
-                .padding(.bottom, 2)
-                .transition(.opacity.combined(with: reduceMotion ? .identity : .offset(y: -10)))
-                .id(toast.id)
-        }
-    }
-
     /// 02 §6: the gold 「★ 新紀錄」 capsule under the score area (below the picks / streak row). It never takes a tap.
     @ViewBuilder
     private var pillView: some View {
         if let pill = vm.recordPill {
             Text(verbatim: pill.text)
-                .font(.system(size: 13, weight: .bold))
+                .appFont(15, .bold)
                 .foregroundStyle(Theme.goldText)
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
                 .padding(.horizontal, 14).padding(.vertical, 8)
                 .background(Theme.gold, in: Capsule())
                 .shadow(color: .black.opacity(0.35), radius: 8, y: 6)
-                .offset(y: 78)         // under the picks / streak row, over the blessings line
+                .offset(y: 40)         // under the picks / streak row, over the blessings line
                 .transition(.opacity.combined(with: reduceMotion ? .identity : .scale(scale: 0.96)))
                 .id(pill.id)
                 .allowsHitTesting(false)
@@ -205,25 +196,26 @@ struct GameScreen: View {
     // MARK: Game
 
     private var game: some View {
-        VStack(spacing: 10) {
-            Color.clear.frame(height: ModeSwitch.height)       // the switch itself is drawn above the scrim
-            TopBar(run: vm.run, levelEnabled: vm.canInteract, openLevel: { vm.openDifficulty() },
-                   menuEnabled: vm.canInteract, openMenu: { vm.openRules() },
+        VStack(spacing: 8) {
+            Color.clear.frame(height: ModeSwitch.height - 4)       // the switch itself is drawn above the scrim
+            TopBar(run: vm.run, menuEnabled: vm.canInteract, openMenu: { vm.openRules() },
                    recordsEnabled: vm.canInteract, openRecords: { vm.openDashboard() })
             RuleBanner(boss: vm.boss, mod: vm.mod)
-            ScorePanel(value: vm.run.value, target: vm.target, stretch: vm.stretch, isFirstPick: vm.isFirstPick,
-                       mood: mood, tint: vm.skin.mascot)
+            ScorePanel(value: vm.run.value, target: vm.target, say: vm.say, isToast: vm.toast?.overSheet == false,
+                       mood: mood, tint: vm.skin.mascot) {
+                RunChip(run: vm.run, enabled: vm.canInteract) { vm.openDifficulty() }
+            }
                 .coachTarget(.score)
-                .overlay(alignment: .bottom) { toastView }
                 .overlay(alignment: .bottom) { pillView }
                 .zIndex(1)
-            PicksStreakRow(picks: vm.run.picks, total: vm.run.stagePicksAtStart,
-                           streak: vm.run.streak, smult: vm.smult)
+            PicksStreakRow(run: vm.run, showsStreak: !vm.novice)
                 .coachTarget(.meta)
             BlessingChips(blessings: vm.run.blessings)
             cards
-            ItemBar(run: vm.run, enabled: vm.canInteract) { vm.useItem($0) }
-                .coachTarget(.items)
+            if !vm.novice {
+                ItemBar(run: vm.run, enabled: vm.canInteract) { vm.useItem($0) }
+                    .coachTarget(.items)
+            }
             BankButton(run: vm.run, enabled: vm.canInteract) { vm.bank() }
                 .coachTarget(.bank)
         }
@@ -299,7 +291,7 @@ struct GameScreen: View {
                             pick: { vm.startLevel($0) },
                             cancel: { vm.closeDifficulty() })
         case .result:
-            ResultSheet(run: vm.run, unlock: vm.unlock, deepest: vm.deepest,
+            ResultSheet(run: vm.run, duel: vm.duelLog, link: vm.duelLink, unlock: vm.unlock, deepest: vm.deepest,
                         nextAttempt: vm.nextDailyAttempt, broken: vm.brokenRecords,
                         skin: vm.skin, gutIsBest: vm.gutIsBest, playStreak: vm.playStreak,
                         dailyWaiting: vm.mode == .free && !vm.playedToday, offersNoAds: vm.offersNoAds,
@@ -331,6 +323,7 @@ struct GameScreen: View {
         case .dashboard:
             DashboardSheet(stats: vm.stats, daily: vm.dailyLog, gut: vm.gutLog, unlock: vm.unlock, today: vm.today,
                            hasRecords: vm.hasRecords, broken: vm.run.brokenRecords,
+                           openBoard: { GameCenter.shared.open(today: vm.dailyLog[vm.today]?.first?.total) },
                            close: { vm.closeDashboard() })
         case .themes:
             ThemesSheet(chosen: vm.skin, unlocked: { vm.skinUnlocked($0) }, views: { SkinStore.shared.views($0) },
@@ -339,6 +332,14 @@ struct GameScreen: View {
         case nil:
             EmptyView()
         }
+    }
+
+    private func updateWidget() {
+        guard !AdConfig.suppressed else { return }           // QA runs and tests leave the real widget alone
+        let now = vm.glance()
+        guard now != DailyGlance.load() else { return }
+        now.save()
+        WidgetCenter.shared.reloadAllTimelines()
     }
 
     private func askForReminder() {
@@ -360,7 +361,7 @@ private struct AdMockView: View {
             Theme.deepNight.ignoresSafeArea()
             VStack(spacing: 14) {
                 Text("廣告播放中…（模擬）")
-                    .font(.system(size: 14))
+                    .appFont(16)
                     .foregroundStyle(Theme.inkMuted)
                 GeometryReader { geo in
                     ZStack(alignment: .leading) {

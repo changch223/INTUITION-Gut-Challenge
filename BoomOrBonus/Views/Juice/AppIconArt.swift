@@ -12,34 +12,23 @@ import SwiftUI
 struct AppIconArt: View {
     var body: some View {
         ZStack {
-            RadialGradient(colors: [Color(hex: 0x5B6CFF), Color(hex: 0x2638DC), Color(hex: 0x121A86)],
-                           center: UnitPoint(x: 0.5, y: 0.46), startRadius: 60, endRadius: 720)
-            ForEach(0..<12, id: \.self) { i in
-                Path { p in
-                    p.move(to: CGPoint(x: 512, y: 512))
-                    p.addLine(to: CGPoint(x: 512 - 120, y: -400))
-                    p.addLine(to: CGPoint(x: 512 + 120, y: -400))
-                }
-                .fill(Color.white.opacity(0.055))
-                .rotationEffect(.degrees(Double(i) * 30 + 10))
-            }
-            card(Theme.ink, symbol: "+", ink: Theme.night).rotationEffect(.degrees(-17)).offset(x: -235, y: 40)
-            card(Theme.night, symbol: "×", ink: Theme.gold).rotationEffect(.degrees(17)).offset(x: 235, y: 40)
-            MascotView(mood: .cool, size: 860).offset(x: 12, y: 6)
-                .shadow(color: .black.opacity(0.35), radius: 30, y: 24)
+            LinearGradient(colors: [Color(hex: 0x4356FF), Color(hex: 0x2638DC), Color(hex: 0x131C96)], startPoint: .top, endPoint: .bottom)
+            // The two cards of the game: a safe one and a risky one, coloured in as high as their chance to miss.
+            card(Theme.level(1), height: 0.22).rotationEffect(.degrees(-13)).offset(x: -268, y: 4)
+            card(Theme.level(4), height: 0.62).rotationEffect(.degrees(13)).offset(x: 268, y: 4)
+            MascotView(mood: .cool, size: 800, animated: false).compositingGroup().offset(y: 14)
+                .shadow(color: .black.opacity(0.32), radius: 34, y: 26)
         }
         .frame(width: 1024, height: 1024)
         .clipped()
     }
 
-    private func card(_ fill: Color, symbol: String, ink: Color) -> some View {
-        RoundedRectangle(cornerRadius: 70).fill(fill)
-            .overlay(RoundedRectangle(cornerRadius: 70).stroke(Theme.ink, lineWidth: 18))
-            .overlay(alignment: .topLeading) {
-                Text(verbatim: symbol).font(Theme.number(190)).foregroundStyle(ink).padding(.leading, 40).padding(.top, 10)
-            }
-            .frame(width: 470, height: 680)
-            .shadow(color: .black.opacity(0.3), radius: 24, y: 16)
+    private func card(_ color: Color, height: CGFloat) -> some View {
+        Theme.ink
+            .overlay(alignment: .bottom) { color.frame(height: 800 * height) }
+            .frame(width: 480, height: 800)
+            .clipShape(RoundedRectangle(cornerRadius: 96, style: .continuous))
+            .shadow(color: .black.opacity(0.25), radius: 24, y: 16)
     }
 }
 #endif

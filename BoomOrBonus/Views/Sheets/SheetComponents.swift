@@ -31,7 +31,7 @@ struct SheetTitle: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            small.font(.system(size: 13, weight: .medium)).foregroundStyle(Theme.sheetMuted)
+            small.appFont(15, .medium).foregroundStyle(Theme.sheetMuted)
             big.font(Theme.number(30)).foregroundStyle(Theme.sheetText)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -43,7 +43,7 @@ struct SheetTitle: View {
 struct SheetBody: View {
     let text: Text
     var body: some View {
-        text.font(.system(size: 13.5)).foregroundStyle(Theme.sheetBody)
+        text.appFont(15).foregroundStyle(Theme.sheetBody)
             .lineSpacing(3)
             .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -89,7 +89,7 @@ struct SheetContainer<Content: View>: View {
 struct SheetLabel: View {
     let text: Text
     var body: some View {
-        text.font(.system(size: 12.5, weight: .bold))
+        text.appFont(15, .bold)
             .foregroundStyle(Theme.sheetMuted)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.top, 2)

@@ -163,7 +163,13 @@ final class AdsUITests: XCTestCase {
         sleep(8)
         shot(app, "08-ump-eea")
         let consent = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] 'consent' OR label CONTAINS[c] 'accept' OR label CONTAINS[c] '同意'")).firstMatch
-        if consent.exists { consent.tap() }
-        XCTAssertTrue(waitUntilHittable(app.buttons["card.0"], timeout: 20), "game must stay usable")
+        // The form can come up late: answer it whenever it shows, then the game must be there.
+        let end = Date().addingTimeInterval(45)
+        while Date() < end, !(app.buttons["card.0"].exists && app.buttons["card.0"].isHittable) {
+            if consent.exists, consent.isHittable { consent.tap() }
+            usleep(500_000)
+        }
+        shot(app, "09-ump-after")
+        XCTAssertTrue(waitUntilHittable(app.buttons["card.0"], timeout: 5), "game must stay usable")
     }
 }

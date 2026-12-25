@@ -2,8 +2,8 @@
 //  CardView.swift
 //  BoomOrBonus
 //
-//  02-screens-ux.md §2.6 and §3: add / multiplier / fog faces, fuse cells, peek tag,
-//  armed (fuse blinking), dimmed, and the reveal faces (safe / boom / saved).
+//  A card is coloured in from the bottom, as high as its chance to miss: 60% = six tenths of the card. A tag on top
+//  says where a hit would land (clear / bonus). Tapping it turns it over; the back is the result.
 //
 
 import SwiftUI
@@ -16,46 +16,34 @@ struct CardView: View {
     let action: () -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var blink = false
 
     private var card: Card { face.card }
     private var isFog: Bool { card.fog }
-    private var isMul: Bool { card.op == .mul && !isFog }
-    private var dangerColor: Color { isFog ? Theme.fog : Theme.danger(card.danger) }
+    private var percent: Int { Int((card.p * 100).rounded()) }
 
     var body: some View {
         Button(action: action) {
-            ZStack {
-                content
-                    .opacity(reveal == nil ? 1 : 0)
-                if let reveal {
-                    result(reveal)
-                }
-            }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .accessibilityHidden(true)
-            .background { background }
-            .clipShape(RoundedRectangle(cornerRadius: 22))
+            Color.clear
+                .modifier(Flip(angle: reveal == nil ? 0 : 180, front: front, back: back))
+                .accessibilityHidden(true)
         }
         .buttonStyle(CardPressStyle())
         .scaleEffect(scale)
-        .opacity(isDimmed ? 0.35 : 1)
-        .animation(reduceMotion ? .easeOut(duration: 0.15) : .spring(response: 0.3, dampingFraction: 0.6),
-                   value: reveal)
+        .opacity(isDimmed ? 0.4 : 1)
+        .animation(reduceMotion ? nil : .timingCurve(0.3, 0.9, 0.35, 1.08, duration: 0.42), value: reveal)
         .animation(.easeOut(duration: reduceMotion ? 0.1 : 0.16), value: isArmed)
         .animation(.easeOut(duration: 0.2), value: isDimmed)
-        .onChange(of: isArmed) { _, armed in updateBlink(armed) }
         .overlay { burst }
         .accessibilityElement(children: .ignore)
         .accessibilityAddTraits(.isButton)
         .accessibilityAction { action() }
         .accessibilityLabel(accessibilityText)
         // The pieces fly past the card; without this they would stretch its accessibility frame over its neighbours.
-        .contentShape(.accessibility, RoundedRectangle(cornerRadius: 22))
+        .contentShape(.accessibility, RoundedRectangle(cornerRadius: 24))
         .zIndex(reveal == nil ? 0 : 1)
     }
 
-    /// A safe pick on a card that was at least as likely to explode as not.
+    /// A hit on a card that was at least as likely to miss as not.
     private var narrowEscape: Bool { card.p >= 0.5 }
 
     @ViewBuilder
@@ -63,8 +51,8 @@ struct CardView: View {
         if let reveal, !reduceMotion {
             switch reveal {
             case .safe: BurstView(kind: .safe(intensity: min(1, card.p / 0.6)), seed: UInt32(card.danger))
-            case .boom: BurstView(kind: .boom, seed: UInt32(card.danger))
             case .shield, .defuse: BurstView(kind: .shield)
+            case .boom: EmptyView()
             }
         }
     }
@@ -76,110 +64,54 @@ struct CardView: View {
         return 1
     }
 
-    private func updateBlink(_ armed: Bool) {
-        if armed && !reduceMotion {
-            withAnimation(.easeInOut(duration: 0.11).repeatForever(autoreverses: true)) { blink = true }
-        } else {
-            withAnimation(.linear(duration: 0)) { blink = false }
-        }
-    }
+    // MARK: Front
 
-    // MARK: Faces
-
-    @ViewBuilder
-    private var background: some View {
-        switch reveal {
-        case .safe: Theme.mint
-        case .boom: Theme.red
-        case .shield, .defuse: Theme.shieldSaved
-        case nil:
-            if isFog { FogStripes() } else if isMul { Theme.night } else { Theme.ink }
-        }
-    }
-
-    /// The full face, or a compact one when the card is short (iPhone SE).
-    private var content: some View {
+    private var front: some View {
         ViewThatFits(in: .vertical) {
-            faceView(compact: false)
-            faceView(compact: true)
+            CardFront(face: face, size: .large)
+            CardFront(face: face, size: .compact)
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background { CardLevel(card: card) }
+        .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
     }
 
-    private func faceView(compact: Bool) -> some View {
-        let textColor = isMul ? Theme.ink : Theme.night
-        return VStack(spacing: compact ? 1 : 3) {
-            HStack(spacing: 6) {
-                Text(isFog ? "蓋住的牌" : (card.op == .add ? "加分" : "倍數"))
-                    .font(.system(size: 12, weight: .medium))
-                    .tracking(1.2)
-                    .opacity(0.6)
-                if face.peek {
-                    Text(card.boom ? "會爆" : "安全")
-                        .font(.system(size: 11, weight: .bold))
-                        .foregroundStyle(.white)
-                        .padding(.horizontal, 8).padding(.vertical, 3)
-                        .background(card.boom ? Theme.danger4 : Theme.danger1, in: Capsule())
-                }
-            }
-            .frame(height: 20)
-            Text(isFog ? "?" : bigNumber)
-                .font(Theme.number(compact ? 44 : (isFog ? 64 : 60)))
-                .tracking(-1.8)
-                .lineLimit(1)
-                .minimumScaleFactor(0.5)
-                .foregroundStyle(isMul ? Theme.gold : textColor)
-                .opacity(isFog ? 0.55 : 1)
-            Text(isFog ? "翻開才知道" : "成功 → \(Fmt.int(face.preview))")
-                .font(.system(size: 12.5).monospacedDigit())
-                .opacity(0.7)
-                .padding(.bottom, compact ? 3 : 10)
-            HStack(spacing: 4) {
-                ForEach(1...4, id: \.self) { i in
-                    RoundedRectangle(cornerRadius: 4)
-                        .fill(!isFog && i <= card.danger ? dangerColor : Color(hex: 0x8088B8, opacity: 0.28))
-                        .frame(width: 22, height: 8)
-                        .opacity(isArmed && !isFog && i <= card.danger && blink ? 0.25 : 1)
-                }
-            }
-            Text(isFog ? "危險 ？" : "危險 \(card.danger) · \(Int((card.p * 100).rounded()))%")
-                .font(.system(size: 12.5, weight: .bold))
-                .foregroundStyle(dangerColor)
-                .padding(.top, compact ? 2 : 5)
-        }
-        .foregroundStyle(textColor)
-        .padding(.horizontal, 8).padding(.vertical, compact ? 6 : 12)
-    }
+    // MARK: Back
 
-    private var bigNumber: String {
-        card.op == .add ? "+\(Fmt.int(Int(card.n)))" : "×\(Fmt.num(card.n))"
-    }
-
-    private func result(_ r: GameViewModel.Reveal) -> some View {
+    private var back: some View {
         VStack(spacing: 6) {
-            switch r {
+            switch reveal {
             case .safe(let delta):
-                if narrowEscape {
-                    Text("神迴避！").font(.system(size: 19, weight: .heavy)).foregroundStyle(Color(hex: 0x062A20))
-                }
-                Text("+\(Fmt.int(delta))").font(Theme.number(46)).foregroundStyle(Color(hex: 0x062A20))
+                Text(verbatim: "+\(Fmt.int(delta))").font(Theme.number(50))
+                if narrowEscape { Text("神迴避！").appFont(19, .heavy) }
             case .boom(let lost):
-                Group {
-                    if lost > 0 { Text("爆了 −\(Fmt.int(lost))") } else { Text("爆了") }
-                }
-                .font(Theme.number(34)).foregroundStyle(.white)
-                Text("扣 1 手").font(.system(size: 13, weight: .medium)).foregroundStyle(.white)
-            case .shield:
-                Text("保命符擋下").font(.system(size: 22, weight: .bold)).foregroundStyle(Theme.night)
-                Text("不扣手數").font(.system(size: 13, weight: .medium)).foregroundStyle(Theme.night)
-            case .defuse:
-                Text("拆彈成功").font(.system(size: 22, weight: .bold)).foregroundStyle(Theme.night)
-                Text("不扣手數").font(.system(size: 13, weight: .medium)).foregroundStyle(Theme.night)
+                MascotView(mood: .miss, size: 64, tint: Theme.ink)
+                Group { if lost > 0 { Text("落空 −\(Fmt.int(lost))") } else { Text("落空") } }.font(Theme.number(28))
+                Text("扣 1 手").appFont(16, .semibold)
+            case .shield, .defuse:
+                MascotView(mood: .relieved, size: 64)
+                Text(reveal == .shield ? "保命符擋下" : "勾銷成功").appFont(20, .bold)
+                Text("不扣手數").appFont(16, .semibold)
+            case nil:
+                EmptyView()
             }
         }
+        .foregroundStyle(Theme.night)
         .multilineTextAlignment(.center)
         .lineLimit(2)
-        .minimumScaleFactor(0.6)
+        .minimumScaleFactor(0.5)
         .padding(8)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(backColor)
+        .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+    }
+
+    private var backColor: Color {
+        switch reveal {
+        case .safe: return Theme.mint
+        case .boom: return Theme.miss
+        default: return Theme.shieldSaved
+        }
     }
 
     // MARK: VoiceOver
@@ -188,50 +120,107 @@ struct CardView: View {
         if let reveal {
             switch reveal {
             case .safe(let d): return String(localized: "安全，得 \(d) 分")
-            case .boom(let lost): return lost > 0 ? String(localized: "爆炸，扣 1 手，分數減 \(lost)") : String(localized: "爆炸，扣 1 手")
+            case .boom(let lost): return lost > 0 ? String(localized: "落空，扣 1 手，分數減 \(lost)") : String(localized: "落空，扣 1 手")
             case .shield: return String(localized: "保命符擋下，不扣手數")
-            case .defuse: return String(localized: "拆彈成功，不扣手數")
+            case .defuse: return String(localized: "勾銷成功，不扣手數")
             }
         }
         var text: String
         if isFog {
             text = String(localized: "蓋住的牌，分數和危險度不明")
+        } else if card.op == .add {
+            text = String(localized: "加 \(Int(card.n)) 分，危險度 \(card.danger) 格，落空機率 \(percent)%")
         } else {
-            let pct = Int((card.p * 100).rounded())
-            if card.op == .add {
-                text = String(localized: "加 \(Int(card.n)) 分，危險度 \(card.danger) 格，爆炸機率 \(pct)%")
-            } else {
-                text = String(localized: "乘 \(Fmt.num(card.n))，危險度 \(card.danger) 格，爆炸機率 \(pct)%")
+            text = String(localized: "乘 \(Fmt.num(card.n))，危險度 \(card.danger) 格，落空機率 \(percent)%")
+        }
+        if face.peek { text += card.boom ? String(localized: "，透視：會落空") : String(localized: "，透視：安全") }
+        else if let tag = face.reach { text = Fmt.join([text, tag.name]) }
+        return text
+    }
+}
+
+/// The colour that rises from the bottom of a card.
+struct CardLevel: View {
+    let card: Card
+
+    var body: some View {
+        GeometryReader { geo in
+            ZStack(alignment: .bottom) {
+                Theme.ink
+                if !card.fog { Theme.level(card.danger).frame(height: geo.size.height * card.p) }
             }
         }
-        if face.peek { text += card.boom ? String(localized: "，透視：會爆") : String(localized: "，透視：安全") }
-        return text
+    }
+}
+
+/// What is printed on a card. Also drawn small on the result sheet and the share picture.
+struct CardFront: View {
+    enum Size { case large, compact, mini }
+    let face: GameViewModel.CardFace
+    let size: Size
+
+    private var card: Card { face.card }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            if size != .mini { tag.frame(height: size == .large ? 40 : 26, alignment: .top) }
+            Spacer(minLength: 0)
+            Text(verbatim: card.fog ? "?" : (card.op == .add ? "+\(Fmt.int(Int(card.n)))" : "×\(Fmt.num(card.n))"))
+                .font(Theme.number(size == .large ? 58 : size == .compact ? 42 : 32))
+                .tracking(-1)
+                .lineLimit(1).minimumScaleFactor(0.5)
+            Text(card.fog ? "翻開才知道" : "中了變 \(Fmt.int(face.preview))")
+                .appFont(size == .mini ? 13 : 16, .bold)
+                .lineLimit(1).minimumScaleFactor(0.6)
+            Spacer(minLength: 0)
+            Text(card.fog ? "落空 ?" : "落空 \(Int((card.p * 100).rounded()))%")
+                .appFont(size == .mini ? 13 : 17, .heavy)
+                .lineLimit(1).minimumScaleFactor(0.6)
+        }
+        .foregroundStyle(Theme.night)
+        .padding(.horizontal, 6)
+        .padding(.vertical, size == .large ? 14 : 8)
+        .frame(minHeight: size == .large ? 210 : 0)
+    }
+
+    @ViewBuilder
+    private var tag: some View {
+        if face.peek {
+            pill(card.boom ? Text("會落空") : Text("安全"), card.boom ? Theme.danger4 : Theme.danger1, .white)
+        } else if let reach = face.reach {
+            pill(Text(verbatim: reach.name), reach == .bonus ? Theme.gold : Theme.mint, Theme.night)
+        }
+    }
+
+    private func pill(_ text: Text, _ color: Color, _ ink: Color) -> some View {
+        text.appFont(15, .heavy).lineLimit(1).minimumScaleFactor(0.7)
+            .foregroundStyle(ink).padding(.horizontal, 12).padding(.vertical, 4)
+            .background(color, in: Capsule())
+    }
+}
+
+/// Turns from front to back; the side is swapped at 90 degrees so only one is ever drawn.
+private struct Flip<Front: View, Back: View>: ViewModifier, Animatable {
+    var angle: Double
+    let front: Front
+    let back: Back
+
+    var animatableData: Double {
+        get { angle }
+        set { angle = newValue }
+    }
+
+    func body(content: Content) -> some View {
+        content.overlay {
+            if angle < 90 { front } else { back.rotation3DEffect(.degrees(180), axis: (x: 0, y: 1, z: 0)) }
+        }
+        .contentShape(RoundedRectangle(cornerRadius: 24))
+        .rotation3DEffect(.degrees(angle), axis: (x: 0, y: 1, z: 0), perspective: 0.5)
     }
 }
 
 private struct CardPressStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label.scaleEffect(configuration.isPressed ? 0.97 : 1)
-    }
-}
-
-/// Grey diagonal stripes, 10pt each (prototype .fogc).
-private struct FogStripes: View {
-    var body: some View {
-        Canvas { ctx, size in
-            ctx.fill(Path(CGRect(origin: .zero, size: size)), with: .color(Theme.fogStripeA))
-            let h = size.height
-            var x = -h
-            while x < size.width {
-                var p = Path()
-                p.move(to: CGPoint(x: x + 10, y: 0))
-                p.addLine(to: CGPoint(x: x + 20, y: 0))
-                p.addLine(to: CGPoint(x: x + 20 + h, y: h))
-                p.addLine(to: CGPoint(x: x + 10 + h, y: h))
-                p.closeSubpath()
-                ctx.fill(p, with: .color(Theme.fogStripeB))
-                x += 20
-            }
-        }
     }
 }

@@ -106,6 +106,8 @@ struct RunState: Codable, Equatable {
     var gut: [GutPick]? = nil
     /// The run's entry in SaveData.gut, so an endless ending does not add a second one.
     var gutEntry: Int? = nil
+    /// What a friend can be challenged with (Duel.swift). nil = a deck the player had seen, or a run started before 2.3.
+    var duel: DuelLog? = nil
 
     /// Stack count of a blessing (0 if not owned).
     func level(_ b: BlessingID) -> Int { blessings[b] ?? 0 }

@@ -110,6 +110,15 @@ struct DebugHooks: Equatable {
             run.stage = stage
             run.marks = Array(repeating: 1, count: stage - 1)
         }
+        if run.duel != nil, run.stage > 1 {
+            // The stages skipped by `-stage`, as if each had been cleared by a bold pick.
+            var log = DuelLog()
+            log.scores = run.marks.indices.map { GameEngine.targetOf(run, stage: $0 + 1) + 4 }
+            let last = GameEngine.targetOf(run, stage: run.stage - 1)
+            log.note(BestPick(stage: run.stage - 1, danger: 4, p: 0.6, op: .mul, n: 3, delta: last * 7 / 9, to: last + 4, hit: true), target: last)
+            log.marks = run.marks
+            run.duel = log
+        }
         for b in blessings { run.blessings[b, default: 0] += 1 }
         if let coins { run.coins = coins }
         if let streak { run.streak = streak }
@@ -135,11 +144,13 @@ struct DebugHooks: Equatable {
         }
         if shop || fail {
             if fail {
+                run.endDuelStage(mark: 0)
                 GameEngine.failStage(&run)
             } else {
                 run.value = max(run.value, GameEngine.target(run))
                 run.picks = min(run.picks, max(0, run.stagePicksAtStart - 2))
                 GameEngine.clearStage(&run)
+                run.endDuelStage(mark: run.value >= GameEngine.stretch(run) ? 2 : 1)
             }
         }
     }

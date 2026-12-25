@@ -11,6 +11,9 @@ import SwiftUI
 
 struct ResultSheet: View {
     let run: RunState
+    /// The attempt a friend can be challenged with, and its link (nil: nothing to send, e.g. a deck seen before).
+    var duel: DuelLog?
+    var link: DuelLink?
     let unlock: Int
     let deepest: Int
     var nextAttempt = 1          // 「再挑戰一次（第 N 次）」
@@ -45,7 +48,7 @@ struct ResultSheet: View {
     /// The seven titles by stages cleared (0...6 and beyond).
     private static var tiers: [String] {
         [String(localized: "直覺迷路了"), String(localized: "感覺不太靈"), String(localized: "普通水準"), String(localized: "小有靈感"),
-         String(localized: "預感強到爆"), String(localized: "神準直覺"), String(localized: "歐皇現世")]
+         String(localized: "預感超強"), String(localized: "神準直覺"), String(localized: "歐皇現世")]
     }
 
     private var cleared: Int { run.marks.filter { $0 > 0 }.count }
@@ -87,6 +90,8 @@ struct ResultSheet: View {
         VStack(alignment: .leading, spacing: 12) {
             SheetTitle(small: headline, big: Text(verbatim: title))
 
+            if let best = run.duel?.best { BestPickCard(best: best) }
+
             if let reading {
                 GutCard(reading: reading, tint: skin.mascot, isBest: gutIsBest)
             }
@@ -119,7 +124,7 @@ struct ResultSheet: View {
 
             if let lv = run.newlyUnlockedLevel, run.phase == .win {
                 Text("解鎖新難度「\(Rules.difficultyName(lv))」：\(Rules.difficultyDescription(lv))。難度會累加，前面的規則也一起生效。")
-                    .font(.system(size: 13.5, weight: .medium))
+                    .appFont(15, .medium)
                     .foregroundStyle(Theme.sheetText)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, 12).padding(.vertical, 9)
@@ -148,7 +153,7 @@ struct ResultSheet: View {
             }
 
             if run.mode == .daily && run.phase != .win {
-                SheetBody(text: Text("同一副牌在同樣的位置會發同樣的牌，哪張會爆也一樣。記住這次翻到的結果，下次就能避開。今日挑戰可以無限重打，紀錄會寫你第幾次破關。"))
+                SheetBody(text: Text("同一副牌在同樣的位置會發同樣的牌，哪張會落空也一樣。記住這次翻到的結果，下次就能避開。今日挑戰可以無限重打，紀錄會寫你第幾次破關。"))
                     .accessibilityIdentifier("result.dailyHint")
             }
         }
@@ -172,7 +177,7 @@ struct ResultSheet: View {
     /// A one-line nudge with its button.
     private func prompt(_ text: Text, button: Text, id: String, action: @escaping () -> Void) -> some View {
         HStack(spacing: 10) {
-            text.font(.system(size: 13.5, weight: .medium)).foregroundStyle(Theme.sheetText)
+            text.appFont(15, .medium).foregroundStyle(Theme.sheetText)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
             Button(action: action) { button.lineLimit(1) }
@@ -188,7 +193,7 @@ struct ResultSheet: View {
             copied = true
             actions.copy()
         } label: {
-            Image(systemName: copied ? "checkmark" : "doc.on.doc").font(.system(size: 15, weight: .semibold))
+            Image(systemName: copied ? "checkmark" : "doc.on.doc").appFont(15, .semibold)
                 .foregroundStyle(Theme.sheetText).frame(width: 44, height: 44)
                 .background(Theme.sheetBg, in: RoundedRectangle(cornerRadius: 10))
         }
@@ -199,8 +204,8 @@ struct ResultSheet: View {
 
     /// The system share sheet with the picture, and the text (with the App Store link) as its message.
     @ViewBuilder
-    private var shareButton: some View {
-        let label = Label { Text("分享").lineLimit(1).minimumScaleFactor(0.6) } icon: { Image(systemName: "square.and.arrow.up") }
+    private func shareButton(iconOnly: Bool = false) -> some View {
+        let label = Label { if !iconOnly { Text("分享").lineLimit(1).minimumScaleFactor(0.6) } } icon: { Image(systemName: "square.and.arrow.up") }
         Group {
             if let shareImage {
                 ShareLink(item: ShareImage(image: shareImage), message: Text(verbatim: ShareText.make(run)),
@@ -209,9 +214,39 @@ struct ResultSheet: View {
                 ShareLink(item: ShareText.make(run)) { label }
             }
         }
-        .buttonStyle(SheetButtonStyle())
+        .buttonStyle(SheetButtonStyle(height: iconOnly ? 54 : 50))
+        .accessibilityLabel("分享圖片")
         .accessibilityIdentifier("result.share")
     }
+
+    // MARK: The friend challenge
+
+    private var dare: String {
+        guard let best = duel?.best else {
+            return String(localized: "我過了 \(duel?.cleared ?? 0) 關，拿了 \(Fmt.int(duel?.total ?? 0)) 分。同一副牌，換你了。")
+        }
+        return String(localized: "落空率 \(Int((best.p * 100).rounded()))% 的牌，我選了，中了 +\(Fmt.int(best.delta))。這一手，你敢跟嗎？")
+    }
+
+    /// The link itself is what is shared (a chat app may drop the text next to a picture, never the link), with the
+    /// dare as its message. The picture has its own small button beside it.
+    @ViewBuilder
+    private var sendRow: some View {
+        if let link {
+            HStack(spacing: 8) {
+                ShareLink(item: link.url, message: Text(verbatim: "INTUITION++ " + dare)) {
+                    Label { Text("向朋友下戰帖").lineLimit(1).minimumScaleFactor(0.6) } icon: { Image(systemName: "paperplane.fill") }
+                }
+                .buttonStyle(SheetButtonStyle(primary: true, height: 54))
+                .accessibilityIdentifier("result.challenge")
+                shareButton(iconOnly: true).frame(width: 60)
+            }
+            .padding(.top, 4)
+        }
+    }
+
+    /// The other buttons step back when the challenge is there.
+    private var mainStyle: SheetButtonStyle { SheetButtonStyle(primary: link == nil) }
 
     private var freeButton: some View {
         Button("去自由練習", action: actions.free)
@@ -221,11 +256,12 @@ struct ResultSheet: View {
 
     @ViewBuilder
     private var buttons: some View {
+        sendRow
         if run.phase == .win {
             HStack(spacing: 8) {
-                shareButton
+                if link == nil { shareButton() }
                 Button("繼續無盡關卡", action: actions.endless)
-                    .buttonStyle(SheetButtonStyle(primary: true))
+                    .buttonStyle(mainStyle)
                     .accessibilityIdentifier("result.endless")
             }
             .padding(.top, 4)
@@ -253,16 +289,16 @@ struct ResultSheet: View {
             }
         } else if run.mode == .daily {
             HStack(spacing: 8) {
-                shareButton
+                if link == nil { shareButton() }
                 freeButton
             }
             .padding(.top, 4)
             Button { actions.sameDeck() } label: { Text("再挑戰一次（第 \(nextAttempt) 次）") }
-                .buttonStyle(SheetButtonStyle(primary: true))
+                .buttonStyle(mainStyle)
                 .accessibilityIdentifier("result.retry")
         } else {
             HStack(spacing: 8) {
-                shareButton
+                if link == nil { shareButton() }
                 Button("換難度", action: actions.changeLevel)
                     .buttonStyle(SheetButtonStyle())
                     .accessibilityIdentifier("result.changeLevel")
@@ -272,7 +308,7 @@ struct ResultSheet: View {
             }
             .padding(.top, 4)
             Button("同一副牌再打", action: actions.sameDeck)
-                .buttonStyle(SheetButtonStyle(primary: true))
+                .buttonStyle(mainStyle)
                 .accessibilityIdentifier("result.retry")
         }
     }
@@ -281,7 +317,7 @@ struct ResultSheet: View {
     private var recordNote: some View {
         let list = Fmt.list(broken.map { $0.id.name + " " + Fmt.int($0.value) })
         return (Text("這局打破 \(broken.count) 項個人紀錄：") + Text(verbatim: list))
-            .font(.system(size: 13.5, weight: .semibold))
+            .appFont(15, .semibold)
             .foregroundStyle(Theme.sheetText)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, 12).padding(.vertical, 9)

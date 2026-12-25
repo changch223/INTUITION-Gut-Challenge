@@ -2,7 +2,7 @@
 //  BankButton.swift
 //  BoomOrBonus
 //
-//  02-screens-ux.md §2.8: two lines, disabled until the target is met.
+//  The progress bar that becomes the button: it fills up to the target, then turns gold and clears the stage.
 //
 
 import SwiftUI
@@ -18,31 +18,43 @@ struct BankButton: View {
     private var target: Int { GameEngine.target(run) }
     private var stretch: Int { GameEngine.stretch(run) }
     private var ready: Bool { GameEngine.canClear(run) }
+    private var fraction: Double { min(1, max(0, Double(run.value) / Double(max(1, target)))) }
 
     var body: some View {
         Button(action: action) {
-            VStack(spacing: 5) {
-                title.font(.system(size: ready ? 16 : 14, weight: ready ? .bold : .medium))
-                subtitle.font(.system(size: 11.5, weight: .medium)).opacity(0.78)
+            VStack(spacing: 2) {
+                title.appFont(ready ? 19 : 17, .heavy)
+                if ready { subtitle.appFont(15, .semibold) }
             }
             .multilineTextAlignment(.center)
-            .lineLimit(2)
-            .minimumScaleFactor(0.75)
-            .foregroundStyle(ready ? Theme.goldText : Theme.inkFaint)
-            .frame(maxWidth: .infinity)
-            .frame(height: 60)
+            .lineLimit(1)
+            .minimumScaleFactor(0.6)
+            .foregroundStyle(ready ? Theme.goldText : Theme.ink)
             .padding(.horizontal, 10)
-            .background(ready ? Theme.gold : Color.white.opacity(0.1), in: RoundedRectangle(cornerRadius: 16))
+            .frame(maxWidth: .infinity)
+            .frame(height: 62)
+            .background {
+                if ready { Theme.gold } else {
+                    GeometryReader { geo in
+                        ZStack(alignment: .leading) {
+                            Color.white.opacity(0.14)
+                            Theme.ready.frame(width: geo.size.width * fraction)
+                        }
+                    }
+                    .animation(reduceMotion ? nil : .timingCurve(0.2, 0.8, 0.2, 1, duration: 0.45), value: fraction)
+                }
+            }
+            .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
             .overlay {
                 if ready {
-                    RoundedRectangle(cornerRadius: 16)
-                        .stroke(Theme.gold.opacity(0.3), lineWidth: 5)
-                        .padding(-2.5)
+                    RoundedRectangle(cornerRadius: 22)
+                        .stroke(Theme.gold.opacity(0.4), lineWidth: 5)
+                        .padding(-3)
                         .opacity(glow ? 1 : 0)
                 }
             }
         }
-        .buttonStyle(.plain)
+        .buttonStyle(FlatPress())
         .disabled(!ready || !enabled)
         .onChange(of: ready) { _, isReady in updateGlow(isReady) }
         .onAppear { updateGlow(ready) }
@@ -61,33 +73,23 @@ struct BankButton: View {
     private var title: Text {
         if ready { return Text("過關，拿 $\(GameEngine.reward(run))") }
         if run.value >= target { return Text("先選 1 手才能過關") }
-        return Text("達到 \(Fmt.int(target)) 分才能過關")
+        return Text("離過關還差 \(Fmt.int(target - run.value)) 分")
     }
 
     private var subtitle: Text {
-        if ready {
-            let parts = GameEngine.rewardParts(run).map { "\(partLabel($0)) $\($0.amount)" }.joined(separator: " + ")
-            let tail = run.value < stretch ? String(localized: "　·　") + String(localized: "到 \(Fmt.int(stretch)) 再 +$3") : ""
-            return Text(verbatim: parts + tail)
-        }
-        if run.value >= target { return Text("每關至少要選 1 手") }
-        let base = GameEngine.rewardParts(run)[0].amount
-        let perHand = GameEngine.modOf(run) == .rich ? 2 : 1
-        return Text("過關 $\(base) ＋ 剩下每手 $\(perHand) ＋ 超標再 $3")
-    }
-
-    private func partLabel(_ p: RewardPart) -> String {
-        switch p.kind {
-        case .base: return String(localized: "基本")
-        case .picksLeft: return String(localized: "剩 \(run.picks) 手")
-        case .stretch: return String(localized: "超標")
-        case .interest: return String(localized: "利息")
-        }
+        run.value < stretch ? Text("還要拚嗎？再 \(Fmt.int(stretch - run.value)) 分多 $3") : Text("超標達成！")
     }
 
     private var a11y: String {
         if ready { return String(localized: "過關，拿 \(GameEngine.reward(run)) 金幣") }
         if run.value >= target { return String(localized: "先選 1 手才能過關") }
         return String(localized: "達到 \(target) 分才能過關，還差 \(target - run.value) 分")
+    }
+}
+
+/// Like `.plain`, but a disabled button keeps its colours: here the bar and its text are information.
+private struct FlatPress: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label.opacity(configuration.isPressed ? 0.8 : 1)
     }
 }

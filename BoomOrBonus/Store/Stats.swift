@@ -32,7 +32,7 @@ enum RecordID: String, Codable, CaseIterable, Hashable, CodingKeyRepresentable {
         case .total: return String(localized: "各關分數加總，含無盡關卡")
         case .stage: return String(localized: "一關之內打到的分數")
         case .pick: return String(localized: "一張牌一次拿到的分數，倍數牌加上雙倍道具最容易破")
-        case .streak: return String(localized: "連中會跨關延續，爆炸就重算")
+        case .streak: return String(localized: "連中會跨關延續，落空就重算")
         case .deep: return String(localized: "6 是破關，之後算無盡關卡")
         case .coins: return String(localized: "過關獎勵的加總，不扣花掉的")
         }

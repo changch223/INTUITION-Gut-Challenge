@@ -60,15 +60,15 @@ struct DifficultySheet: View {
             HStack(spacing: 8) {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(verbatim: "\(i + 1)　\(name)" + (isCurrent ? String(localized: "（目前）") : ""))
-                        .font(.system(size: 14.5, weight: .bold))
+                        .appFont(16, .bold)
                     Text(verbatim: locked ? lockedText : rule)
-                        .font(.system(size: 12))
+                        .appFont(14)
                         .foregroundStyle(Theme.sheetBody)
                         .multilineTextAlignment(.leading)
                 }
                 Spacer(minLength: 4)
                 if locked {
-                    Image(systemName: "lock.fill").font(.system(size: 13)).foregroundStyle(Theme.sheetMuted)
+                    Image(systemName: "lock.fill").appFont(15).foregroundStyle(Theme.sheetMuted)
                 } else {
                     Text(verbatim: Self.simRate(i)).font(Theme.number(13)).foregroundStyle(Theme.sheetMuted)
                 }

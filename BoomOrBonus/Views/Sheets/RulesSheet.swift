@@ -36,7 +36,7 @@ struct RulesSheet: View {
                 SheetTitle(small: Text("INTUITION++"), big: Text("規則"))
                     .accessibilityIdentifier("rules.title")
 
-                SheetBody(text: Text("每關在手數內把分數打到目標就能過關，下一關從 0 開始，各關分數加起來是最後的總分。每張牌獨立判定會不會爆，爆了只扣一手。連中一次得分多 25%，最高 2 倍；連中會帶到下一關，爆一次就歸零。"))
+                SheetBody(text: Text("每關在手數內把分數打到目標就能過關，下一關從 0 開始，各關分數加起來是最後的總分。每張牌獨立判定會不會落空，落空只扣一手。連中一次得分多 25%，最高 2 倍；連中會帶到下一關，落空一次就歸零。"))
 
                 SheetBody(text: Text(mode == .daily ? "今日挑戰的六關目標：" : "這個難度的六關目標：")
                     + Text(verbatim: targets.map { Fmt.int($0) }.joined(separator: String(localized: "、")))
@@ -44,10 +44,10 @@ struct RulesSheet: View {
                     .accessibilityIdentifier("rules.targets")
 
                 SheetLabel(text: Text("今日挑戰"))
-                SheetBody(text: Text("每天換一副牌，所有人拿到的牌和規則都一樣。目標比「入門」高 30%，第一次很難過，但可以無限重打：同樣的位置會發同樣的牌，哪張會爆也一樣，記住結果就能越打越遠。紀錄寫的是你第幾次破關。"))
+                SheetBody(text: Text("每天換一副牌，所有人拿到的牌和規則都一樣。目標比「入門」高 30%，第一次很難過，但可以無限重打：同樣的位置會發同樣的牌，哪張會落空也一樣，記住結果就能越打越遠。紀錄寫的是你第幾次破關。"))
 
                 SheetLabel(text: Text("直覺力"))
-                SheetBody(text: Text("把你選的牌的爆炸機率加起來，就知道「照機率」會爆幾次。實際爆得比較少，直覺力就高；50 是平均。用透視看過的牌不算，重打同一副牌也不算，因為你已經知道答案。"))
+                SheetBody(text: Text("把你選的牌的落空機率加起來，就知道「照機率」會落空幾次。實際落空得比較少，直覺力就高；50 是平均。用透視看過的牌不算，重打同一副牌也不算，因為你已經知道答案。"))
 
                 SheetLabel(text: Text("危險度"))
                 dangerTable
@@ -65,10 +65,10 @@ struct RulesSheet: View {
                 SheetBody(text: Text("例：第 1 關目標 18、超標線 27。用 4 手打到 28 分就過關，剩 3 手：$3 + $3 + $3 = $9。"))
 
                 SheetLabel(text: Text("拚超標的獎勵"))
-                SheetBody(text: Text("多 $3，戰績格變金色，前六關都超標拿到「全關超標」稱號，多打的分數也算進總分。代價是每多用一手少 $1，也多一次爆炸的風險。"))
+                SheetBody(text: Text("多 $3，戰績格變金色，前六關都超標拿到「全關超標」稱號，多打的分數也算進總分。代價是每多用一手少 $1，也多一次落空的風險。"))
 
                 SheetLabel(text: Text("保命符"))
-                SheetBody(text: Text("不用按。選到會爆的牌時自動擋下：這手不算、不扣手數，連中也不會斷。開局送 1 張，商店 $4 一張。"))
+                SheetBody(text: Text("不用按。選到會落空的牌時自動擋下：這手不算、不扣手數，連中也不會斷。開局送 1 張，商店 $4 一張。"))
 
                 SheetLabel(text: Text("破關之後"))
                 SheetBody(text: Text("可以接著打無盡關卡，沒有終點，每 2 關一個魔王，看能撐到第幾關。破關也會解鎖下一個難度，共六級，點上方的日期或難度標籤切換。")
@@ -129,15 +129,15 @@ struct RulesSheet: View {
 
     private var dangerTable: some View {
         VStack(spacing: 5) {
-            tableRow(Text("危險度"), Text("爆炸機率"), Text("倍數牌"), header: true)
+            tableRow(Text("危險度"), Text("落空機率"), Text("倍數牌"), header: true)
             ForEach(0..<Rules.P.count, id: \.self) { i in
-                tableRow(Text("\(i + 1) 格"),
+                tableRow(Text(Image(systemName: "square.fill")).foregroundColor(Theme.level(i + 1)) + Text(verbatim: "  ") + Text("\(i + 1) 格"),
                          Text(verbatim: "\(Int((Rules.P[i] * 100).rounded()))%"),
                          Rules.MUL[i] > 0 ? Text(verbatim: "×" + Fmt.num(Rules.MUL[i])) : Text("不出現"),
                          header: false)
             }
         }
-        .font(.system(size: 13))
+        .appFont(15)
         .foregroundStyle(Theme.sheetText)
         .padding(.horizontal, 12).padding(.vertical, 9)
         .background(Color(hex: 0xF0F1FA), in: RoundedRectangle(cornerRadius: 12))
@@ -165,7 +165,7 @@ struct RulesSheet: View {
                 .accessibilityElement(children: .combine)
             }
         }
-        .font(.system(size: 13))
+        .appFont(15)
         .foregroundStyle(Theme.sheetText)
         .padding(.horizontal, 12).padding(.vertical, 9)
         .background(Color(hex: 0xF0F1FA), in: RoundedRectangle(cornerRadius: 12))
@@ -182,7 +182,7 @@ struct RulesSheet: View {
                 .accessibilityElement(children: .combine)
             }
         }
-        .font(.system(size: 13))
+        .appFont(15)
         .foregroundStyle(Theme.sheetText)
         .padding(.horizontal, 12).padding(.vertical, 9)
         .background(Color(hex: 0xF0F1FA), in: RoundedRectangle(cornerRadius: 12))
