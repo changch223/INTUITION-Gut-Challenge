@@ -59,14 +59,10 @@ Easy to learn, playable one-handed, a few minutes per run. How strong is your in
 
 Contains ads. An optional one-time purchase removes full-screen and banner ads and opens every theme.
 
-## What's New in 2.3 (486/4000)
+## What's New in 2.4 (329/4000)
 
-Every screen is new. The rules are the same.
+More ways to keep playing with friends.
 
-- Challenge a friend: send your boldest pick as a link. They play the same cards in the browser, no app needed
-- New cards: the height of the colour is the chance to miss
-- Newcomers flip their first card right away
-- Tap to move on from a result, so runs flow faster
-- Widgets for the Home Screen and Lock Screen: today's challenge and your streak
-- Daily leaderboard (Game Center)
-- A new character, and larger text that is easier to read
+- Every shared result now has a link to play the same cards at once, in the browser, no app needed
+- When a friend answers your challenge, go straight to the next duel with new cards
+- New in the ? menu: "Write a review" and "Feedback & help". Tell us what you like and what does not work

@@ -137,7 +137,7 @@ struct ResultSheet: View {
             SheetBody(text: blessingsText)
 
             HStack(alignment: .top, spacing: 8) {
-            Text(verbatim: ShareText.make(run))
+            Text(verbatim: ShareText.body(run))
                 .font(.system(size: 13, design: .monospaced))
                 .foregroundStyle(Theme.sheetText)
                 .textSelection(.enabled)
@@ -208,10 +208,10 @@ struct ResultSheet: View {
         let label = Label { if !iconOnly { Text("分享").lineLimit(1).minimumScaleFactor(0.6) } } icon: { Image(systemName: "square.and.arrow.up") }
         Group {
             if let shareImage {
-                ShareLink(item: ShareImage(image: shareImage), message: Text(verbatim: ShareText.make(run)),
+                ShareLink(item: ShareImage(image: shareImage), message: Text(verbatim: ShareText.make(run, link: link)),
                           preview: SharePreview("INTUITION++", image: Image(uiImage: shareImage))) { label }
             } else {
-                ShareLink(item: ShareText.make(run)) { label }
+                ShareLink(item: ShareText.make(run, link: link)) { label }
             }
         }
         .buttonStyle(SheetButtonStyle(height: iconOnly ? 54 : 50))

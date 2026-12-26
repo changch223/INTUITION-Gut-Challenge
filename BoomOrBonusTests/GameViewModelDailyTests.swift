@@ -554,10 +554,10 @@ final class GameViewModelDailyTests: XCTestCase {
         var copied: String?
         vm.copyText = { copied = $0 }
         vm.copyResult()
-        let expected = ShareText.make(vm.run)
+        let expected = ShareText.make(vm.run, link: vm.duelLink)
         XCTAssertEqual(copied, expected)
         XCTAssertTrue(expected.hasPrefix("INTUITION++ 11/16 今日挑戰\n第 1 次挑戰，止步第 3 關 · 總分 "))
-        XCTAssertTrue(expected.hasSuffix("🟩🟩🟥⬜⬜⬜\n\n" + ShareText.footer), expected)
+        XCTAssertTrue(expected.hasSuffix("🟩🟩🟥⬜⬜⬜\n\n" + ShareText.footer(vm.duelLink)), expected)
         XCTAssertEqual(vm.toast?.text, "已複製戰績")
         XCTAssertEqual(vm.toast?.overSheet, true)
     }

@@ -1,13 +1,14 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="__LANG__" data-page="__LANG__"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'">
-<title>INTUITION++</title>
-<meta name="description" content="Would you take this pick? この1手、まねできる？ 這一手，你敢跟嗎？">
-<meta property="og:type" content="website"><meta property="og:title" content="INTUITION++"><meta property="og:url" content="https://changch223.github.io/intuition/">
-<meta property="og:description" content="Would you take this pick? この1手、まねできる？ 這一手，你敢跟嗎？">
-<meta property="og:image" content="https://changch223.github.io/intuition/card.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
-<meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#2638dc"><meta name="robots" content="noindex">
-<link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
+<title>__TITLE__</title>
+<meta name="description" content="__DESC__">
+<meta property="og:type" content="website"><meta property="og:title" content="__TITLE__"><meta property="og:url" content="https://changch223.github.io/intuition/__HERE__">
+<meta property="og:description" content="__DESC__">
+<meta property="og:image" content="https://changch223.github.io/intuition/__HERE__card.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#2638dc">
+<link rel="canonical" href="https://changch223.github.io/intuition/__HERE__"><!--ALT-->
+<link rel="icon" href="__UP__icon.png"><link rel="apple-touch-icon" href="__UP__icon.png">
 <style>
 :root{color-scheme:light;--cobalt:#2638dc;--deep:#131c96;--cream:#fffcf2;--ink:#10133a;--gold:#ffb21e;--mint:#16d6a3;--red:#ff9187}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
@@ -15,7 +16,7 @@ html,body{margin:0;background:#0b1060}
 body{color:var(--ink);font:500 16px/1.6 ui-rounded,"SF Pro Rounded","Hiragino Maru Gothic ProN",system-ui,sans-serif;-webkit-text-size-adjust:100%}
 h3{font-weight:800;line-height:1.25;margin:0;text-wrap:balance;word-break:auto-phrase}b{font-weight:800}em{font-style:normal}small{font-size:14px}
 html:not([lang=ja]) body{font-family:ui-rounded,"SF Pro Rounded","Arial Rounded MT Bold",system-ui,"PingFang TC","Noto Sans TC",sans-serif}[lang=ru] body{font-family:ui-rounded,"SF Pro Rounded",system-ui,sans-serif}[lang=ru] .items button{font-size:13px;gap:4px}@media(max-width:350px){[lang=ru] .items svg{display:none}}[lang=ru] .meta{font-size:14px}
-[lang=ru] .dots.long{gap:2px}
+[lang=ru] .dots.long{gap:2px}@media(max-width:350px){[lang=ru] .dots{gap:2px;margin-left:4px}[lang=ru] .dots i{width:8px;height:8px}}
 button,.app{font:inherit;font-weight:800;border:0;cursor:pointer;color:var(--ink);background:var(--cream);border-radius:14px;min-height:44px;padding:8px 14px;touch-action:manipulation}
 button:focus-visible,a:focus-visible{outline:4px solid var(--mint);outline-offset:2px}
 
@@ -68,7 +69,8 @@ button:focus-visible,a:focus-visible{outline:4px solid var(--mint);outline-offse
 </style></head><body><main id="ph"></main>
 <script>
 /*TEXT*/
-const LANG=(()=>{for(const l of [new URLSearchParams(location.search).get('l'),...(navigator.languages||[])]){const s=String(l||'').toLowerCase();if(s.startsWith('zh'))return/hans|cn|sg/.test(s)?'zh-Hans':'zh-Hant';for(const k of['ja','en','ru'])if(s.startsWith(k))return k}return'en'})();
+// A challenge is shown in the reader's language; a page opened without one in the language of its folder.
+const PAGE=document.documentElement.dataset.page,LANG=(()=>{const U=new URLSearchParams(location.search);for(const l of [U.get('l'),...(U.has('c')?[]:[PAGE]),...(navigator.languages||[]),PAGE]){const s=String(l||'').toLowerCase();if(s.startsWith('zh'))return/hans|cn|sg/.test(s)?'zh-Hans':'zh-Hant';for(const k of['ja','en','ru'])if(s.startsWith(k))return k}return'en'})();
 document.documentElement.lang=LANG;
 const NAMES=TEXT[LANG].n,BASE='https://changch223.github.io';
 const PR=new Intl.PluralRules(LANG);

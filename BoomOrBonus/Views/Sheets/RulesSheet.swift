@@ -25,6 +25,8 @@ struct RulesSheet: View {
     var toggleReminder: () -> Void = {}
     var showsPrivacyOptions = false           // UMP: only where the user must be able to change their consent
     var openPrivacy: () -> Void = {}
+    var writeReview: () -> Void = {}
+    var sendFeedback: () -> Void = {}
     let abandon: () -> Void
     let close: () -> Void
 
@@ -35,6 +37,15 @@ struct RulesSheet: View {
             VStack(alignment: .leading, spacing: 10) {
                 SheetTitle(small: Text("INTUITION++"), big: Text("規則"))
                     .accessibilityIdentifier("rules.title")
+
+                // Both for everyone, side by side: who has a problem finds us before the store.
+                HStack(spacing: 8) {
+                    Button(action: writeReview) { Label("寫評論", systemImage: "star.fill").lineLimit(1).minimumScaleFactor(0.6) }
+                        .accessibilityIdentifier("rules.review")
+                    Button(action: sendFeedback) { Label("意見・問題回報", systemImage: "envelope.fill").lineLimit(1).minimumScaleFactor(0.6) }
+                        .accessibilityIdentifier("rules.feedback")
+                }
+                .buttonStyle(SheetButtonStyle(height: 44))
 
                 SheetBody(text: Text("每關在手數內把分數打到目標就能過關，下一關從 0 開始，各關分數加起來是最後的總分。每張牌獨立判定會不會落空，落空只扣一手。連中一次得分多 25%，最高 2 倍；連中會帶到下一關，落空一次就歸零。"))
 

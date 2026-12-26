@@ -76,7 +76,16 @@ final class DuelTests: XCTestCase {
         log.endStage(score: 200, mark: 0)
         let link = DuelLink(daily: false, seed: 0x3039, lv: 0, log: log)
         XCTAssertEqual(link.code, "1-f-9ix-0-2s.4b.5k-110-3.4.1o.m.8c.6o.99.1")
-        XCTAssertEqual(link.url.absoluteString, "https://changch223.github.io/intuition/?c=" + link.code)
+        XCTAssertEqual(link.url.absoluteString, "https://changch223.github.io/intuition/zh-Hant/?c=" + link.code)
+        XCTAssertEqual(link.shareURL.absoluteString, link.url.absoluteString + "&s=share")
+    }
+
+    func testThePlayPageFollowsTheAppLanguage() {
+        func folder(_ l: String?) -> String { String(AppLinks.playPage(language: l).dropFirst("https://changch223.github.io/intuition/".count)) }
+        XCTAssertEqual(["ja", "en", "ru", "zh-Hans", "zh-Hant", "zh-HK", "fr", nil].map(folder),
+                       ["ja/", "en/", "ru/", "zh-Hans/", "zh-Hant/", "zh-Hant/", "en/", "en/"])
+        XCTAssertEqual(AppLinks.feedbackMail(version: "2.4", system: "26.1").absoluteString,
+                       "mailto:irairappo@gmail.com?subject=INTUITION++%202.4&body=%0A%0A---%0AINTUITION++%202.4%20/%20iOS%2026.1")
     }
 
     func testNoLinkForAnOpenOrEmptyAttempt() {

@@ -15,6 +15,8 @@ struct GameScreen: View {
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.requestReview) private var requestReview
+    @Environment(\.openURL) private var openURL
+    @State private var reviewTask: Task<Void, Never>?
     @Environment(\.scenePhase) private var scenePhase
     @StateObject private var purchaseManager = PurchaseManager.shared
     /// The banner strip's measured height (it is taken off the space the sheet may use); 73 until measured.
@@ -138,12 +140,9 @@ struct GameScreen: View {
             updateWidget()
         }
         .onChange(of: vm.sheet) { _, sheet in
-            // The review ask belongs on the result sheet of a cleared run, once any interstitial
-            // before it has closed (the sheet only becomes .result after the ad is gone).
-            if sheet == .result, vm.reviewWanted {
-                vm.reviewPromptShown()
-                requestReview()
-            }
+            // The review ask belongs on the result sheet of a run that felt good, after the player has seen it.
+            reviewTask?.cancel()
+            if sheet == .result, vm.takeReviewChance() { reviewTask = Task { await askForReview() } }
         }
         .task {
             ConsentManager.shared.start()            // UMP consent, then the ads SDK; never blocks the game
@@ -318,6 +317,8 @@ struct GameScreen: View {
                        toggleReminder: { DailyReminder.shared.isOn ? DailyReminder.shared.turnOff() : askForReminder() },
                        showsPrivacyOptions: ConsentManager.shared.privacyOptionsRequired,
                        openPrivacy: { ConsentManager.shared.presentPrivacyOptions() },
+                       writeReview: { openURL(AppLinks.writeReview) },
+                       sendFeedback: { sendFeedback() },
                        abandon: { vm.abandon() },
                        close: { vm.closeRules() })
         case .dashboard:
@@ -331,6 +332,27 @@ struct GameScreen: View {
                         watchAd: { vm.watchAdForSkin($0) }, close: { vm.closeThemes() })
         case nil:
             EmptyView()
+        }
+    }
+
+    private func askForReview() async {
+        try? await Task.sleep(for: ReviewPrompter.delay)
+        // Still on the result, in front, and nothing (the share sheet) over it.
+        guard !Task.isCancelled, vm.sheet == .result, scenePhase == .active, !Self.somethingPresented else { return }
+        ReviewPrompter.noteAsked()
+        requestReview()
+    }
+
+    private static var somethingPresented: Bool {
+        UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.flatMap(\.windows)
+            .contains { $0.rootViewController?.presentedViewController != nil }
+    }
+
+    /// Mail when the phone has it, otherwise the support page with the address.
+    private func sendFeedback() {
+        let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""
+        openURL(AppLinks.feedbackMail(version: version, system: UIDevice.current.systemVersion)) { ok in
+            if !ok { openURL(AppLinks.supportPage) }
         }
     }
 

@@ -17,7 +17,7 @@ const acc=q("#acc");if(acc){acc.click();return}
 const again=q("#sheet:not([hidden]) #again");
 if(again){const me=Link.code(game.ui.done);
 if(MODE==="friend"){if(!first){first=me;game.run(Link.parse(me));/* a deck already played shows its result */if(game.ui.sheet!=="end")bad+=100;localStorage.clear();game.run(Link.parse(me));return}
-clearInterval(iv);const h=q("#sheet h3").textContent;game.run(Link.parse(first),Link.parse(me));document.body.dataset.log="same="+(first===me)+" "+h+" / answer: "+game.ui.sheet+" bad "+bad+" "+first;return}
+clearInterval(iv);const h=q("#sheet h3").textContent;game.run(Link.parse(first),Link.parse(me));document.body.dataset.log="same="+(first===me)+" "+h+" / answer: "+game.ui.sheet+(game.ui.lock=0,q("#rematch").click(),!game.ui.sheet&&!game.ui.rival&&!game.ui.practice?" rematch ok":" REMATCH BAD")+" bad "+bad+" "+first;return}
 if(++runs>=2){clearInterval(iv);document.body.dataset.log=`runs ${runs} bad ${bad} overflow ${document.documentElement.scrollWidth-innerWidth} link ${Link.code(Link.parse(me))===me}`;return}again.click();return}
 const x=q("#nx");if(x){const b=q(".buy button:not(:disabled)");(b||x).click();return}
 const go=q("#go.rdy");if(go&&(MODE==="friend"||n%%2)){go.click();return}
@@ -42,6 +42,11 @@ if(step===3&&game.ui.ev){a=snap();again();L.push("pick kept "+(snap()===a&&game.
 def guard():
     o=run('g','--virtual-time-budget=14000','--dump-dom',write('g','.2',GUARD)); return 'guard: '+str(re.findall('data-log="([^"]*)"',o))+' err='+str(re.findall('data-err="([^"]*)"',o))
 GOOD='1-f-3z9k-0-2s.4b.5k-110-3.4.1o.m.8c.6o.99.1'
+# The folder decides the language, a challenge the reader's browser; the store link says where the player came from.
+def folder(i):
+    page,q=[('index','?s=sns'),('ja/index',''),('ru/index','?s=share'),('zh-Hans/index','?s=<b>'),('ja/index','?c='+GOOD),('ja/index','?c='+GOOD+'&s=share')][i]
+    f=f'{S}/l{i}.html'; open(f,'w').write(open(page+'.html').read().replace('</body>','<script>game.ui.sheet||game.start();document.body.dataset.log=LANG+" "+document.title.slice(0,14)+" "+(()=>{game.run(null);for(let k=0;k<9;k++)0;const R=Link.parse("'+GOOD+'");game.run(R,R);return document.querySelector("#app").href})()</script></body>'))
+    o=run(f'l{i}','--lang=en-US','--virtual-time-budget=1200','--dump-dom','file://'+f+q); return page+q[:14]+' -> '+str(re.findall('data-log="([^"]*)"',o))+str(re.findall('data-err="([^"]*)"',o))
 def shot(n,q,w,h,js=''):
     u=write(n,'undefined',f'<script>{js}</script>')+q; f=f'{S}/f{n}.html'
     open(f,'w').write(f"<body style='margin:0'><iframe src='{u}' style='width:{w}px;height:{h}px;border:0'></iframe>")
@@ -51,7 +56,7 @@ SHOP="const g=setInterval(()=>{const go=document.querySelector('#go.rdy');if(gam
 with cf.ThreadPoolExecutor(4) as e:
     P=[e.submit(play,i,'random','?l='+l) for i,l in enumerate(['ja','en','ru','zh-Hant','zh-Hans'])]+[e.submit(play,5,'random','?l=en','--force-prefers-reduced-motion'),e.submit(play,6,'friend','?l=ja')]
     B=[e.submit(broken,i) for i in range(len(BAD))]
-    B.append(e.submit(guard))
+    B.append(e.submit(guard)); B+=[e.submit(folder,i) for i in range(6)]
     X=[e.submit(shot,*a) for a in (('a1','?l=ja',390,844),('a2','?l=ja&c='+GOOD,390,844),('a3','?l=ja',390,844,END),('b1','?l=ru',320,568),('b2','?l=en&c='+GOOD,320,568),('b3','?l=ru',320,568,END))]
     [print(p.result()) for p in P+B]; [x.result() for x in X]
 from PIL import Image

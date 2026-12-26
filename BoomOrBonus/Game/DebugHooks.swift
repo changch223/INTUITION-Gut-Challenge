@@ -24,6 +24,7 @@
 //    -testAds           with Google's test ads on (lifts -seed / -noAds suppression); use -adCounter to make the interstitial due
 //    -adCounter N       finished runs counted towards the next interstitial (it shows when the count reaches 3)
 //    -gut high|low     the run already has 24 rated picks behind it (bold and lucky, or careful and unlucky)
+//    -reviewAsk         the next finished run wants the App Store review prompt, whatever its result
 //    -legacySample      the 舊版紀錄 link shows three old-style records (never reads or writes the real UserDefaults)
 //
 
@@ -63,6 +64,7 @@ struct DebugHooks: Equatable {
     var legacySample = false
     var adCounter: Int?
     var gut: String?
+    var reviewAsk = false
 
     enum StatsSeed: String { case sample, low }
 
@@ -90,6 +92,7 @@ struct DebugHooks: Equatable {
         h.onboarding = arguments.contains("-onboarding")
         h.legacySample = arguments.contains("-legacySample")
         h.adCounter = int("-adCounter")
+        h.reviewAsk = arguments.contains("-reviewAsk")
         if let i = arguments.firstIndex(of: "-gut"), i + 1 < arguments.count { h.gut = arguments[i + 1] }
         if let i = arguments.firstIndex(of: "-stats"), i + 1 < arguments.count {
             h.stats = StatsSeed(rawValue: arguments[i + 1])

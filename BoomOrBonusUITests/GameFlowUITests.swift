@@ -477,6 +477,47 @@ final class GameFlowUITests: XCTestCase {
         XCTAssertTrue(app.buttons["rules.close"].waitForExistence(timeout: 3), "the rules panel opens")
     }
 
+    /// The result first, the system's prompt a few seconds later, and not while the share sheet is open.
+    private func finishARunThatWantsAReview() -> XCUIApplication {
+        let app = launch(extra: ["-reviewAsk", "-picks", "1", "-boomPair", "-shield", "0"])
+        XCTAssertTrue(app.buttons["card.0"].waitForExistence(timeout: 10))
+        _ = pick(app, 0)
+        XCTAssertTrue(app.buttons["fail.end"].waitForExistence(timeout: 6))
+        app.buttons["fail.end"].tap()
+        XCTAssertTrue(app.buttons["result.retry"].waitForExistence(timeout: 6))
+        return app
+    }
+
+    func testReviewPromptComesAfterTheResultWasSeen() {
+        let app = finishARunThatWantsAReview()
+        XCTAssertTrue(app.buttons["result.retry"].isHittable, "the result comes first")
+        sleep(6)
+        screenshot(app, "review-prompt")
+        XCTAssertFalse(app.buttons["result.retry"].isHittable, "the prompt is over the result")
+    }
+
+    func testNoReviewPromptOverTheShareSheet() {
+        let app = finishARunThatWantsAReview()
+        app.buttons["result.share"].tap()
+        sleep(6)
+        screenshot(app, "review-share")
+        XCTAssertTrue(app.otherElements["ActivityListView"].exists || app.navigationBars["UIActivityContentView"].exists)
+    }
+
+    func testReviewAndFeedbackButtonsAreInTheMenu() {
+        let app = launch()
+        XCTAssertTrue(app.buttons["card.0"].waitForExistence(timeout: 10))
+        app.buttons["topbar.menu"].tap()
+        for id in ["rules.review", "rules.feedback"] {
+            XCTAssertTrue(app.buttons[id].waitForExistence(timeout: 5), id)
+            XCTAssertTrue(app.buttons[id].isHittable, id)
+        }
+        screenshot(app, "rules-review")
+        app.buttons["rules.feedback"].tap()          // no Mail on the simulator: the support page opens instead
+        XCTAssertTrue(XCUIApplication(bundleIdentifier: "com.apple.mobilesafari").wait(for: .runningForeground, timeout: 15)
+            || XCUIApplication(bundleIdentifier: "com.apple.mobilemail").state == .runningForeground)
+    }
+
     func testSwitchToDailyAndBackKeepsBothRuns() throws {
         // A free seed other than today's date, or both modes would deal the same deck.
         let app = launch(seed: "4242")
@@ -831,7 +872,7 @@ final class GameFlowUITests: XCTestCase {
         XCTAssertTrue(app.buttons["rules.abandon"].waitForExistence(timeout: 3))
         let window = app.windows.firstMatch.frame
         // The buttons are pinned: on screen before any scrolling (iPhone SE too).
-        for id in ["rules.mute", "rules.tour", "rules.level", "rules.records", "rules.abandon", "rules.close"] {
+        for id in ["rules.review", "rules.feedback", "rules.mute", "rules.tour", "rules.level", "rules.records", "rules.abandon", "rules.close"] {
             XCTAssertTrue(app.buttons[id].isHittable, id)
             XCTAssertTrue(window.contains(app.buttons[id].frame), id)
         }

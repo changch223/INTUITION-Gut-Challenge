@@ -156,7 +156,7 @@ final class GutTests: XCTestCase {
         var h = DebugHooks(); h.fail = true; h.gut = "high"
         let vm = makeVM(SaveStore(url: nil), seed: 1, hooks: h)
         let reading = try XCTUnwrap(vm.run.gut.flatMap(Gut.read))
-        XCTAssertTrue(ShareText.make(vm.run).contains("\n直覺力 \(reading.score) · 天選勝負師\n\nhttps://apps.apple.com/app/id6744003417"))
+        XCTAssertTrue(ShareText.make(vm.run).contains("\n直覺力 \(reading.score) · 天選勝負師\n\n換你試試，不用下載：\nhttps://changch223.github.io/intuition/zh-Hant/?s=share"))
         XCTAssertEqual(ShareCard.render(vm.run, skin: .cobalt)?.cgImage?.width, 1080)
     }
 
@@ -311,14 +311,15 @@ final class GutTests: XCTestCase {
 
     func testReviewIsAskedAfterAGoodRunOnlyAndRarely() {
         let now = Date()
-        func ok(_ runs: Int, _ won: Bool, _ gut: Int?, _ last: Date? = nil) -> Bool {
-            ReviewPrompter.isGoodMoment(runs: runs, won: won, gut: gut, lastAsk: last, now: now)
+        func ok(_ runs: Int, _ won: Bool, _ gut: Int?, best: Bool = false, _ last: Date? = nil) -> Bool {
+            ReviewPrompter.isGoodMoment(runs: runs, won: won, gut: gut, newBest: best, lastAsk: last, now: now)
         }
         XCTAssertTrue(ok(3, true, nil))
         XCTAssertTrue(ok(3, false, 80))
         XCTAssertFalse(ok(3, false, 79))
-        XCTAssertFalse(ok(2, true, 99), "not in the first two runs")
-        XCTAssertFalse(ok(9, true, 99, now.addingTimeInterval(-59 * 86400)))
-        XCTAssertTrue(ok(9, true, 99, now.addingTimeInterval(-60 * 86400)))
+        XCTAssertTrue(ok(3, false, nil, best: true), "a new best total, also on a replayed deck")
+        XCTAssertFalse(ok(2, true, 99, best: true), "not in the first two runs")
+        XCTAssertFalse(ok(9, true, 99, now.addingTimeInterval(-119 * 86400)))
+        XCTAssertTrue(ok(9, true, 99, now.addingTimeInterval(-120 * 86400)))
     }
 }

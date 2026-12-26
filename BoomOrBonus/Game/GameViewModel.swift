@@ -134,7 +134,7 @@ final class GameViewModel {
     /// False for a moment after a tap skipped a result, so that a double tap does nothing else.
     private var tapsOpen: Bool { uptime >= tapsFrom }
     /// Set when the run that just finished earned a review ask (ReviewPrompter said yes).
-    /// The game screen shows the prompt when the result sheet opens, then calls `reviewPromptShown()`.
+    /// The game screen shows the prompt when the result sheet opens, after `takeReviewChance()`.
     private(set) var reviewWanted = false
     /// This run beat the best 直覺力 so far (result sheet).
     private(set) var gutIsBest = false
@@ -790,8 +790,12 @@ final class GameViewModel {
 
     // MARK: - Result sheet and the interstitial (02 §12)
 
-    /// The game screen showed the review prompt for the finished run; the flag is spent.
-    func reviewPromptShown() { reviewWanted = false }
+    /// The result sheet of the finished run is open: its one chance to ask is taken now. False right after an
+    /// interstitial (`offersNoAds`): that is no good moment, and the next good run asks instead.
+    func takeReviewChance() -> Bool {
+        defer { reviewWanted = false }
+        return reviewWanted && !offersNoAds
+    }
 
     /// One interstitial per this many finished runs.
     static let interstitialEvery = 3
@@ -947,7 +951,7 @@ final class GameViewModel {
     /// 「複製戰績」: the share text (ShareText) goes to the system pasteboard.
     func copyResult() {
         guard sheet == .result else { return }
-        copyText(ShareText.make(run))
+        copyText(ShareText.make(run, link: duelLink))
         playSound("Click")
         showToast(String(localized: "已複製戰績"), overSheet: true)
     }
@@ -1217,8 +1221,11 @@ final class GameViewModel {
                            blessings: BlessingID.allCases.filter { run.has($0) })
             run.statsCounted = true
             // A run that felt good is the moment to ask for a review; ReviewPrompter decides. Never in tests or QA.
-            if !TestHost.isUnitTesting, !AdConfig.suppressed, !run.abandoned,
-               ReviewPrompter.shouldAsk(runs: stats.runs, won: won, gut: run.gut.flatMap(Gut.read)?.score) {
+            if hooks.reviewAsk {
+                reviewWanted = true
+            } else if !TestHost.isUnitTesting, !AdConfig.suppressed, !run.abandoned,
+               ReviewPrompter.shouldAsk(runs: stats.runs, won: won, gut: run.gut.flatMap(Gut.read)?.score,
+                                        newBest: run.marks.filter({ $0 > 0 }).count >= 2 && run.total > (stats.records[.total]?.value ?? .max)) {
                 reviewWanted = true
             }
         }

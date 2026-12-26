@@ -68,8 +68,6 @@ extension RunState {
 /// `?c=1-d-<seed>-<lv>-<scores>-<marks>-<best>`; numbers in base 36, lists joined with ".".
 /// best = stage.danger.p%.(a|m).n×100.delta.to.hit, or 0.
 struct DuelLink: Equatable {
-    static let base = "https://changch223.github.io/intuition/"
-
     var daily: Bool
     var seed: UInt32
     var lv: Int
@@ -100,5 +98,8 @@ struct DuelLink: Equatable {
                 log.marks.map(String.init).joined(), best].joined(separator: "-")
     }
 
-    var url: URL { URL(string: Self.base + "?c=" + code)! }
+    var url: URL { URL(string: AppLinks.playPage() + "?c=" + code)! }
+
+    /// The same challenge in a shared result: `s` only tells the page's store button where the reader came from.
+    var shareURL: URL { URL(string: AppLinks.playPage() + "?c=" + code + "&s=share")! }
 }

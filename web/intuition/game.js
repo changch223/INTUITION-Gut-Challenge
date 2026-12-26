@@ -157,7 +157,9 @@ const Game = root => {
   const total = v => v.reduce((a, b) => a + b, 0), cleared = m => m.filter(Boolean).length;
   const play1 = b => b ? `<div class="one"><span class="card mini"><span class="fr">${front({ ...b, tag: null })}</span></span><p><b>${T('落空率 %lld%%，還是選了', pc(b.p))}<br><em>+${fmt(b.delta)}</em></b><br>${T(b.hit ? '第 %lld 關，靠這一手過關' : '第 %lld 關', b.stage)}</p></div>` : '';
   const marks = m => `<div class="marks">${[0, 1, 2, 3, 4, 5].map(i => `<i class="${m[i] === undefined ? '' : 'm' + m[i]}">${m[i] === undefined ? i + 1 : m[i] === 2 ? '★' : m[i] ? '✓' : '×'}</i>`).join('')}</div>`;
-  const store = c => `<a class="${c} app" id="app" href="https://apps.apple.com/app/id6744003417">${T('getApp')}</a>`;
+  // The App Store's campaign link: one of four fixed words says which way the player came.
+  const from = (() => { const u = new URLSearchParams(location.search), s = u.get('s'); return s === 'share' || s === 'sns' ? s : u.has('c') ? 'friend' : 'page' })();
+  const store = c => `<a class="${c} app" id="app" href="https://apps.apple.com/app/apple-store/id6744003417?pt=127727878&amp;ct=${from}&amp;mt=8">${T('getApp')}</a>`;
   function sheet() {
     if (ui.sheet === 'shop') {
       const r = rule(G.stage + 1), full = Object.keys(G.bl).length, f = ui.rival?.vals[G.stage - 1];
@@ -176,7 +178,7 @@ const Game = root => {
     return `<div class="hero"><h3>${head}</h3></div>${R ? `<div class="duel"><span><b>${fmt(a[1])}</b>${T('you')}<br>${T('clears', a[0])}</span><span><b>${fmt(b[1])}</b>${T('friend')}<br>${T('clears', b[0])}</span></div>` : ''}
 ${play1((ui.sheet === 'answer' ? R : me).best)}
 ${g ? `<div class="gut"><span>${T('直覺力')}<b>${g.s}</b></span><span>${TYPE[g.type[0]][g.type[1]]}<br><small>${T('50 是平均')}</small></span></div>` : ''}${marks(me.marks)}
-<p class="mid foot" id="note" aria-live="polite">${ui.note || T('appNote')}</p>${ui.sheet === 'answer' ? store('pri') : `<button class="pri" id="send" data-a="send">${T(R ? 'reply' : '向朋友下戰帖')}</button>${store('sec')}`}<button class="txt" id="again" data-a="again">${T('practice')}</button>` }
+<p class="mid foot" id="note" aria-live="polite">${ui.note || T('appNote')}</p>${ui.sheet === 'answer' ? `<button class="pri" id="rematch" data-a="rematch">${T('rematch')}</button>${store('sec')}` : `<button class="pri" id="send" data-a="send">${T(R ? 'reply' : '向朋友下戰帖')}</button>${store('sec')}`}${ui.sheet === 'answer' ? '' : `<button class="txt" id="again" data-a="again">${T('practice')}</button>`}` }
   // Everything under a sheet is out of reach, by touch, keyboard and screen reader; only the sound button stays.
   const cover = on => { for (const el of q('#stagebox').children) if (!el.querySelector('[data-a=snd]')) el.inert = on };
   function open(k) { ui.sheet = k; cover(true); guard(350); const s = q('#sheet'); s.hidden = false; s.scrollTop = 0; s._h = ''; put(s, sheet()); draw(); move(s, [{ transform: 'translateY(100%)' }, { transform: 'none' }], { duration: 340, easing: 'cubic-bezier(.2,.9,.25,1)' }) }
@@ -222,6 +224,8 @@ ${g ? `<div class="gut"><span>${T('直覺力')}<b>${g.s}</b></span><span>${TYPE[
     else if (a === 'next') { nextStage(G); close(); ui.peek = false; shown = 0; q('.sc b').textContent = 0; say(T(bossOf(G.stage) ? '魔王關！目標 %@ 分' : '目標 %@ 分，選一張吧', fmt(target(G))), 'idle'); guard(200); lay(true); draw(); keep() }
     else if (a === 'send') send();
     else if (a === 'accept') { close(); guard(200); draw() }
+    // A new first try on new cards; its end offers to send it.
+    else if (a === 'rematch') { const lv = ui.rival.lv; history.replaceState(null, '', location.pathname); start({ seed: Math.floor(Math.random() * 2 ** 31), lv }) }
     else if (a === 'again') start({ seed: Math.floor(Math.random() * 2 ** 31), practice: true })
   });
   return { run, start, get state() { return G }, get ui() { return ui } };

@@ -34,7 +34,8 @@ OWN={ # only on the web page: ja, en, ru, zh-Hant, zh-Hans
 'won':['友だちに勝った！','You beat your friend!','Вы победили друга!','你贏了朋友！','你赢了朋友！'],
 'lost':['友だちの勝ち','Your friend wins','Друг победил','朋友贏了','朋友赢了'],
 'draw':['引き分け！','A draw!','Ничья!','平手！','平手！'],
-'appNote':['アプリには、毎日の連続記録と順位があります。','The app keeps your daily streak and ranking.','В приложении есть серия дней и таблица.','App 裡有連續天數和排行榜。','App 里有连续天数和排行榜。'],
+'appNote':['アプリには、毎日の順位表、連続記録、ウィジェットがあります。','The app adds a daily ranking, your streak and a widget.','В приложении есть таблица дня, серия дней и виджет.','App 裡有每日排行榜、連續天數和小工具。','App 里有每日排行榜、连续天数和小组件。'],
+'rematch':['新しいカードで次の勝負','Next duel, new cards','Новый поединок, новые карты','換一副牌，再戰一場','换一副牌，再战一场'],
 'reply':['結果を送り返す','Send your result back','Отправить результат другу','把結果傳回去','把结果传回去'],
 'practice':['別のカードで練習する','Practise with other cards','Потренироваться на других картах','換一副牌練習','换一副牌练习'],
 'replyText':['挑戦、受けたよ。%lldステージクリア、%@点！','Challenge accepted: %lld stages cleared, %@ points!','Вызов принят! Этапов: %lld, очков: %@.','戰帖我接了：過了 %lld 關，%@ 分！','战书我接了：过了 %lld 关，%@ 分！'],
@@ -50,4 +51,18 @@ for i,l in enumerate(LANGS):
 for k in re.findall(r"T\('([^']+)'",game):
     if k not in T['ja']['t']: raise SystemExit('text without a key: '+k)
 p=open('src.html').read().replace('/*TEXT*/','const TEXT='+json.dumps(T,ensure_ascii=False,separators=(',',':'))+';').replace('/*CORE*/',open(R+'docs/redesign/reference/core.js').read()).replace('/*GAME*/',game)
-open('index.html','w').write(p); print(len(keys),'app texts,',len(p)//1024,'KB')
+# One page per language (same game): chat apps and search engines read the title, text and picture of the folder in the link.
+HEADS={ # title, description
+'ja':['INTUITION++｜2枚から1枚を選ぶ直感カードゲーム','この1手、まねできる？毎日変わる同じカードで、友だちと勝負。ダウンロードなしで、すぐ遊べます。'],
+'en':['INTUITION++ | A card game for your gut','Would you take this pick? Two cards, one choice, the same deck for everyone every day. Play now, no download.'],
+'ru':['INTUITION++ | Карточная игра на интуицию','Рискнёте так же? Две карты, один выбор, каждый день одна колода на всех. Играйте сразу, без установки.'],
+'zh-Hant':['INTUITION++｜二選一的直覺卡牌遊戲','這一手，你敢跟嗎？每天一副新牌，所有人都一樣。不用下載，馬上就能玩。'],
+'zh-Hans':['INTUITION++｜二选一的直觉卡牌游戏','这一手，你敢跟吗？每天一副新牌，所有人都一样。不用下载，马上就能玩。']}
+SITE='https://changch223.github.io/intuition/'
+alt=''.join(f'<link rel="alternate" hreflang="{l}" href="{SITE}{l}/">' for l in LANGS)+f'<link rel="alternate" hreflang="x-default" href="{SITE}">'
+def page(l,here,up):
+    t,d=HEADS[l]
+    return p.replace('__LANG__',l).replace('__HERE__',here).replace('__UP__',up).replace('__TITLE__',t).replace('__DESC__',d).replace('<!--ALT-->',alt)
+open('index.html','w').write(page('en','','').replace('data-page="en"','data-page=""'))
+for l in LANGS: os.makedirs(l,exist_ok=True); open(l+'/index.html','w').write(page(l,l+'/','../'))
+print(len(keys),'app texts,',len(p)//1024,'KB x',1+len(LANGS))
