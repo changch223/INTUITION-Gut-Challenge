@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>INTUITION++ 口コミとレビューの提案</title>
+<meta name="claude:search" content="A Japanese proposal for how the card game INTUITION++ can gather word of mouth and App Store reviews in version 2.4. A tappable phone walks through result, friend challenge, web play, install and review request, and a calculator estimates ratings from downloads. Cobalt, cream and gold. Also: app growth plan, review prompt strategy, referral loop.">
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--cobalt:#2638dc;--deep:#131c96;--cream:#fffcf2;--ink:#10133a;--gold:#ffb21e;--mint:#16d6a3;--red:#ff9187;--pale:#dfe3ff}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--cream);color:var(--ink);font:500 16px/1.75 "M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif;overflow-x:clip;line-break:strict}
+section,footer{padding:clamp(40px,6vw,80px) max(5vw,16px)}.in{max-width:1120px;margin:auto}
+h1,h2,h3{font-weight:800;line-height:1.25;margin:0;text-wrap:balance;word-break:auto-phrase}
+h1{font-size:clamp(33px,5vw,50px)}h2{font-size:clamp(26px,3.6vw,38px)}h3{font-size:20px}
+p{margin:.7em 0 0;max-width:40em}b{font-weight:800}small,.note{font-size:14px;line-height:1.65}
+.blue{background:var(--cobalt);color:var(--cream)}.gold{background:var(--gold)}.deep{background:var(--deep);color:var(--cream)}
+.two{display:grid;gap:clamp(28px,4vw,60px);align-items:center}.top{align-items:start}
+@media(min-width:820px){.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+button,.btn{font:inherit;font-weight:800;border:0;cursor:pointer;color:var(--ink);background:var(--cream);border-radius:14px;min-height:44px;padding:8px 14px;touch-action:manipulation}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:4px solid var(--mint);outline-offset:2px}
+a{color:inherit}
+.steps{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}.steps [aria-pressed=true],.pre [aria-pressed=true]{background:var(--gold)}
+#cap{margin-top:18px;min-height:8.6em}#cap b{display:block;font-size:20px;line-height:1.4}
+.tag{display:inline-block;border-radius:99px;padding:1px 12px;font-size:14px;font-weight:800;background:var(--mint);color:var(--ink)}.tag.n{background:var(--gold)}
+/* 電話 */
+#ph{position:relative;width:100%;max-width:370px;height:690px;margin:auto;border:9px solid #05071c;border-radius:44px;overflow:hidden;background:linear-gradient(165deg,#2638dc,#131c96 60%,#0b1060);color:var(--ink);line-height:1.4}
+.scr{position:absolute;inset:0;padding:16px 14px;display:flex;flex-direction:column;gap:11px}
+.sheet{margin:34px -14px -16px;flex:1;background:var(--cream);border-radius:26px 26px 0 0;padding:18px 16px;display:flex;flex-direction:column;gap:11px}
+.scr p{margin:0;font-size:15px}.sheet h3{font-size:24px}
+.one{display:grid;grid-template-columns:92px 1fr;gap:14px;align-items:center;background:var(--pale);border-radius:20px;padding:12px}.one em{display:block;font-style:normal;font-weight:800;font-size:38px;line-height:1.1;color:var(--cobalt)}
+.mc{height:120px;border-radius:16px;background:linear-gradient(var(--cream) 40%,var(--red) 40%);display:grid;place-content:center;text-align:center;font-weight:800;font-size:13px}.mc b{font-size:30px;line-height:1.1}
+.gut{display:grid;grid-template-columns:64px 1fr;gap:14px;align-items:center;background:var(--deep);color:var(--cream);border-radius:20px;padding:12px;font-weight:800}.gut b{font-size:36px;line-height:1;color:var(--gold);margin-right:8px}
+.act{margin-top:auto;display:grid;gap:8px}.pri{background:var(--cobalt);color:var(--cream);min-height:54px;font-size:17px;border-radius:18px}.sec{background:#e3e5f5;display:grid;place-content:center;text-align:center;font-size:15px;font-weight:800;border-radius:14px;min-height:46px}
+.chat{background:#eceefa}.who{margin-bottom:auto;text-align:center;font-weight:800;padding:4px 0 8px;border-bottom:1px solid #cfd4ee}
+.bub{align-self:flex-end;width:86%;background:var(--cobalt);color:var(--cream);border-radius:20px 20px 5px 20px;padding:12px 14px;font-size:15px}
+.lp{align-self:flex-end;width:86%;border-radius:18px;overflow:hidden;background:#fff;text-align:left;padding:0;display:block;line-height:1.4}.lp span{display:grid;grid-template-columns:62px 1fr;gap:10px;align-items:center;background:var(--gold);padding:14px;font-size:18px}.lp small{display:block;padding:9px 14px;font-weight:500}
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:center;font-weight:800;font-size:14px}.vs div{background:var(--pale);border-radius:16px;padding:10px}.vs b{display:block;font-size:34px;line-height:1.15}.vs div:first-child{background:var(--mint)}
+.dlg{position:absolute;inset:0;background:#05071c99;display:grid;place-items:center}.dlg div{width:270px;background:#f4f4f7;border-radius:22px;padding:18px 16px 6px;text-align:center;font-family:-apple-system,"Hiragino Sans",sans-serif}.dlg svg.f{width:58px}.dlg p{font-size:14px}.dlg i{font-style:normal;color:#0a62d6;font-size:30px;letter-spacing:5px;display:block;border-block:1px solid #cfcfd6;margin-top:12px;line-height:1.7}.dlg u{text-decoration:none;color:#0a62d6;display:block;padding:9px}
+/* 数字 */
+.fig{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:30px}.fig b{display:block;font-size:clamp(46px,9vw,92px);line-height:1;color:var(--cobalt)}.fig span{font-size:15px;line-height:1.5;display:block;margin-top:8px}
+.bar{margin-top:18px;font-weight:800}.bar div{display:grid;grid-template-columns:2.6em 1fr;gap:10px;align-items:center;margin-top:6px}.bar i{font-style:normal;display:block;background:#c9cff5;border-radius:10px;padding:5px 12px;white-space:nowrap}.bar .g i{background:var(--gold)}
+/* 計算 */
+label{display:block;margin-top:16px;font-weight:800}label span{float:right}input[type=range]{width:100%;height:44px;accent-color:var(--cobalt);display:block;margin:0}
+.pre{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}.pre button{background:var(--pale)}
+.res{background:var(--cobalt);color:var(--cream);border-radius:28px;padding:28px;text-align:center}.res b{display:block;font-size:clamp(76px,14vw,132px);line-height:1;color:var(--gold)}.res p{margin-inline:auto}
+/* 提案 */
+.it{display:grid;gap:8px 40px;padding:28px 0;border-top:2px solid #10133a22}.it:first-of-type{margin-top:26px}@media(min-width:820px){.it{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)}}
+.it h3{font-size:23px;margin-top:6px}.it p{margin:.4em 0 0}ul{margin:0;padding-left:1.2em}li{margin-top:.45em}
+.no{display:grid;gap:22px 40px;margin-top:26px}@media(min-width:700px){.no{grid-template-columns:1fr 1fr}}.no p{margin-top:.3em}
+.msg{background:var(--cream);border-radius:20px;padding:18px;margin-top:14px;color:var(--ink)}.msg p{margin:0 0 12px;overflow-wrap:anywhere}.msg button{background:var(--pale)}
+ol{margin:18px 0 0;padding-left:1.4em}ol li{margin-top:.7em}
+</style></head><body>
+<section class="blue"><div class="in two">
+<div><h1>友だちに広がるほど、レビューがたまる仕組みへ</h1>
+<p>レビューが少ない一番の理由は、遊ぶ人がまだ少ないことです。そこで、友だちから友だちへ広がる道を先につなぎ、うれしい瞬間にだけ評価をお願いします。対象は、2.3の公開後に出す2.4です。</p>
+<div class="steps" id="steps"></div><div id="cap" aria-live="polite"></div></div>
+<div><div id="ph"></div><p class="note" style="text-align:center;margin-inline:auto">青いボタンや届いたリンクを押すと次へ進みます。点数は見本です。</p></div>
+</div></section>
+
+<section><div class="in"><h2>今は、頼む相手がまだ少ない</h2>
+<div class="fig"><div><b>37</b><span>90日間の初回ダウンロード</span></div><div><b>20</b><span>そのうち日本</span></div><div><b>1</b><span>評価の数。台湾の1件(星5)だけで、日本は0件</span></div></div>
+<p class="note">ダウンロードはApp Store Connectの2026年9月26日〜12月24日。評価は12月26日にストアの公開情報で、日本・アメリカ・台湾・香港・ロシア・シンガポール・イギリスを確認しました。</p>
+<div class="two top" style="margin-top:52px"><div><h2>毎日遊ぶ人ほど、お願いが出にくい</h2>
+<p>今のお願いは「3プレイ以上」で「全クリア、または直感力80以上」のときだけ出ます。デイリーは目標が高く、打ち直しには直感力が付かないため、いちばん熱心な人が条件から外れやすくなっています。</p>
+<p class="note">このお願いが公開されたのは12月22日の2.2からです。効き目を判断するには、まだ早い段階です。</p></div>
+<div><h3>5プレイ目までに条件を満たす人</h3>
+<div class="bar">デイリーを1日3回<div>今<i style="width:25%">25%</i></div><div class="g">案<i style="width:65%">65%</i></div></div>
+<div class="bar">フリープレイ<div>今<i style="width:53%">53%</i></div><div class="g">案<i style="width:73%">73%</i></div></div>
+<p class="note">実際のルールで1条件6,000人分を計算した目安です(入門、選び方の半分は勘)。アプリが頼む割合で、レビューが付く割合ではありません。</p></div></div>
+</div></section>
+
+<section style="background:var(--pale)"><div class="in"><h2>お願いを直すだけでは足りない</h2><p>条件を変えて、90日で評価がいくつ付くか試せます。ダウンロード数の初期値だけが実績で、ほかはすべて仮定です。</p>
+<div class="pre" id="pre"></div>
+<div class="two" style="margin-top:20px"><div>
+<label for="d">新しく入る人<span id="od"></span></label><input type="range" id="d" min="10" max="1000" step="1">
+<label for="k">1人が連れてくる人数<span id="ok"></span></label><input type="range" id="k" min="0" max="0.6" step="0.05">
+<label for="a">お願いが出る人<span id="oa"></span></label><input type="range" id="a" min="5" max="95" step="5">
+<label for="r">評価してくれる人<span id="or"></span></label><input type="range" id="r" min="1" max="30" step="1">
+</div><div class="res">90日で付く評価<b id="out" aria-live="polite"></b><p id="exp"></p></div></div>
+</div></section>
+
+<section><div class="in"><h2>2.4で直す5つのこと</h2><p>効き目が大きいと考える順です。ゲームのルールは変えません。</p>
+<div class="it"><div><h3>シェアを見た人が、その場で遊べる</h3></div><div><p>今のシェア画像と文章に付くのは、App Storeのリンクだけです。これを、ダウンロードなしで同じカードに挑戦できるリンクに変えます。</p>
+<ul><li>友だち用のWebページを、誰でも遊べる入口として公開します。今は検索に出ない設定です。</li><li>リンクの見出し画像を言語別に用意します。点数入りの画像を1件ずつ作るにはサーバーが必要なので、今回は入れません。</li></ul></div></div>
+<div class="it"><div><h3>1回の勝負で終わらせない</h3></div><div><p>2.3では、友だちが結果を送り返すところまでできます。その返事を見た画面には、次の勝負へ進むボタンがありません。</p>
+<ul><li>返事の画面に「次の勝負を送る」を付け、もう一度送れるようにします。</li><li>友だち側には、アプリで増えるものを1行で見せます。毎日の順位表、連続日数、ウィジェットです。</li></ul></div></div>
+<div class="it"><div><h3>うれしい瞬間に、じゃませず頼む</h3></div><div><ul style="margin-top:0"><li>条件に「自己ベスト更新」を足します。打ち直しでもお願いが出ます。</li><li>結果が出た瞬間はやめ、数秒おいてから出します。今は、点数と挑戦ボタンにかぶります。</li><li>全画面広告の直後と、共有画面を開いている間は出しません。</li><li>間隔を60日から120日にします。iOSで表示できるのは1年に3回までなので、早く使い切らないためです。</li><li>頼んだ日の記録を、実際に頼んだときに付けます。今は、表示前にアプリを閉じても60日待ちになります。</li></ul></div></div>
+<div class="it"><div><h3>いつでも書ける、いつでも言える</h3></div><div><p>？メニューに「レビューを書く」と「ご意見・不具合」を並べます。どちらも全員に同じように見せます。困っている人が、星1を付ける前に直接知らせられます。</p></div></div>
+<div class="it"><div><h3>どこから来たかを数える</h3></div><div><p>画像のシェア、友だちのWebページ、SNSで、App Storeのリンクを別々にします。App Store Connectの「キャンペーン」で、どの道が効いたかを見られます。人数が少ないうちは表示されないことがあります。</p></div></div>
+</div></section>
+
+<section class="gold"><div class="in two top"><div><h2>最初の10件は、日本で集める</h2>
+<p>評価の平均は国ごとに別々です。ダウンロードが一番多い日本に絞ると、数字が早く見えるようになります。</p>
+<ol><li>実際に遊んでくれた知り合いに、正直な感想をお願いする。星の数は頼まない。</li><li>毎日のデイリーから「勝負の1手」を選び、遊べるリンク付きでSNSに出す。</li><li>レビューには全件返信する。直したら、それも返信で伝える。</li><li>星は更新のたびにリセットしない。</li></ol></div>
+<div><h3>知り合いに送る文章</h3><div class="msg"><p id="ask">INTUITION++を遊んでくれてありがとう！よかったところも、気になったところも、正直な感想をApp Storeに書いてもらえるとうれしいです。
+https://apps.apple.com/app/id6744003417?action=write-review</p><button id="cp">コピー</button></div>
+<h3 style="margin-top:24px">不具合のレビューへの返信</h3><div class="msg"><p id="rep">ご報告ありがとうございます。ご不便をおかけしました。原因を確認し、次の更新で直します。直りましたら、ここでお知らせします。</p><button id="cr">コピー</button></div></div></div></section>
+
+<section class="deep"><div class="in"><h2>やらないこと</h2><p>どれもAppleの規約に反するか、そのおそれがあります。レビューの操作と判断されると、開発者登録を失うこともあります。</p>
+<div class="no"><div><h3>レビューのごほうび</h3><p>コイン、テーマ、広告オフと引き換えにしません。</p></div><div><h3>満足した人だけを案内</h3><p>「楽しんでいますか？」と聞き、「はい」の人だけをストアへ送ることはしません。</p></div><div><h3>自作の星の画面</h3><p>評価のお願いには、iOS標準の画面だけを使います。</p></div><div><h3>購入や交換レビュー</h3><p>買った評価や、開発者どうしの付け合いはしません。</p></div></div>
+<p class="note" style="margin-top:26px">根拠：<a href="https://developer.apple.com/app-store/review/guidelines/">App Reviewガイドライン</a>(3.2.2、5.6.1、5.6.3ほか)、<a href="https://developer.apple.com/app-store/ratings-and-reviews/">Appleの評価とレビューの説明</a></p></div></section>
+
+<section class="blue"><div class="in two top"><div><h2>決めてほしいこと</h2><p style="font-size:20px;font-weight:800">2.3が公開されたら、この5つを2.4として作り始めてよいですか？</p><p>審査中の2.3には手を加えません。</p></div>
+<div><h3>成功を見る数字</h3><ul style="margin-top:10px"><li>日本の評価が10件になる</li><li>友だちのページから来たダウンロードが出る</li><li>90日のダウンロードが37件を超える</li></ul><p class="note">最初の目標として置いた案です。達成を約束する予測ではありません。</p></div></div></section>
+<script>{
+const $=i=>document.getElementById(i);
+const face=(c='')=>`<svg class="${c}" viewBox="0 0 100 100" aria-hidden="true"><rect x="8" y="14" width="84" height="82" rx="25" fill="#c97f00"/><rect x="8" y="6" width="84" height="82" rx="25" fill="#ffb21e" stroke="#fffcf2" stroke-width="4"/><path d="M33 31V53M22 42H44M67 31V53M56 42H78M36 65Q50 80 64 65" fill="none" stroke="#10133a" stroke-width="7" stroke-linecap="round"/></svg>`;
+const one=`<div class="one"><div class="mc"><b>×3</b>当たると 204<br>はずれ 60%</div><p><b>勝負の1手</b><em>+136</em>はずれ60%を選んだ</p></div>`;
+const go=t=>`<button class="pri" data-go>${t}</button>`;
+const S=[
+['結果が出る','2.3で入る','n0','いちばん攻めた1手が主役になる','「はずれ60%を選んで当てた」は、人に話したくなる出来事です。いちばん目立つボタンは「友だちに挑戦を送る」です。',
+`<div class="scr"><div class="sheet"><h3>6ステージ全クリア</h3>${one}<div class="gut">${face()}<span>直感力<br><b>92</b>平均は50</span></div><div class="act">${go('友だちに挑戦を送る')}<span class="sec">同じデッキで再挑戦</span></div></div></div>`],
+['友だちに届く','2.4で変える','n','どのシェアからも、すぐ遊べる','今は、挑戦のリンクだけがその場で遊べます。画像のシェアにも同じリンクを付けます。',
+`<div class="scr chat"><div class="who">友だち</div><div class="bub">はずれ60%のカードを選んで、当てた！この1手、まねできる？</div><button class="lp" data-go><span>${face()}この1手、まねできる？</span><small>INTUITION++<br>ダウンロードなしで遊べます</small></button></div>`],
+['Webで勝負','2.4で変える','n','返事のあとに、次の勝負がある','送り返すところまでは2.3で入ります。2.4では、返事を見た人が続けて次の勝負を送れます。',
+`<div class="scr"><div class="sheet"><h3>友だちから返事が来ました</h3><div class="vs"><div>あなた<b>612</b>6ステージ</div><div>友だち<b>388</b>4ステージ</div></div>${one}<div class="act">${go('次の勝負を送る')}<span class="sec">App Storeで入手</span><p style="text-align:center;font-size:14px">アプリなら順位表と連続日数も</p></div></div></div>`],
+['アプリで続ける','2.4で変える','n','自己ベストも「うれしい瞬間」に','全クリアできなくても、自分の記録を超えた日は気分のよい日です。ここもお願いの対象にします。',
+`<div class="scr"><div class="sheet"><h3>ステージ5まで</h3><div class="gut">${face()}<span>自己ベスト更新<br><b>438</b>点</span></div>${one}<p>連続3日目。明日は新しいデッキです。</p><div class="act">${go('結果をゆっくり見る')}<span class="sec">もう一度挑戦</span></div></div></div>`],
+['評価をお願い','2.4で変える','n','数秒おいて、iOS標準の画面で','広告の直後や共有中は出しません。実際に表示するかどうかは、最後はiOSが決めます。評価した人にも、しない人にも、ゲームは同じです。',
+`<div class="scr"><div class="sheet"><h3>ステージ5まで</h3><div class="gut">${face()}<span>自己ベスト更新<br><b>438</b>点</span></div>${one}</div></div><div class="dlg"><div>${face('f')}<p><b>INTUITION++は気に入りましたか？</b><br>App Storeで評価してください。</p><i aria-hidden="true">☆☆☆☆☆</i><u>今はしない</u></div></div><div style="position:absolute;inset:auto 14px 18px" class="act">${go('最初から見る')}</div>`]];
+let at=0;
+$('steps').innerHTML=S.map((s,i)=>`<button id="s${i}" data-i="${i}">${s[0]}</button>`).join('');
+const show=i=>{at=i;$('ph').innerHTML=S[i][5];$('cap').innerHTML=`<span class="tag ${S[i][2]}">${S[i][1]}</span><b>${S[i][3]}</b>${S[i][4]}`;S.forEach((_,j)=>$('s'+j).setAttribute('aria-pressed',j===i))};
+$('steps').onclick=e=>{const b=e.target.closest('[data-i]');if(b)show(+b.dataset.i)};
+$('ph').onclick=e=>{if(e.target.closest('[data-go]')){show((at+1)%S.length);$('ph').querySelector('[data-go]').focus({preventScroll:true})}};
+show(0);
+const P=[['今のまま',37,0,25,10],['お願いだけ直す',37,0,65,10],['友だちの輪も回す',37,.3,65,10],['入口も増やす',300,.3,65,10]];
+$('pre').innerHTML=P.map((p,i)=>`<button id="p${i}" data-i="${i}">${p[0]}</button>`).join('');
+const calc=()=>{const[d,k,a,r]=['d','k','a','r'].map(i=>+$(i).value),n=d/(1-k),v=n*a*r/1e4;
+$('od').textContent=d+'人';$('ok').textContent=k.toFixed(2)+'人';$('oa').textContent=a+'%';$('or').textContent=r+'%';
+$('out').textContent=v<10?v.toFixed(1):Math.round(v);$('exp').textContent=`友だち経由も入れて約${Math.round(n)}人が遊び、約${Math.round(n*a/100)}人にお願いが出る計算です。`;
+P.forEach((p,i)=>$('p'+i).setAttribute('aria-pressed',p[1]===d&&p[2]===k&&p[3]===a&&p[4]===r))};
+const set=p=>{['d','k','a','r'].forEach((i,j)=>$(i).value=p[j+1]);calc()};
+$('pre').onclick=e=>{const b=e.target.closest('[data-i]');if(b)set(P[b.dataset.i])};
+['d','k','a','r'].forEach(i=>$(i).oninput=calc);set(P[0]);
+for(const[b,t]of[['cp','ask'],['cr','rep']])$(b).onclick=async()=>{try{await navigator.clipboard.writeText($(t).textContent);$(b).textContent='コピーしました'}catch{getSelection().selectAllChildren($(t));$(b).textContent='選択しました。手動でコピーしてください'}};
+}</script></body></html>
