@@ -29,6 +29,11 @@ final class StoreScreenshotsUITests: XCTestCase {
     func testStoreShotsSimplifiedChinese() { shots(LocalizationUITests.locales[3]) }
     func testStoreShotsTraditionalChinese() { shots(LocalizationUITests.locales[4]) }
     func testStoreShotsHongKong() { shots(LocalizationUITests.locales[5]) }
+    func testStoreShotsGerman() { shots(LocalizationUITests.locales[6]) }
+    func testStoreShotsFrench() { shots(LocalizationUITests.locales[7]) }
+    func testStoreShotsSpanish() { shots(LocalizationUITests.locales[8]) }
+    func testStoreShotsPortuguese() { shots(LocalizationUITests.locales[9]) }
+    func testStoreShotsKorean() { shots(LocalizationUITests.locales[10]) }
 
     /// The raw screens. `-skin.chosen` goes through UserDefaults' argument domain, so every shot wears its own theme
     /// (`-stats sample` has them all open).

@@ -95,7 +95,7 @@ const Game = root => {
     const V = q('.vs'); V.hidden = !ui.rival; if (ui.rival) { const f = ui.rival.vals[G.stage - 1]; put(V, `<span>${T('friendStage')}</span><b>${f === undefined ? T('friendNone') : fmt(f)}</b>`) }
     put(q('.face'), face(ui.m)); put(q('.sc span'), ' / ' + fmt(t)); put(q('.say'), ui.say);
     put(q('.hands'), `${T('剩 %lld 手', G.picks)}<span class="dots">${Array.from({ length: Math.max(G.sp, G.picks) }, (_, i) => `<i class="${i < G.picks ? 'on' : ''}"></i>`).join('')}</span>`);
-    q('.run').style.visibility = novice && !G.streak ? 'hidden' : ''; put(q('.run'), `${T('連中')}<span class="dots ${max > 4 ? 'long' : ''}">${Array.from({ length: max }, (_, i) => `<i class="${i < G.streak ? 'hot' : ''}"></i>`).join('')}</span>　×${smult(G)}`);
+    q('.run').style.visibility = novice && !G.streak ? 'hidden' : ''; put(q('.run'), `${T('連中')}<span class="dots ${max > 4 ? 'long' : ''}">${Array.from({ length: max }, (_, i) => `<i class="${i < G.streak ? 'hot' : ''}"></i>`).join('')}</span><b>×${smult(G)}</b>`);
     q('#heat').style.opacity = Math.min(1, G.streak / 4) * .9;
     const bl = Object.keys(G.bl); q('.bl').hidden = !bl.length; put(q('.bl'), bl.map(k => BLJ[k][0] + (G.bl[k] > 1 ? ' ×' + G.bl[k] : '')).join('　'));
     q('.items').hidden = novice;

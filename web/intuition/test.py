@@ -12,7 +12,7 @@ def write(name,speed,tail):
     f=f'{S}/{name}.html'; open(f,'w').write(s.replace('<script>',HEAD.replace('SPEED',speed)+'<script>',1).replace('</body>',tail+'</body>')); return 'file://'+f
 BOT='''<script>{const MODE="%s",q=s=>document.querySelector(s),ph=q("#ph");let runs=0,n=0,bad=0,first="";
 const pol=()=>{const[a,b]=ph.dataset.pos.split("-").map(Number);return (a*7+b*3)%%5<2?0:1};
-const iv=setInterval(()=>{n++;document.body.dataset.log="STALL "+n+ph.textContent.slice(0,150);if(/NaN|undefined|null|%%[@l\\d]/.test(ph.textContent))bad++;
+const iv=setInterval(()=>{n++;document.body.dataset.log="STALL "+n+ph.textContent.slice(0,150);if(/NaN|undefined|\\bnull\\b|%%(\\d\\$)?(lld|@)/.test(ph.textContent))bad++;
 const acc=q("#acc");if(acc){acc.click();return}
 const again=q("#sheet:not([hidden]) #again");
 if(again){const me=Link.code(game.ui.done);
@@ -44,9 +44,18 @@ def guard():
 GOOD='1-f-3z9k-0-2s.4b.5k-110-3.4.1o.m.8c.6o.99.1'
 # The folder decides the language, a challenge the reader's browser; the store link says where the player came from.
 def folder(i):
-    page,q=[('index','?s=sns'),('ja/index',''),('ru/index','?s=share'),('zh-Hans/index','?s=<b>'),('ja/index','?c='+GOOD),('ja/index','?c='+GOOD+'&s=share')][i]
+    page,q=[('index','?s=sns'),('ja/index',''),('ru/index','?s=share'),('zh-Hans/index','?s=<b>'),('ja/index','?c='+GOOD),('ja/index','?c='+GOOD+'&s=share'),('de/index',''),('pt-BR/index','?s=share'),('ko/index','')][i]
     f=f'{S}/l{i}.html'; open(f,'w').write(open(page+'.html').read().replace('</body>','<script>game.ui.sheet||game.start();document.body.dataset.log=LANG+" "+document.title.slice(0,14)+" "+(()=>{game.run(null);for(let k=0;k<9;k++)0;const R=Link.parse("'+GOOD+'");game.run(R,R);return document.querySelector("#app").href})()</script></body>'))
     o=run(f'l{i}','--lang=en-US','--virtual-time-budget=1200','--dump-dom','file://'+f+q); return page+q[:14]+' -> '+str(re.findall('data-log="([^"]*)"',o))+str(re.findall('data-err="([^"]*)"',o))
+# The row with the picks and the streak: longest case (9 picks, 8 streak marks) in every language, on the narrowest phones: gap / right margin / smallest dot.
+ROW="""<script>{const q=s=>document.querySelector(s),d=(n,c)=>`<span class="dots ${c}">${'<i class="on"></i>'.repeat(n)}</span>`,L=[];
+for(const [p,m,x] of [[9,4,'2'],[9,8,'2.75'],[7,4,'1.75']]){q('.hands').innerHTML=T('剩 %lld 手',p)+d(p,'');q('.run').style.visibility='';q('.run').innerHTML=T('連中')+d(m,m>4?'long':'')+'<b>×'+x+'</b>';
+const R=e=>{const r=document.createRange();r.selectNodeContents(q(e));return r.getBoundingClientRect()},a=R('.hands'),b=R('.run');L.push(Math.round(b.left-a.right)+'/'+Math.round(innerWidth-b.right)+'/'+Math.round(Math.min(...[...document.querySelectorAll('.dots i')].map(e=>e.getBoundingClientRect().width))))}document.body.dataset.log=L.join(' ')}</script>"""
+def row(l,w):
+    u=write(f'r{l}{w}','.02',ROW)+'?l='+l; f=f'{S}/fr{l}{w}.html'
+    open(f,'w').write(f"<body><iframe src='{u}' style='width:{w}px;height:700px;border:0'></iframe><script>onload=()=>setTimeout(()=>document.body.dataset.log=frames[0].document.body.dataset.log,300)</script>")
+    o=run(f'r{l}{w}','--allow-file-access-from-files','--virtual-time-budget=2500','--dump-dom','file://'+f); v=re.findall('<body data-log="([^"]*)"',o)
+    ok=v and all(int(x)>=2 for p in v[0].split() for x in p.split('/')); return f'row {l} {w}: {v} '+('ok' if ok else 'TOO WIDE')
 def shot(n,q,w,h,js=''):
     u=write(n,'undefined',f'<script>{js}</script>')+q; f=f'{S}/f{n}.html'
     open(f,'w').write(f"<body style='margin:0'><iframe src='{u}' style='width:{w}px;height:{h}px;border:0'></iframe>")
@@ -54,13 +63,14 @@ def shot(n,q,w,h,js=''):
 END=f"const R=Link.parse('{GOOD}');game.run(R,Link.parse('1-f-3z9k-0-2s.4b.5k.7k-1120-2.3.y.a.8c.3o.4b.0'))"
 SHOP="const g=setInterval(()=>{const go=document.querySelector('#go.rdy');if(game.ui.sheet){clearInterval(g);return}if(go)go.click();else document.querySelector('#c0').click()},20)"
 with cf.ThreadPoolExecutor(4) as e:
-    P=[e.submit(play,i,'random','?l='+l) for i,l in enumerate(['ja','en','ru','zh-Hant','zh-Hans'])]+[e.submit(play,5,'random','?l=en','--force-prefers-reduced-motion'),e.submit(play,6,'friend','?l=ja')]
+    P=[e.submit(play,i,'random','?l='+l) for i,l in enumerate(['ja','en','ru','zh-Hant','zh-Hans','de','fr','es','pt-BR','ko'])]+[e.submit(play,15,'random','?l=en','--force-prefers-reduced-motion'),e.submit(play,16,'friend','?l=ja')]
     B=[e.submit(broken,i) for i in range(len(BAD))]
-    B.append(e.submit(guard)); B+=[e.submit(folder,i) for i in range(6)]
-    X=[e.submit(shot,*a) for a in (('a1','?l=ja',390,844),('a2','?l=ja&c='+GOOD,390,844),('a3','?l=ja',390,844,END),('b1','?l=ru',320,568),('b2','?l=en&c='+GOOD,320,568),('b3','?l=ru',320,568,END))]
+    B.append(e.submit(guard)); B+=[e.submit(folder,i) for i in range(9)]
+    B+=[e.submit(row,l,w) for l in ('ja','en','ru','zh-Hant','zh-Hans','de','fr','es','pt-BR','ko') for w in (320,375)]
+    X=[e.submit(shot,*a) for a in (('a1','?l=ja',390,844),('a2','?l=ja&c='+GOOD,390,844),('a3','?l=ja',390,844,END),('b1','?l=ru',320,568),('b2','?l=en&c='+GOOD,320,568),('b3','?l=ru',320,568,END),*((f'{l}{n}',f'?l={l}'+q,320,568,*j) for l in ('de','fr','es','pt-BR','ko') for n,q,j in ((1,'',()),(2,'&c='+GOOD,()),(3,'',(END,)),(4,'',(SHOP,)))))]
     [print(p.result()) for p in P+B]; [x.result() for x in X]
 from PIL import Image
-for o,ns in (('A',['a1','a2','a3']),('B',['b1','b2','b3'])):
+for o,ns in (('A',['a1','a2','a3']),('B',['b1','b2','b3']),*((l,[l+n for n in '1234']) for l in ('de','fr','es','pt-BR','ko'))):
     ims=[Image.open(f'{S}/{n}.png').convert('RGB') for n in ns]; ims=[i.crop((0,0,i.width*(390 if o=='A' else 320)//500,i.height)) for i in ims]
     w=Image.new('RGB',(sum(i.width for i in ims),ims[0].height)); x=0
     for i in ims: w.paste(i,(x,0)); x+=i.width

@@ -82,8 +82,8 @@ final class DuelTests: XCTestCase {
 
     func testThePlayPageFollowsTheAppLanguage() {
         func folder(_ l: String?) -> String { String(AppLinks.playPage(language: l).dropFirst("https://changch223.github.io/intuition/".count)) }
-        XCTAssertEqual(["ja", "en", "ru", "zh-Hans", "zh-Hant", "zh-HK", "fr", nil].map(folder),
-                       ["ja/", "en/", "ru/", "zh-Hans/", "zh-Hant/", "zh-Hant/", "en/", "en/"])
+        XCTAssertEqual(["ja", "en", "ru", "zh-Hans", "zh-Hant", "zh-HK", "de", "fr", "es", "ko", "pt-BR", "it", nil].map(folder),
+                       ["ja/", "en/", "ru/", "zh-Hans/", "zh-Hant/", "zh-Hant/", "de/", "fr/", "es/", "ko/", "pt-BR/", "en/", "en/"])
         XCTAssertEqual(AppLinks.feedbackMail(version: "2.4", system: "26.1").absoluteString,
                        "mailto:irairappo@gmail.com?subject=INTUITION++%202.4&body=%0A%0A---%0AINTUITION++%202.4%20/%20iOS%2026.1")
     }

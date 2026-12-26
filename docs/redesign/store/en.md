@@ -4,19 +4,19 @@ Source of truth for copy is zh-Hant (docs/redesign/README.md). Lengths are check
 
 ## App name (25/30)
 
-INTUITION++ Gut Challenge
+INTUITION++ Gut Card Game
 
-## Subtitle (25/30)
+## Subtitle (26/30)
 
-Play it safe, or go bold?
+A push-your-luck roguelike
 
 ## Promotional text (146/170)
 
 Two cards, one gut feeling. The deck changes every day and is the same for everybody. Send your boldest pick to a friend and see who gets further.
 
-## Keywords (98/100)
+## Keywords (96/100)
 
-luck,odds,risk,dare,boss,deck,roguelike,puzzle,strategy,streak,casual,offline,quick,instinct,brain
+daily,challenge,odds,risk,press,boss,deck,builder,solo,streak,offline,casual,instinct,test,brain
 
 ## Description (2605/4000)
 
@@ -59,10 +59,26 @@ Easy to learn, playable one-handed, a few minutes per run. How strong is your in
 
 Contains ads. An optional one-time purchase removes full-screen and banner ads and opens every theme.
 
-## What's New in 2.4 (329/4000)
+## What's New in 2.4 (775/4000)
 
-More ways to keep playing with friends.
+Every screen is new. The rules are the same.
 
+- Challenge a friend: send your boldest pick as a link. They play the same cards in the browser, no app needed
+- New cards: the height of the colour is the chance to miss
+- Newcomers flip their first card right away
+- Tap to move on from a result, so runs flow faster
+- Widgets for the Home Screen and Lock Screen: today's challenge and your streak
+- Daily leaderboard (Game Center)
+- A new character, and larger text that is easier to read
 - Every shared result now has a link to play the same cards at once, in the browser, no app needed
 - When a friend answers your challenge, go straight to the next duel with new cards
 - New in the ? menu: "Write a review" and "Feedback & help". Tell us what you like and what does not work
+
+## What's New in 2.5 (327/4000)
+
+INTUITION++ now speaks more languages.
+
+- German, French, Spanish, Korean and Brazilian Portuguese: the whole game, the widget and the page for your friends
+- In the browser, the line with your picks and streak now fits small screens, late in a run too
+
+Found a phrase that sounds off? Tell us in the ? menu, "Feedback & help".

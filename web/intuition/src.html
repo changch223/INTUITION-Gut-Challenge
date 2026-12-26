@@ -15,8 +15,7 @@
 html,body{margin:0;background:#0b1060}
 body{color:var(--ink);font:500 16px/1.6 ui-rounded,"SF Pro Rounded","Hiragino Maru Gothic ProN",system-ui,sans-serif;-webkit-text-size-adjust:100%}
 h3{font-weight:800;line-height:1.25;margin:0;text-wrap:balance;word-break:auto-phrase}b{font-weight:800}em{font-style:normal}small{font-size:14px}
-html:not([lang=ja]) body{font-family:ui-rounded,"SF Pro Rounded","Arial Rounded MT Bold",system-ui,"PingFang TC","Noto Sans TC",sans-serif}[lang=ru] body{font-family:ui-rounded,"SF Pro Rounded",system-ui,sans-serif}[lang=ru] .items button{font-size:13px;gap:4px}@media(max-width:350px){[lang=ru] .items svg{display:none}}[lang=ru] .meta{font-size:14px}
-[lang=ru] .dots.long{gap:2px}@media(max-width:350px){[lang=ru] .dots{gap:2px;margin-left:4px}[lang=ru] .dots i{width:8px;height:8px}}
+:lang(ko) body{word-break:keep-all}html:not([lang=ja]) body{font-family:ui-rounded,"SF Pro Rounded","Arial Rounded MT Bold",system-ui,"PingFang TC","Noto Sans TC",sans-serif}[lang=ru] body{font-family:ui-rounded,"SF Pro Rounded",system-ui,sans-serif}html:is(:lang(ru),:lang(de),:lang(fr),:lang(es),:lang(pt)) .items button{font-size:13px;gap:4px}@media(max-width:350px){html:is(:lang(ru),:lang(de),:lang(fr),:lang(es),:lang(pt)) .items svg{display:none}}html:is(:lang(ru),:lang(de),:lang(fr),:lang(es),:lang(pt)) .meta{font-size:14px}
 button,.app{font:inherit;font-weight:800;border:0;cursor:pointer;color:var(--ink);background:var(--cream);border-radius:14px;min-height:44px;padding:8px 14px;touch-action:manipulation}
 button:focus-visible,a:focus-visible{outline:4px solid var(--mint);outline-offset:2px}
 
@@ -33,8 +32,8 @@ button:focus-visible,a:focus-visible{outline:4px solid var(--mint);outline-offse
 .head{display:grid;grid-template-columns:80px 1fr;gap:10px;align-items:center}.face svg{width:80px;height:80px;display:block}
 .sc{font-weight:800;line-height:1}.sc b{font-size:clamp(40px,8dvh,60px);font-variant-numeric:tabular-nums;display:inline-block;transform-origin:left bottom}.sc span{font-size:24px}
 .say{font-size:15px;font-weight:800;min-height:1.35em;margin-top:4px}
-.meta{display:flex;justify-content:space-between;font-size:15px;font-weight:800;gap:8px}.meta>span{white-space:nowrap}
-.dots{display:inline-flex;gap:4px;margin-left:7px;vertical-align:middle}.dots i{width:11px;height:11px;border-radius:50%;background:#ffffff3d;transition:background .3s}.dots.long i{width:7px;height:7px}.dots .on{background:var(--cream)}.dots .hot{background:var(--gold)}
+.meta{display:flex;justify-content:space-between;font-size:15px;font-weight:800;gap:8px}.meta>span{white-space:nowrap;display:flex;align-items:center;gap:7px}@media(max-width:350px){.meta{font-size:13px!important}.meta>span{gap:5px}:lang(pt) .meta{font-size:12px!important}}
+.dots{display:flex;flex:0 1 auto;min-width:0;gap:2px}.dots i{flex:0 1 11px;width:11px;min-width:0;aspect-ratio:1;border-radius:50%;background:#ffffff3d;transition:background .3s}.dots.long i{flex-basis:8px;width:8px}.dots .on{background:var(--cream)}.dots .hot{background:var(--gold)}
 .pair{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:10px;min-height:0}
 .card{padding:0;background:none;height:100%;perspective:900px;transition:transform .16s,opacity .2s;font-weight:800}.card.arm{transform:scale(1.04)}.card.dim{opacity:.3}
 .pair .card:active{transform:scale(.97)}
@@ -70,7 +69,7 @@ button:focus-visible,a:focus-visible{outline:4px solid var(--mint);outline-offse
 <script>
 /*TEXT*/
 // A challenge is shown in the reader's language; a page opened without one in the language of its folder.
-const PAGE=document.documentElement.dataset.page,LANG=(()=>{const U=new URLSearchParams(location.search);for(const l of [U.get('l'),...(U.has('c')?[]:[PAGE]),...(navigator.languages||[]),PAGE]){const s=String(l||'').toLowerCase();if(s.startsWith('zh'))return/hans|cn|sg/.test(s)?'zh-Hans':'zh-Hant';for(const k of['ja','en','ru'])if(s.startsWith(k))return k}return'en'})();
+const PAGE=document.documentElement.dataset.page,LANG=(()=>{const U=new URLSearchParams(location.search);for(const l of [U.get('l'),...(U.has('c')?[]:[PAGE]),...(navigator.languages||[]),PAGE]){const s=String(l||'').toLowerCase();if(s.startsWith('zh'))return/hans|cn|sg/.test(s)?'zh-Hans':'zh-Hant';if(s.startsWith('pt'))return'pt-BR';for(const k of['ja','en','ru','de','fr','es','ko'])if(s.startsWith(k))return k}return'en'})();
 document.documentElement.lang=LANG;
 const NAMES=TEXT[LANG].n,BASE='https://changch223.github.io';
 const PR=new Intl.PluralRules(LANG);

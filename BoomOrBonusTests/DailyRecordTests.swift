@@ -238,6 +238,11 @@ final class DailyRecordTests: XCTestCase {
         XCTAssertEqual(DayKey.monthDay(20260105, locale: Locale(identifier: "zh-Hans")), "1/5")
         XCTAssertEqual(DayKey.monthDay(20260105, locale: Locale(identifier: "zh-HK")), "5/1")
         XCTAssertEqual(DayKey.monthDay(20261116, locale: Locale(identifier: "ru")), "16.11")
+        XCTAssertEqual(DayKey.monthDay(20261116, locale: Locale(identifier: "fr")), "16/11")
+        XCTAssertEqual(DayKey.monthDay(20261116, locale: Locale(identifier: "es")), "16/11")
+        XCTAssertEqual(DayKey.monthDay(20261116, locale: Locale(identifier: "pt-BR")), "16/11")
+        XCTAssertEqual(DayKey.monthDay(20261116, locale: Locale(identifier: "de")), "16.11.")
+        XCTAssertEqual(DayKey.monthDay(20261116, locale: Locale(identifier: "ko")), "11/16")
     }
 
     func testDebugTodayNeedsAnIsolatedSaveAndAValidDate() {

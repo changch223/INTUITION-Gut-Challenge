@@ -49,7 +49,8 @@ enum DayKey {
         f.locale = locale
         f.calendar = gregorian()
         f.timeZone = gregorian().timeZone
-        f.setLocalizedDateFormatFromTemplate("Md")
+        // Korean writes "11. 16.", too wide for a calendar cell; 11/16 is just as common there.
+        if locale.language.languageCode?.identifier == "ko" { f.dateFormat = "M/d" } else { f.setLocalizedDateFormatFromTemplate("Md") }
         return f.string(from: d)
     }
 

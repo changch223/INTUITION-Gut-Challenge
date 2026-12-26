@@ -15,8 +15,10 @@ enum AppLinks {
         let folder: String
         if l.hasPrefix("zh") {
             folder = l.contains("Hans") || l.contains("CN") ? "zh-Hans" : "zh-Hant"
+        } else if l.hasPrefix("pt") {
+            folder = "pt-BR"
         } else {
-            folder = ["ja", "ru"].first { l.hasPrefix($0) } ?? "en"
+            folder = ["ja", "ru", "de", "fr", "es", "ko"].first { l.hasPrefix($0) } ?? "en"
         }
         return "https://changch223.github.io/intuition/\(folder)/"
     }

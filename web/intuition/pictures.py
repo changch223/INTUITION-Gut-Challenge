@@ -8,8 +8,10 @@ card='''<script>document.body.innerHTML=`<div style="width:1200px;height:630px;b
 <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;height:430px"><i style="border-radius:44px;background:linear-gradient(#fffcf2 75%,#ffd66b 75%);display:grid;place-items:center;font:800 84px 'Arial Rounded MT Bold';color:#10133a">+6</i><i style="border-radius:44px;background:linear-gradient(#fffcf2 40%,#ff9187 40%);display:grid;place-items:center;font:800 84px 'Arial Rounded MT Bold';color:#10133a;transform:rotate(4deg)">×3</i></div></div>`;document.body.style.display='block'</script></body>'''
 icon='''<script>document.body.innerHTML=`<div style="width:512px;height:512px;background:#2638dc;display:grid;place-items:center">${Look.face('happy').replace('<svg','<svg style="width:400px;height:400px"')}</div>`;document.body.style.display='block'</script></body>'''
 TX={'ja':('この1手、まねできる？','ダウンロードなしで遊べる'),'en':('Would you take this pick?','Play now, no download'),'ru':('Рискнёте так же?','Играйте без установки'),
-'zh-Hant':('這一手，你敢跟嗎？','不用下載，馬上玩'),'zh-Hans':('这一手，你敢跟吗？','不用下载，马上玩')}
-jobs=[(l+'/card',1200,630,(card.replace("'Arial Rounded MT Bold','Hiragino Maru Gothic ProN','PingFang TC',",'ui-rounded,system-ui,') if l=='ru' else card).replace('DARE',a).replace('FREE',b)) for l,(a,b) in TX.items()]+[('card',1200,630,card.replace('DARE',TX['en'][0]).replace('FREE',TX['en'][1])),('icon',512,512,icon)]
+'zh-Hant':('這一手，你敢跟嗎？','不用下載，馬上玩'),'zh-Hans':('这一手，你敢跟吗？','不用下载，马上玩'),
+'de':('Würdest du sie nehmen?','Sofort spielen, ohne Download'),'fr':('Tu prendrais cette carte ?','Joue sans téléchargement'),'es':('¿Elegirías esta carta?','Juega ya, sin descargar'),
+'pt-BR':('Você pegaria esta carta?','Jogue agora, sem baixar'),'ko':('너라면 고를래?','다운로드 없이 바로 플레이')}
+jobs=[(l+'/card',1200,630,(card.replace("'Arial Rounded MT Bold','Hiragino Maru Gothic ProN','PingFang TC',",'ui-rounded,system-ui,') if l in('ru','ko') else card).replace('DARE',a).replace('FREE',b)) for l,(a,b) in TX.items()]+[('card',1200,630,card.replace('DARE',TX['en'][0]).replace('FREE',TX['en'][1])),('icon',512,512,icon)]
 def draw(j):
     out,w,h,x=j; n=out.replace('/','-')
     f=f'{S}/{n}.html'; open(f,'w').write(s.replace('</body>',x))
