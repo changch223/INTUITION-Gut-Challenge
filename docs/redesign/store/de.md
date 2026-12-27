@@ -59,12 +59,15 @@ Leicht zu lernen, mit einer Hand spielbar, wenige Minuten pro Runde. Wie gut ist
 
 Enthält Werbung. Ein optionaler einmaliger Kauf entfernt Vollbild- und Bannerwerbung und öffnet alle Designs.
 
-## What's New in 2.5 (355/4000)
+## What's New in 2.5 (604/4000)
 
-INTUITION++ spricht jetzt Deutsch.
+INTUITION++ spricht jetzt Deutsch, und jeder Bildschirm ist neu. Die Regeln sind gleich geblieben.
 
-- Das ganze Spiel, das Widget und die Seite für deine Freunde sind auf Deutsch
-- Neu sind auch Französisch, Spanisch, Koreanisch und brasilianisches Portugiesisch
-- Im Browser passt die Zeile mit Zügen und Serie jetzt auch auf kleine Bildschirme
+- Freunde herausfordern: Schick deinen mutigsten Zug als Link. Sie spielen dieselben Karten im Browser, ohne App
+- Neue Karten: Die Höhe der Farbe zeigt die Chance auf eine Niete
+- Widgets für Home-Bildschirm und Sperrbildschirm: die Tages-Challenge und deine Serie
+- Tages-Bestenliste (Game Center)
+- Eine neue Figur und größere, gut lesbare Schrift
+- Auch neu: Französisch, Spanisch, Koreanisch und brasilianisches Portugiesisch
 
 Ein Satz klingt komisch? Schreib uns im Menü ? unter „Feedback & Hilfe“.

@@ -59,12 +59,15 @@ Fácil de aprender, dá para jogar com uma mão, poucos minutos por partida. Qu�
 
 Contém anúncios. Uma compra única e opcional remove os anúncios em tela cheia e os banners e abre todos os temas.
 
-## What's New in 2.5 (317/4000)
+## What's New in 2.5 (559/4000)
 
-INTUITION++ agora fala português.
+INTUITION++ agora fala português, e todas as telas são novas. As regras continuam as mesmas.
 
-- O jogo inteiro, o widget e a página para seus amigos estão em português
-- Chegaram também alemão, francês, espanhol e coreano
-- No navegador, a linha de jogadas e sequência agora cabe em telas pequenas
+- Desafie um amigo: mande sua jogada mais ousada por link. Ele joga as mesmas cartas no navegador, sem o app
+- Cartas novas: a altura da cor mostra a chance de erro
+- Widgets para a Tela de Início e a Tela Bloqueada: o desafio diário e sua sequência
+- Ranking diário (Game Center)
+- Um personagem novo e textos maiores, mais fáceis de ler
+- Também em alemão, francês, espanhol e coreano
 
 Alguma frase soou estranha? Escreva para nós no menu ?, em “Opinião e ajuda”.

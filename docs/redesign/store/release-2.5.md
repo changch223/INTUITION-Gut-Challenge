@@ -5,8 +5,8 @@ Five more languages: German (de), French (fr), Spanish (es), Korean (ko), Portug
 ## Order
 
 1. The web pages with the new folders `de fr es ko pt-BR` must be live before the app: https://changch223.github.io/intuition/ .
-2. 2.4 must be released first: App Store Connect takes one version in progress at a time.
-3. Create version 2.5, choose build 7, add six store languages: German, French, Spanish (Spain), Spanish (Mexico), Korean, Portuguese (Brazil). Name, subtitle, keywords, promotional text, description, What's New: `<language>.md`. Pictures (6 per language): `screenshots-6.3/<language>/`; both Spanish stores use the folder `es`.
+2. 2.4 was withdrawn from review on 2026-12-26 and never released (nor was 2.3), so 2.5 carries everything since 2.2; What's New and the review notes cover all of it.
+3. The 2.4 version in App Store Connect is renamed to 2.5 and gets build 7. Add six store languages: German, French, Spanish (Spain), Spanish (Mexico), Korean, Portuguese (Brazil). Name, subtitle, keywords, promotional text, description, What's New: `<language>.md`. Pictures (6 per language): `screenshots-6.3/<language>/`; both Spanish stores use the folder `es`.
 4. The five older languages: What's New in 2.5, and the new pictures 1 and 2.
 5. In-app purchase "Remove Ads": add the display name (up to 30 characters) and description (up to 45) in the new languages:
 
@@ -30,9 +30,9 @@ Ranks on 2026-12-26 with the live 2.2 texts (public search): Germany "intuition"
 
 INTUITION++ is a single player card game. No account or login is needed. The first launch starts in the game itself; the rules and a short tour are behind the ? button.
 
-New in this version: the app, the widget and the web page are now also in German, French, Spanish, Korean and Brazilian Portuguese. The rules and all features are the same as in 2.4.
+New in this version: the app, the widget and the web page are now also in German, French, Spanish, Korean and Brazilian Portuguese. The rules are the same as in the released 2.2.
 
-"Challenge a friend" on the result screen shares a link to https://changch223.github.io/intuition/ , a free web page with the same card game, where the friend can play the same deck. A shared result carries a link to the same page. The links carry only the deck number and the scores, no personal data. A Home Screen and Lock Screen widget shows whether today's challenge was played. The daily leaderboard uses Game Center and signs in only after the player opens it from the records page.
+Also new since 2.2: every screen was redrawn. "Challenge a friend" on the result screen shares a link to https://changch223.github.io/intuition/ , a free web page with the same card game, where the friend can play the same deck. A shared result carries a link to the same page. The links carry only the deck number and the scores, no personal data. A Home Screen and Lock Screen widget shows whether today's challenge was played. The daily leaderboard uses Game Center and signs in only after the player opens it from the records page.
 
 The ? menu has two buttons for everyone: "Write a review" opens the App Store's review form, "Feedback & help" opens a mail to our support address. The rating prompt is Apple's own (requestReview), at most once every 120 days. Nothing is given in return for a review.
 

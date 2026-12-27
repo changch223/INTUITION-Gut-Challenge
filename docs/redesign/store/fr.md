@@ -59,12 +59,15 @@ Facile à apprendre, jouable d’une main, quelques minutes par partie. Que vaut
 
 Contient des publicités. Un achat unique et facultatif retire les pubs plein écran et les bannières et ouvre tous les thèmes.
 
-## What's New in 2.5 (343/4000)
+## What's New in 2.5 (607/4000)
 
-INTUITION++ parle maintenant français.
+INTUITION++ parle maintenant français, et tous les écrans sont nouveaux. Les règles ne changent pas.
 
-- Tout le jeu, le widget et la page pour tes amis sont en français
-- Arrivent aussi l’allemand, l’espagnol, le coréen et le portugais du Brésil
-- Dans le navigateur, la ligne des coups et de la série tient enfin sur les petits écrans
+- Défie un ami : envoie ton coup le plus audacieux par lien. Il joue les mêmes cartes dans son navigateur, sans l’app
+- Nouvelles cartes : la hauteur de la couleur montre le risque de rater
+- Widgets pour l’écran d’accueil et l’écran verrouillé : le défi du jour et ta série
+- Classement du jour (Game Center)
+- Un nouveau personnage et des textes plus grands, plus lisibles
+- Aussi en allemand, espagnol, coréen et portugais du Brésil
 
 Une phrase sonne faux ? Écris-nous dans le menu ?, « Avis et aide ».

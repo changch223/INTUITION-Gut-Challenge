@@ -59,7 +59,7 @@ Easy to learn, playable one-handed, a few minutes per run. How strong is your in
 
 Contains ads. An optional one-time purchase removes full-screen and banner ads and opens every theme.
 
-## What's New in 2.4 (775/4000)
+## What's New in 2.5 (846/4000)
 
 Every screen is new. The rules are the same.
 
@@ -73,12 +73,4 @@ Every screen is new. The rules are the same.
 - Every shared result now has a link to play the same cards at once, in the browser, no app needed
 - When a friend answers your challenge, go straight to the next duel with new cards
 - New in the ? menu: "Write a review" and "Feedback & help". Tell us what you like and what does not work
-
-## What's New in 2.5 (327/4000)
-
-INTUITION++ now speaks more languages.
-
-- German, French, Spanish, Korean and Brazilian Portuguese: the whole game, the widget and the page for your friends
-- In the browser, the line with your picks and streak now fits small screens, late in a run too
-
-Found a phrase that sounds off? Tell us in the ? menu, "Feedback & help".
+- Now also in German, French, Spanish, Korean and Brazilian Portuguese
