@@ -2,8 +2,7 @@
 //  BurstView.swift
 //  BoomOrBonus
 //
-//  Particles over a revealed card: confetti for a safe pick (more of it the more dangerous the card was), shards,
-//  smoke and a shock ring for an explosion. One short Canvas animation that ends by itself; never shown with
+//  Particles over a revealed card: confetti for a hit (more of it the riskier the card was). One short Canvas animation that ends by itself; never shown with
 //  Reduce Motion (the caller checks). The scatter comes from a seeded generator, so a redraw does not jump.
 //
 
@@ -12,7 +11,6 @@ import SwiftUI
 struct BurstView: View {
     enum Kind: Equatable {
         case safe(intensity: Double)     // 0...1
-        case boom
         case shield
     }
 
@@ -43,7 +41,6 @@ struct BurstView: View {
     private var palette: [Color] {
         switch kind {
         case .safe: return [Theme.gold, Theme.ink, Color(hex: 0x7CF5D3), Theme.mint]
-        case .boom: return [Theme.gold, Color(hex: 0xFF7A2F), Theme.red, Color(hex: 0x2A2340)]
         case .shield: return [Color(hex: 0xC9D1FF), .white, Color(hex: 0x8FA0FF)]
         }
     }
@@ -51,7 +48,6 @@ struct BurstView: View {
     private var count: Int {
         switch kind {
         case .safe(let i): return 12 + Int(i * 34)
-        case .boom: return 54
         case .shield: return 18
         }
     }
@@ -59,18 +55,17 @@ struct BurstView: View {
     private func draw(_ ctx: inout GraphicsContext, _ size: CGSize, _ t: Double) {
         let c = CGPoint(x: size.width / 2, y: size.height / 2)
         let out = 1 - pow(1 - t, 3)                 // fast, then settling
-        let boom = kind == .boom
         var r = Mulberry32(seed &* 2654435761 &+ 7)
 
-        // Shock ring.
-        let radius = (boom ? 190.0 : 120.0) * out
+        // A ring.
+        let radius = 120.0 * out
         ctx.stroke(Path(ellipseIn: CGRect(x: c.x - radius, y: c.y - radius, width: radius * 2, height: radius * 2)),
-                   with: .color((boom ? Theme.gold : Theme.ink).opacity(0.7 * (1 - t))), lineWidth: (boom ? 16 : 7) * (1 - t))
+                   with: .color(Theme.ink.opacity(0.7 * (1 - t))), lineWidth: 7 * (1 - t))
 
         for i in 0..<count {
             let angle = r.next() * 2 * .pi
-            let speed = (boom ? 70 : 55) + r.next() * (boom ? 170 : 110)
-            let s = (boom ? 5 : 4) + r.next() * (boom ? 12 : 7)
+            let speed = 55 + r.next() * 110
+            let s = 4 + r.next() * 7
             let spin = (r.next() - 0.5) * 14
             let x = c.x + cos(angle) * speed * out
             let y = c.y + sin(angle) * speed * out + 130 * t * t      // gravity

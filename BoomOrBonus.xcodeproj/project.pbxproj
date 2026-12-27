@@ -7,10 +7,18 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		C0DE2300000000000000000C /* BoomOrBonusWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = C0DE23000000000000000002 /* BoomOrBonusWidget.appex */; platformFilter = ios; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		57710C212D99E5D2002AF166 /* GoogleMobileAds in Frameworks */ = {isa = PBXBuildFile; productRef = 57710C202D99E5D2002AF166 /* GoogleMobileAds */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
+		C0DE2300000000000000000E /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 57710B852D990CD1002AF166 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = C0DE23000000000000000001;
+			remoteInfo = BoomOrBonusWidget;
+		};
 		57710BA12D990CD2002AF166 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = 57710B852D990CD1002AF166 /* Project object */;
@@ -27,13 +35,35 @@
 		};
 /* End PBXContainerItemProxy section */
 
+/* Begin PBXCopyFilesBuildPhase section */
+		C0DE2300000000000000000B /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				C0DE2300000000000000000C /* BoomOrBonusWidget.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
 /* Begin PBXFileReference section */
+		C0DE23000000000000000002 /* BoomOrBonusWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = BoomOrBonusWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		57710B8D2D990CD1002AF166 /* BoomOrBonus.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = BoomOrBonus.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		57710BA02D990CD2002AF166 /* BoomOrBonusTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = BoomOrBonusTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		57710BAA2D990CD2002AF166 /* BoomOrBonusUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = BoomOrBonusUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		C0DE2300000000000000000F /* Exceptions for "BoomOrBonusWidget" folder in "BoomOrBonusWidget" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = C0DE23000000000000000001 /* BoomOrBonusWidget */;
+		};
 		57710BD22D99B801002AF166 /* Exceptions for "BoomOrBonus" folder in "BoomOrBonus" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
@@ -55,6 +85,19 @@
 /* End PBXFileSystemSynchronizedGroupBuildPhaseMembershipExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
+		C0DE23000000000000000003 /* BoomOrBonusWidget */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				C0DE2300000000000000000F /* Exceptions for "BoomOrBonusWidget" folder in "BoomOrBonusWidget" target */,
+			);
+			path = BoomOrBonusWidget;
+			sourceTree = "<group>";
+		};
+		C0DE23000000000000000004 /* Shared */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Shared;
+			sourceTree = "<group>";
+		};
 		57710B8F2D990CD1002AF166 /* BoomOrBonus */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
@@ -77,6 +120,13 @@
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
+		C0DE23000000000000000006 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		57710B8A2D990CD1002AF166 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -106,6 +156,8 @@
 			isa = PBXGroup;
 			children = (
 				57710B8F2D990CD1002AF166 /* BoomOrBonus */,
+				C0DE23000000000000000003 /* BoomOrBonusWidget */,
+				C0DE23000000000000000004 /* Shared */,
 				57710BA32D990CD2002AF166 /* BoomOrBonusTests */,
 				57710BAD2D990CD2002AF166 /* BoomOrBonusUITests */,
 				57710B8E2D990CD1002AF166 /* Products */,
@@ -118,6 +170,7 @@
 				57710B8D2D990CD1002AF166 /* BoomOrBonus.app */,
 				57710BA02D990CD2002AF166 /* BoomOrBonusTests.xctest */,
 				57710BAA2D990CD2002AF166 /* BoomOrBonusUITests.xctest */,
+				C0DE23000000000000000002 /* BoomOrBonusWidget.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -132,13 +185,16 @@
 				57710B892D990CD1002AF166 /* Sources */,
 				57710B8A2D990CD1002AF166 /* Frameworks */,
 				57710B8B2D990CD1002AF166 /* Resources */,
+				C0DE2300000000000000000B /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				C0DE2300000000000000000D /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				57710B8F2D990CD1002AF166 /* BoomOrBonus */,
+				C0DE23000000000000000004 /* Shared */,
 			);
 			name = BoomOrBonus;
 			packageProductDependencies = (
@@ -194,6 +250,27 @@
 			productReference = 57710BAA2D990CD2002AF166 /* BoomOrBonusUITests.xctest */;
 			productType = "com.apple.product-type.bundle.ui-testing";
 		};
+		C0DE23000000000000000001 /* BoomOrBonusWidget */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = C0DE23000000000000000008 /* Build configuration list for PBXNativeTarget "BoomOrBonusWidget" */;
+			buildPhases = (
+				C0DE23000000000000000005 /* Sources */,
+				C0DE23000000000000000006 /* Frameworks */,
+				C0DE23000000000000000007 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				C0DE23000000000000000003 /* BoomOrBonusWidget */,
+				C0DE23000000000000000004 /* Shared */,
+			);
+			name = BoomOrBonusWidget;
+			productName = BoomOrBonusWidget;
+			productReference = C0DE23000000000000000002 /* BoomOrBonusWidget.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -228,6 +305,11 @@
 				"zh-Hant",
 				ja,
 				ru,
+				de,
+				fr,
+				es,
+				ko,
+				"pt-BR",
 			);
 			mainGroup = 57710B842D990CD1002AF166;
 			minimizedProjectReferenceProxies = 1;
@@ -242,11 +324,19 @@
 				57710B8C2D990CD1002AF166 /* BoomOrBonus */,
 				57710B9F2D990CD2002AF166 /* BoomOrBonusTests */,
 				57710BA92D990CD2002AF166 /* BoomOrBonusUITests */,
+				C0DE23000000000000000001 /* BoomOrBonusWidget */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		C0DE23000000000000000007 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		57710B8B2D990CD1002AF166 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -271,6 +361,13 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		C0DE23000000000000000005 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		57710B892D990CD1002AF166 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -295,6 +392,12 @@
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
+		C0DE2300000000000000000D /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			platformFilter = ios;
+			target = C0DE23000000000000000001 /* BoomOrBonusWidget */;
+			targetProxy = C0DE2300000000000000000E /* PBXContainerItemProxy */;
+		};
 		57710BA22D990CD2002AF166 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = 57710B8C2D990CD1002AF166 /* BoomOrBonus */;
@@ -429,7 +532,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = BoomOrBonus/BoomOrBonus.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 3;
+				CURRENT_PROJECT_VERSION = 7;
 				DEVELOPMENT_ASSET_PATHS = "\"BoomOrBonus/Preview Content\"";
 				DEVELOPMENT_TEAM = MY8WU4892D;
 				ENABLE_HARDENED_RUNTIME = YES;
@@ -440,8 +543,8 @@
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphoneos*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphonesimulator*]" = YES;
-				"INFOPLIST_KEY_UILaunchScreen_Generation[sdk=iphoneos*]" = YES;
-				"INFOPLIST_KEY_UILaunchScreen_Generation[sdk=iphonesimulator*]" = YES;
+				"INFOPLIST_KEY_UILaunchScreen_Generation[sdk=iphoneos*]" = NO;
+				"INFOPLIST_KEY_UILaunchScreen_Generation[sdk=iphonesimulator*]" = NO;
 				"INFOPLIST_KEY_UIStatusBarStyle[sdk=iphoneos*]" = UIStatusBarStyleDefault;
 				"INFOPLIST_KEY_UIStatusBarStyle[sdk=iphonesimulator*]" = UIStatusBarStyleDefault;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
@@ -450,7 +553,7 @@
 				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks";
 				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = "@executable_path/../Frameworks";
 				MACOSX_DEPLOYMENT_TARGET = 11.5;
-				MARKETING_VERSION = 2.2;
+				MARKETING_VERSION = 2.5;
 				PRODUCT_BUNDLE_IDENTIFIER = CHIA.BoomOrBonus;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = auto;
@@ -470,7 +573,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = BoomOrBonus/BoomOrBonus.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 3;
+				CURRENT_PROJECT_VERSION = 7;
 				DEVELOPMENT_ASSET_PATHS = "\"BoomOrBonus/Preview Content\"";
 				DEVELOPMENT_TEAM = MY8WU4892D;
 				ENABLE_HARDENED_RUNTIME = YES;
@@ -481,8 +584,8 @@
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphoneos*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphonesimulator*]" = YES;
-				"INFOPLIST_KEY_UILaunchScreen_Generation[sdk=iphoneos*]" = YES;
-				"INFOPLIST_KEY_UILaunchScreen_Generation[sdk=iphonesimulator*]" = YES;
+				"INFOPLIST_KEY_UILaunchScreen_Generation[sdk=iphoneos*]" = NO;
+				"INFOPLIST_KEY_UILaunchScreen_Generation[sdk=iphonesimulator*]" = NO;
 				"INFOPLIST_KEY_UIStatusBarStyle[sdk=iphoneos*]" = UIStatusBarStyleDefault;
 				"INFOPLIST_KEY_UIStatusBarStyle[sdk=iphonesimulator*]" = UIStatusBarStyleDefault;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
@@ -491,7 +594,7 @@
 				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks";
 				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = "@executable_path/../Frameworks";
 				MACOSX_DEPLOYMENT_TARGET = 11.5;
-				MARKETING_VERSION = 2.2;
+				MARKETING_VERSION = 2.5;
 				PRODUCT_BUNDLE_IDENTIFIER = CHIA.BoomOrBonus;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = auto;
@@ -594,6 +697,56 @@
 			};
 			name = Release;
 		};
+		C0DE23000000000000000009 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = BoomOrBonusWidget/BoomOrBonusWidget.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 7;
+				DEVELOPMENT_TEAM = MY8WU4892D;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = BoomOrBonusWidget/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "INTUITION++";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.6;
+				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks @executable_path/../../Frameworks";
+				MARKETING_VERSION = 2.5;
+				PRODUCT_BUNDLE_IDENTIFIER = CHIA.BoomOrBonus.Widget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		C0DE2300000000000000000A /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = BoomOrBonusWidget/BoomOrBonusWidget.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 7;
+				DEVELOPMENT_TEAM = MY8WU4892D;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = BoomOrBonusWidget/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "INTUITION++";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.6;
+				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks @executable_path/../../Frameworks";
+				MARKETING_VERSION = 2.5;
+				PRODUCT_BUNDLE_IDENTIFIER = CHIA.BoomOrBonus.Widget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -629,6 +782,15 @@
 			buildConfigurations = (
 				57710BBB2D990CD2002AF166 /* Debug */,
 				57710BBC2D990CD2002AF166 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		C0DE23000000000000000008 /* Build configuration list for PBXNativeTarget "BoomOrBonusWidget" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C0DE23000000000000000009 /* Debug */,
+				C0DE2300000000000000000A /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

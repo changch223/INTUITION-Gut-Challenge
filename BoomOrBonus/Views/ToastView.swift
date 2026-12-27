@@ -12,7 +12,7 @@ struct ToastView: View {
 
     var body: some View {
         Text(verbatim: text)
-            .font(.system(size: 13))
+            .appFont(15)
             .foregroundStyle(Theme.ink)
             .multilineTextAlignment(.center)
             .padding(.horizontal, 14).padding(.vertical, 9)

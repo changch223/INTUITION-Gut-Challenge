@@ -49,7 +49,8 @@ enum DayKey {
         f.locale = locale
         f.calendar = gregorian()
         f.timeZone = gregorian().timeZone
-        f.setLocalizedDateFormatFromTemplate("Md")
+        // Korean writes "11. 16.", too wide for a calendar cell; 11/16 is just as common there.
+        if locale.language.languageCode?.identifier == "ko" { f.dateFormat = "M/d" } else { f.setLocalizedDateFormatFromTemplate("Md") }
         return f.string(from: d)
     }
 
@@ -82,10 +83,11 @@ struct DailyRecord: Codable, Equatable {
     var total = -1               // representative total; -1 = nothing recorded yet (so a 0 still registers)
     var marks: [Int] = []        // stage marks of the representative run
     var hist: [Attempt] = []     // one entry per attempt
+    var first: DuelLog?          // the first attempt, which is the one a friend is challenged with (2.3)
 
     init() {}
 
-    private enum CodingKeys: String, CodingKey { case tries, win, winTry, total, marks, hist }
+    private enum CodingKeys: String, CodingKey { case tries, win, winTry, total, marks, hist, first }
 
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -95,6 +97,7 @@ struct DailyRecord: Codable, Equatable {
         total = try c.decodeIfPresent(Int.self, forKey: .total) ?? -1
         marks = try c.decodeIfPresent([Int].self, forKey: .marks) ?? []
         hist = try c.decodeIfPresent([Attempt].self, forKey: .hist) ?? []
+        first = (try? c.decodeIfPresent(DuelLog.self, forKey: .first)) ?? nil
     }
 
     /// The first six stages are all cleared (marks 1 or 2). Endless stages after that do not matter.
@@ -115,6 +118,7 @@ struct DailyRecord: Codable, Equatable {
             tries = max(tries, attempt)
             hist.append(Attempt(cleared: run.marks.filter { $0 > 0 }.count, total: run.total))
             run.dailyCounted = true
+            if attempt == 1 { first = run.duel }
         }
         if won && !win {
             win = true

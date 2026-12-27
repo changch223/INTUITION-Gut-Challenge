@@ -40,14 +40,14 @@ struct ThemesSheet: View {
                 .padding(5)
                 .background(skin.background, in: RoundedRectangle(cornerRadius: 13))
             VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: skin.name).font(.system(size: 15, weight: .bold)).foregroundStyle(Theme.sheetText)
+                Text(verbatim: skin.name).appFont(15, .bold).foregroundStyle(Theme.sheetText)
                 Text(verbatim: open ? String(localized: "已解鎖") : skin.goal)
-                    .font(.system(size: 12.5)).foregroundStyle(Theme.sheetMuted)
+                    .appFont(15).foregroundStyle(Theme.sheetMuted)
                     .fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 4)
             if skin == chosen {
-                Image(systemName: "checkmark.circle.fill").font(.system(size: 24)).foregroundStyle(Theme.sheetPrimary)
+                Image(systemName: "checkmark.circle.fill").appFont(24).foregroundStyle(Theme.sheetPrimary)
                     .padding(.trailing, 8)
                     .accessibilityLabel(Text(verbatim: Fmt.join([skin.name, String(localized: "使用中")])))
             } else if open {
@@ -77,7 +77,7 @@ struct PlusOffer: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("去除廣告＋全部主題").font(.system(size: 16, weight: .bold)).foregroundStyle(Theme.sheetText)
+            Text("去除廣告＋全部主題").appFont(16, .bold).foregroundStyle(Theme.sheetText)
             if purchases.adsRemoved {
                 SheetBody(text: Text("已購買。謝謝你的支持！")).accessibilityIdentifier("store.done")
             } else {

@@ -2,18 +2,15 @@
 //  TopBar.swift
 //  BoomOrBonus
 //
-//  02-screens-ux.md §2.1. Free play: the difficulty chip opens the difficulty sheet (Phase 3).
-//  Daily challenge (Phase 4): the chip reads "M/D 第 N 次 ▾" and also opens the difficulty sheet;
-//  picking a level there switches to free play and leaves the daily run alone (prototype #cDay).
-//  ? opens the rules panel (02 §2.1; id kept as topbar.menu); ★ opens 我的紀錄 (Phase 6; topbar.records).
+//  The six stages as a track (bosses are square), the coins, the records and the menu. Every button is 44 pt.
+//  `RunChip` sits in the score panel: the difficulty in free play, the attempt in the daily challenge; both open
+//  the difficulty sheet (picking a level there switches to free play and leaves the daily run alone).
 //
 
 import SwiftUI
 
 struct TopBar: View {
     let run: RunState
-    var levelEnabled = true
-    var openLevel: () -> Void = {}
     var menuEnabled = true
     var openMenu: () -> Void = {}
     var recordsEnabled = true
@@ -21,93 +18,88 @@ struct TopBar: View {
 
     var body: some View {
         HStack(spacing: 6) {
-            Group {
-                if run.endless {
-                    Text("無盡 第 \(run.stage) 關")
-                } else {
-                    Text("第 \(run.stage) 關 / \(Rules.STAGES)")
-                }
-            }
-            .font(.system(size: 12.5, weight: .semibold))
-            .lineLimit(1)
-            .minimumScaleFactor(0.8)
-            .padding(.horizontal, 11).padding(.vertical, 8)
-            .background(Color.white.opacity(0.14), in: Capsule())
-
-            Text("$\(run.coins)")
-                .font(Theme.number(14))
+            track
+            Spacer(minLength: 0)
+            Text(verbatim: "$\(run.coins)")
+                .font(Theme.number(17))
+                .lineLimit(1)
                 .foregroundStyle(Theme.goldText)
-                .padding(.horizontal, 11).padding(.vertical, 7)
+                .padding(.horizontal, 11).padding(.vertical, 6)
                 .background(Theme.gold, in: Capsule())
                 .accessibilityLabel("金幣 \(run.coins)")
-
-            if run.mode == .daily {
-                dayChip
-            } else {
-                levelChip
+            HStack(spacing: 0) {
+                button("star.fill", enabled: recordsEnabled, action: openRecords)
+                    .accessibilityLabel("我的紀錄")
+                    .accessibilityIdentifier("topbar.records")
+                button("questionmark", enabled: menuEnabled, action: openMenu)
+                    .accessibilityLabel("選單")
+                    .accessibilityIdentifier("topbar.menu")
             }
-
-            Spacer(minLength: 0)
-
-            Button(action: openRecords) {
-                glyph("★")
-            }
-            .buttonStyle(.plain)
-            .disabled(!recordsEnabled)
-            .accessibilityLabel("我的紀錄")
-            .accessibilityIdentifier("topbar.records")
-            Button(action: openMenu) {
-                glyph("?")
-            }
-            .buttonStyle(.plain)
-            .disabled(!menuEnabled)
-            .accessibilityLabel("選單")
-            .accessibilityIdentifier("topbar.menu")
+            .padding(.trailing, -4)
         }
         .foregroundStyle(Theme.ink)
-        .frame(height: 34)
+        .frame(height: 44)
     }
 
-    private var levelChip: some View {
-        Button(action: openLevel) {
-            Text("練習 · \(Rules.difficultyName(run.lv)) ▾")
-                .font(.system(size: 12.5, weight: .medium))
-                .lineLimit(1)
-                .minimumScaleFactor(0.8)
-                .padding(.horizontal, 11).padding(.vertical, 8)
-                .overlay(Capsule().stroke(Color.white.opacity(0.3), lineWidth: 1))
-                .contentShape(Capsule())
+    @ViewBuilder
+    private var track: some View {
+        if run.endless {
+            Text("無盡 第 \(run.stage) 關")
+                .appFont(16, .bold)
+                .lineLimit(1).minimumScaleFactor(0.7)
+        } else {
+            HStack(spacing: 4) { ForEach(1...Rules.STAGES, id: \.self) { step($0) } }
+                .accessibilityRepresentation { Text("第 \(run.stage) 關 / \(Rules.STAGES)") }
+        }
+    }
+
+    private func step(_ s: Int) -> some View {
+        let now = s == run.stage, done = s < run.stage
+        let side: CGFloat = now ? 30 : 22
+        return Group {
+            if done { Image(systemName: "checkmark").appFont(13, .black) }
+            else { Text(verbatim: "\(s)").font(Theme.number(now ? 17 : 13)) }
+        }
+        .foregroundStyle(now || done ? Theme.night : Theme.ink)
+        .frame(width: side, height: side)
+        .background(now ? Theme.ink : done ? Theme.mint : Color.white.opacity(0.2),
+                    in: RoundedRectangle(cornerRadius: GameEngine.bossOf(stage: s) == nil ? side / 2 : side * 0.24))
+    }
+
+    private func button(_ symbol: String, enabled: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: symbol).appFont(16, .bold)
+                .frame(width: 36, height: 36)
+                .background(Color.white.opacity(0.16), in: Circle())
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .disabled(!levelEnabled)
-        .accessibilityLabel("練習，難度「\(Rules.difficultyName(run.lv))」，選擇難度")
-        .accessibilityIdentifier("topbar.level")
+        .disabled(!enabled)
     }
+}
 
-    /// "11/16 第 2 次": today's date and which attempt this run is.
-    private var dayChip: some View {
-        let md = DayKey.monthDay(run.day)
-        return Button(action: openLevel) {
-            Text("\(md) 第 \(run.attempt) 次 ▾")
-                .font(.system(size: 12.5, weight: .medium))
+struct RunChip: View {
+    let run: RunState
+    let enabled: Bool
+    let open: () -> Void
+
+    var body: some View {
+        let daily = run.mode == .daily
+        Button(action: open) {
+            Text(daily ? "第 \(run.attempt) 次 ▾" : "\(Rules.difficultyName(run.lv)) ▾")
+                .appFont(16, .bold)
                 .lineLimit(1)
-                .minimumScaleFactor(0.8)
-                .padding(.horizontal, 11).padding(.vertical, 8)
-                .overlay(Capsule().stroke(Color.white.opacity(0.3), lineWidth: 1))
-                .contentShape(Capsule())
+                .padding(.horizontal, 11).padding(.vertical, 6)
+                .overlay(Capsule().stroke(Color.white.opacity(0.45), lineWidth: 1.5))
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .disabled(!levelEnabled)
-        .accessibilityLabel("今日挑戰，\(md)，第 \(run.attempt) 次")
-        .accessibilityHint("選擇難度")
-        .accessibilityIdentifier("topbar.day")
-    }
-
-    private func glyph(_ g: String) -> some View {
-        Text(g)
-            .font(Theme.number(15))
-            .frame(width: 34, height: 34)
-            .background(Color.white.opacity(0.14), in: Circle())
-            .contentShape(Circle())
+        .disabled(!enabled)
+        .accessibilityLabel(daily ? "今日挑戰，\(DayKey.monthDay(run.day))，第 \(run.attempt) 次"
+                                  : "練習，難度「\(Rules.difficultyName(run.lv))」，選擇難度")
+        .accessibilityHint(daily ? "選擇難度" : "")
+        .accessibilityIdentifier(daily ? "topbar.day" : "topbar.level")
     }
 }

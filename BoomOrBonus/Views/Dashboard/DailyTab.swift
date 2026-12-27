@@ -53,7 +53,7 @@ struct DailyTab: View {
                     VStack(spacing: 4) {
                         VStack(spacing: 3) {
                             Text(verbatim: cleared ? String(localized: "破關") : String(localized: "\(a.cleared) 關"))
-                                .font(.system(size: 10.5, weight: .bold))
+                                .appFont(13, .bold)
                                 .foregroundStyle(Theme.sheetText)
                                 .lineLimit(1).minimumScaleFactor(0.7)
                             RoundedRectangle(cornerRadius: 4)
@@ -63,7 +63,7 @@ struct DailyTab: View {
                         }
                         .frame(height: chartHeight + 16, alignment: .bottom)     // the label sits on its bar
                         Text(verbatim: String(localized: "第 \(offset + i + 1) 次"))
-                            .font(.system(size: 10))
+                            .appFont(13)
                             .foregroundStyle(Theme.sheetMuted)
                             .lineLimit(1).minimumScaleFactor(0.7)
                     }
@@ -113,7 +113,7 @@ struct DailyTab: View {
         } ?? String(localized: "\(md) 未玩")
         let fill: Color = r?.win == true ? Theme.mint : (r != nil ? Color.white : Color(hex: 0xF0F1FA))
         return VStack(spacing: 2) {
-            Text(verbatim: md).font(.system(size: 9.5)).lineLimit(1).minimumScaleFactor(0.7)
+            Text(verbatim: md).appFont(13).lineLimit(1).minimumScaleFactor(0.7)
                 .foregroundStyle(r?.win == true ? Color(hex: 0x062A20) : Theme.sheetMuted)
             Text(verbatim: value).font(Theme.number(13)).lineLimit(1).minimumScaleFactor(0.7)
                 .foregroundStyle(r?.win == true ? Color(hex: 0x062A20) : Color(hex: 0xC21F3F))

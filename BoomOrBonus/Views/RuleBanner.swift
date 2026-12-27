@@ -2,7 +2,7 @@
 //  RuleBanner.swift
 //  BoomOrBonus
 //
-//  02-screens-ux.md §2.2. Boss stage: red. Other stages: translucent, name in gold.
+//  This stage's rule in one sentence. A boss stage is coral, the others translucent.
 //
 
 import SwiftUI
@@ -13,31 +13,22 @@ struct RuleBanner: View {
 
     var body: some View {
         if let boss {
-            banner(
-                title: Text("魔王 \(boss.displayName)").fontWeight(.bold),
-                desc: boss.displayDescription,
-                background: Theme.red,
-                foreground: .white
-            )
+            banner(String(localized: "魔王：\(boss.displayDescription)"), background: Theme.miss, foreground: Theme.night)
         } else if let mod {
-            banner(
-                title: Text("本關規則 \(mod.displayName)").fontWeight(.bold).foregroundColor(Theme.gold),
-                desc: mod.displayDescription,
-                background: Color.white.opacity(0.16),
-                foreground: Theme.ink
-            )
+            banner(mod.displayDescription, background: Color.white.opacity(0.16), foreground: Theme.ink)
         }
     }
 
-    private func banner(title: Text, desc: String, background: Color, foreground: Color) -> some View {
-        (title + Text("  ") + Text(desc))
-            .font(.system(size: 12.5, weight: .medium))
+    private func banner(_ text: String, background: Color, foreground: Color) -> some View {
+        Text(verbatim: text)
+            .appFont(15, .semibold)
             .foregroundStyle(foreground)
+            .lineLimit(2)
+            .minimumScaleFactor(0.8)
             .multilineTextAlignment(.leading)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, 11).padding(.vertical, 7)
-            .background(background, in: RoundedRectangle(cornerRadius: 10))
-            .accessibilityElement(children: .combine)
+            .padding(.horizontal, 12).padding(.vertical, 7)
+            .background(background, in: RoundedRectangle(cornerRadius: 12))
             .accessibilityIdentifier("ruleBanner")
     }
 }

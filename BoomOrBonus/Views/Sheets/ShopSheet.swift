@@ -31,7 +31,6 @@ struct ShopSheet: View {
         VStack(alignment: .leading, spacing: compact ? 8 : 10) {
             SheetTitle(small: clearedText, big: Text("商店　$\(run.coins)"))
                 .accessibilityIdentifier("shop.title")
-            breakdown
             preview
             SheetLabel(text: Text("祝福（已有 \(run.blessings.count) / \(Rules.MAX_BLESSINGS)）"))
             if run.shopOffer.isEmpty {
@@ -45,6 +44,7 @@ struct ShopSheet: View {
             HStack(spacing: 6) {
                 ForEach(ItemID.allCases, id: \.self) { item in itemCell(item) }
             }
+            breakdown
         }
     }
 
@@ -73,7 +73,7 @@ struct ShopSheet: View {
                 }
             }
         }
-        .font(.system(size: 13))
+        .appFont(15)
         .foregroundStyle(Theme.sheetText)
         .padding(.horizontal, 12).padding(.vertical, compact ? 7 : 9)
         .background(Color(hex: 0xF0F1FA), in: RoundedRectangle(cornerRadius: 12))
@@ -88,16 +88,16 @@ struct ShopSheet: View {
         return VStack(alignment: .leading, spacing: 3) {
             (Text("下一關目標 ") + Text(Fmt.int(vm.nextTarget)).bold())
             if let boss {
-                Text("魔王「\(boss.displayName)」：\(boss.displayDescription)").foregroundStyle(Theme.red).fontWeight(.medium)
+                Text("魔王「\(boss.displayName)」：\(boss.displayDescription)").fontWeight(.semibold)
             } else if let mod {
                 Text("規則「\(mod.displayName)」：\(mod.displayDescription)").foregroundStyle(Theme.sheetBody)
             }
         }
-        .font(.system(size: 13))
+        .appFont(15)
         .foregroundStyle(Theme.sheetText)
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, 12).padding(.vertical, 9)
-        .background(boss != nil ? Theme.red.opacity(0.12) : Color(hex: 0xF0F1FA), in: RoundedRectangle(cornerRadius: 12))
+        .background(boss != nil ? Theme.miss : Color(hex: 0xF0F1FA), in: RoundedRectangle(cornerRadius: 12))
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("shop.preview")
     }
@@ -114,9 +114,9 @@ struct ShopSheet: View {
                 HStack(spacing: 8) {
                     VStack(alignment: .leading, spacing: 3) {
                         let title = Text(verbatim: owned > 0 ? String(localized: "\(id.displayName)（已有 \(owned)）") : id.displayName)
-                            .font(.system(size: 14.5, weight: .bold))
+                            .appFont(16, .bold)
                         let tag = Text(verbatim: id.displayTag)
-                            .font(.system(size: 10.5, weight: .medium))
+                            .appFont(13, .medium)
                             .foregroundStyle(Theme.sheetMuted)
                             .padding(.horizontal, 6).padding(.vertical, 2)
                             .background(Color.white.opacity(0.7), in: Capsule())
@@ -126,12 +126,12 @@ struct ShopSheet: View {
                             VStack(alignment: .leading, spacing: 3) { title; tag }
                         }
                         Text(verbatim: id.displayDescription)
-                            .font(.system(size: 12))
+                            .appFont(14)
                             .foregroundStyle(Theme.sheetBody)
                             .multilineTextAlignment(.leading)
                     }
                     Spacer(minLength: 4)
-                    Text("$\(price)").font(Theme.number(15))
+                    priceTag(id, price: price, ok: ok)
                 }
                 .foregroundStyle(Theme.sheetText)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -141,13 +141,12 @@ struct ShopSheet: View {
             }
             .buttonStyle(.plain)
             .disabled(!ok)
-            .opacity(ok ? 1 : 0.45)
             .accessibilityLabel(slotLabel(id, price: price, ok: ok))
             .accessibilityIdentifier("shop.blessing.\(i)")
         } else {
             VStack(alignment: .leading, spacing: 3) {
-                Text("已購買").font(.system(size: 14.5, weight: .bold))
-                Text("這個位置賣完了").font(.system(size: 12))
+                Text("已購買").appFont(16, .bold)
+                Text("這個位置賣完了").appFont(14)
             }
             .foregroundStyle(Theme.sheetMuted)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -157,6 +156,16 @@ struct ShopSheet: View {
             .accessibilityLabel("已購買，這個位置賣完了")
             .accessibilityIdentifier("shop.blessing.\(i)")
         }
+    }
+
+    /// The price as a gold button, or what is missing.
+    private func priceTag(_ id: BlessingID, price: Int, ok: Bool) -> some View {
+        let text = ok ? Text(verbatim: "$\(price)")
+            : run.coins < price ? Text("還差 $\(price - run.coins)") : run.has(id) ? Text("已有") : Text("已滿")
+        return text.font(Theme.number(16)).lineLimit(1).minimumScaleFactor(0.7)
+            .foregroundStyle(ok ? Theme.goldText : Theme.sheetBody)
+            .frame(width: 76, height: 44)
+            .background(ok ? Theme.gold : Color.white.opacity(0.75), in: RoundedRectangle(cornerRadius: 12))
     }
 
     private func slotLabel(_ id: BlessingID, price: Int, ok: Bool) -> String {
@@ -178,21 +187,20 @@ struct ShopSheet: View {
         let have = item == .shield ? run.shield : (item == .peek ? run.inventory.peek : item == .roll ? run.inventory.roll : run.inventory.dbl)
         return Button { vm.buyItem(item) } label: {
             VStack(spacing: 2) {
-                Text(verbatim: item.displayName).font(.system(size: 13, weight: .bold))
-                Text("$\(price)").font(Theme.number(14))
-                Text("有 \(have)").font(.system(size: 11)).foregroundStyle(Theme.sheetMuted)
+                Text(verbatim: item.displayName).appFont(15, .bold)
+                Text(ok ? "$\(price)" : "還差 $\(price - run.coins)").font(Theme.number(14))
+                Text("有 \(have)").appFont(13).foregroundStyle(Theme.sheetMuted)
             }
             .lineLimit(1)
             .minimumScaleFactor(0.7)
             .foregroundStyle(Theme.sheetText)
             .frame(maxWidth: .infinity)
             .padding(.vertical, 8)
-            .background(Theme.sheetButton, in: RoundedRectangle(cornerRadius: 12))
+            .background(ok ? Theme.gold : Theme.sheetButton, in: RoundedRectangle(cornerRadius: 12))
             .contentShape(RoundedRectangle(cornerRadius: 12))
         }
         .buttonStyle(.plain)
         .disabled(!ok)
-        .opacity(ok ? 1 : 0.45)
         .accessibilityLabel(Fmt.join([item.displayName, String(localized: "$\(price)"), String(localized: "有 \(have) 個")]
                                      + (ok ? [] : [String(localized: "金幣不夠")])))
         .accessibilityIdentifier("shop.item.\(item.rawValue)")

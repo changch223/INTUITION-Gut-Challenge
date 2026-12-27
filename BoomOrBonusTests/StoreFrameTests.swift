@@ -15,23 +15,33 @@ import XCTest
 final class StoreFrameTests: XCTestCase {
 
     private static let shots: [(file: String, skin: Skin, mood: MascotMood)] = [
-        ("1-gut", .cobalt, .cool), ("2-main", .sunset, .nervous), ("3-boss", .midnight, .worried),
+        ("1-main", .cobalt, .nervous), ("2-dare", .sunset, .cool), ("3-boss", .midnight, .worried),
         ("4-shop", .forest, .happy), ("5-records", .sakura, .amazed), ("6-themes", .cobalt, .happy),
     ]
 
     private static let captions: [String: [String]] = [
-        "en": ["Can your gut\nbeat the odds?", "Play it safe,\nor push your luck?", "Every boss\nbends the rules",
+        "en": ["Pick 1 of 2 cards.\nTrust your gut", "Dare a friend\nto beat you", "Every boss\nbends the rules",
                "Build your\nown style", "Every number has\na next goal", "Play more,\nunlock new looks"],
-        "ja": ["あなたの直感は\n確率に勝てる？", "安全にいく？\n思いきって攻める？", "ボスがルールを\nひっくり返す",
+        "ja": ["2枚から1枚。\n直感で勝負", "友だちに\n挑戦状を送ろう", "ボスがルールを\nひっくり返す",
                "祝福を集めて\n自分だけの戦い方", "どの記録にも\n次の目標がある", "遊ぶほど増える\n5つのテーマ"],
-        "ru": ["Обыграет ли чутьё\nвероятность?", "Наверняка\nили рискнуть?", "Каждый босс\nменяет правила",
+        "ru": ["Две карты.\nВерьте чутью", "Бросьте\nвызов другу", "Каждый босс\nменяет правила",
                "Соберите\nсвой стиль", "У каждого рекорда\nесть новая цель", "Играйте и\nоткрывайте темы"],
-        "zh-Hans": ["你的直觉\n赢得过概率吗？", "稳稳拿分？\n还是拼一把？", "每个魔王\n都会改写规则",
+        "zh-Hans": ["两张选一张\n靠直觉决胜负", "把战书\n发给朋友", "每个魔王\n都会改写规则",
                     "收集祝福\n组出自己的打法", "每个纪录\n都有下一个目标", "越玩越多\n五种主题"],
-        "zh-Hant": ["你的直覺\n贏得過機率嗎？", "穩穩拿分？\n還是拚一把？", "每個魔王\n都會改寫規則",
+        "zh-Hant": ["兩張選一張\n靠直覺決勝負", "把戰帖\n傳給朋友", "每個魔王\n都會改寫規則",
                     "收集祝福\n組出自己的打法", "每個紀錄\n都有下一個目標", "越玩越多\n五種主題"],
-        "zh-HK": ["你嘅直覺\n贏唔贏到機率？", "穩穩攞分？\n定係搏一搏？", "每個魔王\n都會改寫規則",
+        "zh-HK": ["穩陣攞？\n定係搏一搏？", "呢一手，\n你夠膽跟嗎？", "每個魔王\n都會改寫規則",
                   "收集祝福\n砌出自己嘅打法", "每個紀錄\n都有下一個目標", "越玩越多\n五種主題"],
+        "de": ["Wähl 1 von 2 Karten.\nVertrau dem Gefühl", "Fordere\nFreunde heraus", "Jeder Boss\nändert die Regeln",
+               "Finde deinen\neigenen Stil", "Jeder Rekord hat\nein nächstes Ziel", "Spiel mehr,\nöffne neue Designs"],
+        "fr": ["2 cartes, 1 choix.\nSuis ton instinct", "Défie\ntes amis", "Chaque boss\nchange les règles",
+               "Crée ton\npropre style", "Chaque record a\nun nouvel objectif", "Joue et débloque\ndes thèmes"],
+        "es": ["Elige 1 de 2 cartas.\nConfía en tu instinto", "Reta a\ntus amigos", "Cada jefe\ncambia las reglas",
+               "Crea tu\npropio estilo", "Cada récord tiene\nuna nueva meta", "Juega y desbloquea\nnuevos temas"],
+        "pt-BR": ["Escolha 1 de 2 cartas.\nConfie no instinto", "Desafie\nseus amigos", "Cada chefe\nmuda as regras",
+                  "Crie seu\npróprio estilo", "Cada recorde tem\numa nova meta", "Jogue e libere\nnovos temas"],
+        "ko": ["두 장 중 한 장.\n직감으로 승부", "친구에게\n도전장을 보내자", "보스마다\n규칙이 바뀐다",
+               "축복을 모아\n나만의 스타일로", "모든 기록에\n다음 목표가 있다", "할수록 열리는\n5가지 테마"],
     ]
 
     func testFrameScreenshots() throws {
@@ -80,7 +90,7 @@ private struct StoreFrame: View {
                 .overlay(RoundedRectangle(cornerRadius: 50).stroke(Color.white.opacity(0.28), lineWidth: 1.5).padding(-5))
                 .shadow(color: .black.opacity(0.4), radius: 24, y: 14)
                 .padding(.top, 206)
-            MascotView(mood: mood, size: 118, tint: skin.mascot)
+            MascotView(mood: mood, size: 118, tint: skin.mascot).compositingGroup()
                 .rotationEffect(.degrees(-8))
                 .shadow(color: .black.opacity(0.35), radius: 10, y: 6)
                 .position(x: 62, y: 218)

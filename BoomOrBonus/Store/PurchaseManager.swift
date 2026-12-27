@@ -72,6 +72,10 @@ final class PurchaseManager: ObservableObject {
     }
 
     func loadProduct() async {
+        #if DEBUG
+        // Store screenshots: one currency's price would be wrong in the other countries.
+        if ProcessInfo.processInfo.arguments.contains("-noPrice") { return }
+        #endif
         // A failed load never takes away a product that another load already brought.
         if let loaded = try? await Product.products(for: [Self.removeAdsID]).first { product = loaded }
     }

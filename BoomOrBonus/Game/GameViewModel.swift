@@ -45,8 +45,15 @@ final class GameViewModel {
     /// What a card shows. Frozen while a pick is resolving so the card does not change under the player.
     struct CardFace: Equatable {
         var card: Card
-        var preview: Int       // "成功 → N", already includes streak and double
+        var preview: Int       // the score after a hit, already includes streak and double
         var peek: Bool
+        var reach: Reach? = nil
+    }
+
+    /// What a hit on the card would reach for the first time this stage.
+    enum Reach: Equatable {
+        case clear, bonus
+        var name: String { self == .bonus ? String(localized: "超標") : String(localized: "過關") }
     }
 
     enum Reveal: Equatable {
@@ -115,8 +122,19 @@ final class GameViewModel {
     private(set) var difficultyReturn: Sheet?
     /// 02 §7: the coach mark step being shown (0-based), nil when the onboarding is not running.
     private(set) var coachStep: Int?
+    /// The very first stage of a new player: no tour, one line of help at a time, and only what that stage needs.
+    private(set) var novice = false
+    /// The day's first daily attempt ended (Game Center). Set by the game screen.
+    @ObservationIgnored var onDailyFirst: ((Int) -> Void)?
+    @ObservationIgnored private var dealWait: Task<Void, Never>?
+    @ObservationIgnored private var revealedAt = 0.0
+    @ObservationIgnored private var tapsFrom = 0.0
+    /// Uptime, not the wall clock: that one can be set back.
+    private var uptime: Double { ProcessInfo.processInfo.systemUptime }
+    /// False for a moment after a tap skipped a result, so that a double tap does nothing else.
+    private var tapsOpen: Bool { uptime >= tapsFrom }
     /// Set when the run that just finished earned a review ask (ReviewPrompter said yes).
-    /// The game screen shows the prompt when the result sheet opens, then calls `reviewPromptShown()`.
+    /// The game screen shows the prompt when the result sheet opens, after `takeReviewChance()`.
     private(set) var reviewWanted = false
     /// This run beat the best 直覺力 so far (result sheet).
     private(set) var gutIsBest = false
@@ -246,7 +264,7 @@ final class GameViewModel {
             self.rewardedLoadFailed = r.loadFailed
         }
         let wantsOnboarding = launchSeed != nil ? hooks.onboarding : showsOnboarding
-        if wantsOnboarding, !store.data.onboardingDone, sheet == nil, canInteract { coachStep = 0 }
+        novice = wantsOnboarding && !store.data.onboardingDone && sheet == nil && run.stage == 1 && !runInProgress
     }
 
     /// Opens whatever the current run was waiting for (shop, result, a stage that ended). True when `run` changed.
@@ -336,6 +354,7 @@ final class GameViewModel {
         r.day = day
         // 直覺力 rates guesses, not memory: only a deck the player has not seen is rated.
         r.gut = seenDeck || r.attempt > 1 ? nil : []
+        r.duel = r.gut == nil ? nil : DuelLog()
         return r
     }
 
@@ -391,7 +410,7 @@ final class GameViewModel {
 
     func pick(_ i: Int) {
         if refreshDay() { return }
-        guard canInteract, run.pair.count == 2, run.pair.indices.contains(i), faces.count == 2 else { return }
+        guard canInteract, run.pair.count == 2, run.pair.indices.contains(i), faces.count == 2, tapsOpen else { return }
         isLocked = true            // synchronous: a second tap in the same run loop sees this
         pickedIndex = i
         reveal = nil
@@ -421,7 +440,12 @@ final class GameViewModel {
         let tgt = GameEngine.target(run)
         let first = isFirstPick
         rateGut(dealt, other: run.pair[1 - i])
+        let peeked = run.peekArmed           // knowing the answer is no dare
         let ev = GameEngine.pickCard(&run, index: i)
+        if case .safe(let delta) = ev, !run.endless, !peeked {
+            run.noteDuel(BestPick(stage: run.stage, danger: dealt.danger, p: dealt.p, op: dealt.op, n: dealt.n, delta: delta,
+                                    to: run.value, hit: v0 < tgt && run.value >= tgt))
+        }
         let stats = recordPick(ev)          // written together with the run below, in one save
 
         switch ev {
@@ -429,9 +453,9 @@ final class GameViewModel {
             reveal = .safe(delta: delta)
             play(.safe(run.streak))
             haptic { HapticManager.shared.playSuccess() }
-            if (v0 < tgt || first) && run.value >= tgt && run.picks > 0 {
+            if (v0 < tgt || first) && run.value >= tgt && run.picks > 0 && !novice {
                 play(.goal)
-                showToast(String(localized: "達標！可以過關，也可以拚超標 \(Fmt.int(GameEngine.stretch(run)))"), seconds: 2.4)
+                showToast(String(localized: "達標！可以過關，也可以拚超標 \(Fmt.int(GameEngine.stretch(run)))"), seconds: 1.4)
             }
         case .boom(let lost, let s0, let s1):
             reveal = .boom(lost: lost)
@@ -441,21 +465,21 @@ final class GameViewModel {
             if run.has(.grit) && s0 > 0 {
                 showToast(String(localized: "不屈發動：連中 \(s0) → \(s1)，得分仍 ×\(Fmt.num(GameEngine.smult(run)))（沒有不屈會歸零）"), seconds: 3)
             } else {
-                var text = String(localized: "爆了：扣 1 手")
+                var text = String(localized: "落空：扣 1 手")
                 if lost > 0 { text += String(localized: "、分數減半") }
                 if s0 > 0 { text += String(localized: "，連中 \(s0) 歸零") }
-                showToast(text, seconds: 2.2)
+                if !novice { showToast(text, seconds: lost > 0 ? 3 : 2.2) }
             }
         case .shield:
             reveal = .shield
             play(.shield)
             haptic { HapticManager.shared.playClick() }
-            showToast(String(localized: "保命符擋下爆炸：這手不算、不扣手數，連中保留（剩 \(run.shield) 張）"), seconds: 2.8)
+            showToast(String(localized: "保命符擋下落空：這手不算、不扣手數，連中保留（剩 \(run.shield) 張）"), seconds: 2.8)
         case .defuse:
             reveal = .defuse
             play(.shield)
             haptic { HapticManager.shared.playClick() }
-            showToast(String(localized: "拆彈：這關第一次爆炸無效，不扣手數"), seconds: 2.8)
+            showToast(String(localized: "勾銷：這關第一次落空無效，不扣手數"), seconds: 2.8)
         }
 
         // Deal the next pair now (engine genPair after pickCard, as core.js / prototype.html),
@@ -463,7 +487,11 @@ final class GameViewModel {
         if run.picks > 0 { run.pair = GameEngine.genPair(run) }
         save(stats: stats)
 
-        await sleeper(t.deal)
+        revealedAt = uptime
+        let wait = Task { await self.sleeper(t.deal) }
+        dealWait = wait
+        await withTaskCancellationHandler { await wait.value } onCancel: { wait.cancel() }
+        dealWait = nil
         guard !Task.isCancelled else { return }
 
         if run.picks <= 0 {
@@ -481,6 +509,15 @@ final class GameViewModel {
         run.gut?.append(GutPick(p: card.p, boom: card.boom, bold: card.fog || other.fog ? nil : card.danger > other.danger))
     }
 
+    /// A tap while a result is showing goes straight on. Not in its first quarter second (the tap that picked the
+    /// card must not hide the answer), and the next cards ignore taps for a moment so a double tap picks nothing.
+    func skipWait() {
+        guard reveal != nil, let wait = dealWait, uptime - revealedAt > 0.25 else { return }
+        dealWait = nil
+        tapsFrom = uptime + 0.35
+        wait.cancel()
+    }
+
     private func dealFaces() {
         pickedIndex = nil
         reveal = nil
@@ -489,7 +526,13 @@ final class GameViewModel {
     }
 
     private func makeFaces() -> [CardFace] {
-        run.pair.map { CardFace(card: $0, preview: run.value + GameEngine.deltaOf(run, $0), peek: run.peekArmed) }
+        let goal = target, bonus = stretch
+        return run.pair.map { c in
+            let to = run.value + GameEngine.deltaOf(run, c)
+            let reach: Reach? = c.fog ? nil : run.value < bonus && to >= bonus ? .bonus
+                : run.value < goal && to >= goal ? .clear : nil
+            return CardFace(card: c, preview: to, peek: run.peekArmed, reach: reach)
+        }
     }
 
     // MARK: - Stage end
@@ -507,7 +550,7 @@ final class GameViewModel {
             if !run.adUsed {
                 sheet = .fail
             } else {
-                GameEngine.failStage(&run)
+                failStage()
                 finishRun()
                 presentResult()
             }
@@ -517,7 +560,7 @@ final class GameViewModel {
     /// The bank button.
     func bank() {
         if refreshDay() { return }
-        guard canInteract, GameEngine.canClear(run) else { return }
+        guard canInteract, tapsOpen, GameEngine.canClear(run) else { return }
         isLocked = true
         flowTask = Task { await self.performClear() }
     }
@@ -529,7 +572,9 @@ final class GameViewModel {
         }
         isLocked = true
         GameEngine.clearStage(&run)
+        if !run.endless { run.endDuelStage(mark: run.value >= stretch ? 2 : 1) }
         settleClear()
+        endNovice()
         let stats = recordStageClear()
         play(.clear)
         haptic { HapticManager.shared.playSuccess() }
@@ -640,11 +685,8 @@ final class GameViewModel {
         dealFaces()
         isLocked = false
         var text = ""
-        if let b = GameEngine.bossOf(stage: run.stage) {
-            text = String(localized: "魔王「\(b.displayName)」：\(b.displayDescription)")
-        } else if let m = GameEngine.modOf(run) {
-            text = String(localized: "第 \(run.stage) 關規則「\(m.displayName)」：\(m.displayDescription)")
-        }
+        // The rule itself is in the banner; only a boss is announced.
+        if boss != nil { text = String(localized: "魔王關！目標 \(Fmt.int(target)) 分") }
         if run.has(.eye) {
             let eye = String(localized: "千里眼：送你 1 個透視")
             text = text.isEmpty ? eye : text + "\n" + eye
@@ -671,8 +713,8 @@ final class GameViewModel {
     /// 「結束這局」
     func endRun() {
         if refreshDay() { return }
-        guard sheet == .fail, run.phase == .play, !adPlaying else { return }
-        GameEngine.failStage(&run)
+        guard sheet == .fail, run.phase == .play, !adPlaying, tapsOpen else { return }
+        failStage()
         finishRun()
         presentResult()
     }
@@ -687,7 +729,7 @@ final class GameViewModel {
     /// closes; closing it early, or a failed presentation, leaves the fail sheet as it was.
     func watchAd() {
         if refreshDay() { return }
-        guard sheet == .fail, run.phase == .play, !run.adUsed, !adPlaying, rewardedReady else { return }
+        guard sheet == .fail, run.phase == .play, !run.adUsed, !adPlaying, tapsOpen, rewardedReady else { return }
         if let rewarded = ads.rewarded {
             adPlaying = true
             adIsMock = false
@@ -725,6 +767,8 @@ final class GameViewModel {
     private func grantAdPicks() {
         guard run.phase == .play, !run.adUsed else { return }
         sheet = nil
+        // The friend has no revive on the web page, so the challenge stands where the picks ran out.
+        run.endDuelStage(mark: 0)
         GameEngine.reviveWithAd(&run)
         save()
         dealFaces()
@@ -746,8 +790,12 @@ final class GameViewModel {
 
     // MARK: - Result sheet and the interstitial (02 §12)
 
-    /// The game screen showed the review prompt for the finished run; the flag is spent.
-    func reviewPromptShown() { reviewWanted = false }
+    /// The result sheet of the finished run is open: its one chance to ask is taken now. False right after an
+    /// interstitial (`offersNoAds`): that is no good moment, and the next good run asks instead.
+    func takeReviewChance() -> Bool {
+        defer { reviewWanted = false }
+        return reviewWanted && !offersNoAds
+    }
 
     /// One interstitial per this many finished runs.
     static let interstitialEvery = 3
@@ -813,7 +861,7 @@ final class GameViewModel {
         // 02 §9: leaving a free run that has started for another difficulty records it as abandoned, the same
         // path as 「放棄重來」 (counts the run, the abandon, byLevel and byBlessing).
         if run.mode == .free, runInProgress {
-            GameEngine.failStage(&run)
+            failStage()
             run.abandoned = true
             finishRun()
         }
@@ -860,6 +908,7 @@ final class GameViewModel {
 
     func switchMode(_ new: Mode) {
         guard new != run.mode, canSwitchMode else { return }
+        novice = false                                   // the one-line help is for the first stage only; the daily shows everything
         save()                                           // the run being left stays exactly as it is
         cancelFlows()
         clearPills()
@@ -902,7 +951,7 @@ final class GameViewModel {
     /// 「複製戰績」: the share text (ShareText) goes to the system pasteboard.
     func copyResult() {
         guard sheet == .result else { return }
-        copyText(ShareText.make(run))
+        copyText(ShareText.make(run, link: duelLink))
         playSound("Click")
         showToast(String(localized: "已複製戰績"), overSheet: true)
     }
@@ -934,7 +983,7 @@ final class GameViewModel {
         guard run.phase == .play, !isLocked, !adPlaying, sheet == nil || sheet == .rules else { return }
         let mode = run.mode, lv = run.lv
         if mode == .daily || runInProgress {
-            GameEngine.failStage(&run)
+            failStage()
             run.abandoned = true
             finishRun()
         }
@@ -954,6 +1003,8 @@ final class GameViewModel {
     private func finishRun(stats pending: Stats? = nil) {
         var stats = pending ?? store.data.stats
         var record: DailyRecord?
+        endNovice()
+        let firstOfDay = run.mode == .daily && run.attempt <= 1 && !run.dailyCounted
         if run.mode == .daily {
             var r = store.data.daily[run.day] ?? DailyRecord()
             r.finish(&run)
@@ -975,7 +1026,68 @@ final class GameViewModel {
                 $0.mode = .free
             }
         }
+        if firstOfDay, let total = run.duel?.total { onDailyFirst?(total) }
     }
+
+    // MARK: - The line beside the face
+
+    /// The passing message if there is one, else what the player is up against right now.
+    var say: String {
+        if let toast, !toast.overSheet { return toast.text }
+        if novice {
+            if case .safe = reveal { return String(localized: "中了！下面的條滿了就過關") }
+            if case .boom = reveal { return String(localized: "只少了 1 手，還能繼續") }
+            if run.idx == 0, reveal == nil { return String(localized: "選一張喜歡的，按下去") }
+        }
+        if case .safe = reveal {
+            return run.streak > 1 ? String(localized: "連中 \(run.streak)！下次得分 ×\(Fmt.num(smult))") : String(localized: "中了！")
+        }
+        if let i = pickedIndex, reveal == nil {
+            return faces[i].card.fog || faces[i].card.p >= 0.4 ? String(localized: "拚了……！") : String(localized: "翻開吧……")
+        }
+        let left = target - run.value
+        if left <= 0 { return canClear ? String(localized: "要收手，還是再拚一手？") : String(localized: "先選 1 手才能過關") }
+        if run.picks == 1 { return String(localized: "最後 1 手，還差 \(Fmt.int(left)) 分") }
+        if run.picks == 2 { return String(localized: "剩 2 手，還差 \(Fmt.int(left)) 分") }
+        if faces.contains(where: { $0.reach != nil }) { return String(localized: "就差一點。穩穩拿，還是拚一把？") }
+        if run.idx == 0 { return String(localized: "目標 \(Fmt.int(target)) 分，選一張吧") }
+        return String(localized: "還差 \(Fmt.int(left)) 分")
+    }
+
+    /// The first stage is over (or the run is): from here on the whole screen shows.
+    private func endNovice() {
+        guard novice else { return }
+        novice = false
+        store.update { $0.onboardingDone = true }
+    }
+
+    // MARK: - Widget
+
+    /// What the home screen widget shows, from the save.
+    func glance() -> DailyGlance {
+        let days = store.data.daily.filter { $0.value.tries > 0 }
+        guard let last = days.keys.max() else { return DailyGlance() }
+        return DailyGlance(lastPlayed: last, streak: DailyStats.playStreak(store.data.daily, today: last),
+                           cleared: days[last]?.first?.cleared ?? 0)
+    }
+
+    /// The widget was tapped.
+    func openDaily() {
+        if refreshDay() { return }
+        if mode != .daily { switchMode(.daily) }
+    }
+
+    // MARK: - Friend challenge
+
+    /// Every failed or abandoned stage ends here.
+    private func failStage() {
+        run.endDuelStage(mark: 0)
+        GameEngine.failStage(&run)
+    }
+
+    /// The attempt a friend can be challenged with: this run's, or on a daily retry the day's first attempt.
+    var duelLog: DuelLog? { run.duel ?? (run.mode == .daily ? store.data.daily[run.day]?.first : nil) }
+    var duelLink: DuelLink? { DuelLink(run: run, log: duelLog) }
 
     // MARK: - 直覺力
 
@@ -1109,8 +1221,11 @@ final class GameViewModel {
                            blessings: BlessingID.allCases.filter { run.has($0) })
             run.statsCounted = true
             // A run that felt good is the moment to ask for a review; ReviewPrompter decides. Never in tests or QA.
-            if !TestHost.isUnitTesting, !AdConfig.suppressed, !run.abandoned,
-               ReviewPrompter.shouldAsk(runs: stats.runs, won: won, gut: run.gut.flatMap(Gut.read)?.score) {
+            if hooks.reviewAsk {
+                reviewWanted = true
+            } else if !TestHost.isUnitTesting, !AdConfig.suppressed, !run.abandoned,
+               ReviewPrompter.shouldAsk(runs: stats.runs, won: won, gut: run.gut.flatMap(Gut.read)?.score,
+                                        newBest: run.marks.filter({ $0 > 0 }).count >= 2 && run.total > (stats.records[.total]?.value ?? .max)) {
                 reviewWanted = true
             }
         }
@@ -1215,6 +1330,7 @@ final class GameViewModel {
 
     private func finishOnboarding() {
         coachStep = nil
+        novice = false
         store.update { $0.onboardingDone = true }
     }
 
@@ -1256,11 +1372,11 @@ final class GameViewModel {
     // MARK: - Items
 
     func useItem(_ item: ItemID) {
-        guard canInteract else { return }
+        guard canInteract, tapsOpen else { return }
         switch item {
         case .shield:
             if run.shield > 0 {
-                showToast(String(localized: "保命符 ×\(run.shield)：選到會爆的牌時自動擋下，不扣手數，連中也不會斷"), seconds: 2.8)
+                showToast(String(localized: "保命符 ×\(run.shield)：選到會落空的牌時自動擋下，不扣手數，連中也不會斷"), seconds: 2.8)
             } else {
                 showToast(String(localized: "沒有保命符了，過關後可以在商店買"))
             }

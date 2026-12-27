@@ -38,7 +38,7 @@ struct CoachStep: Equatable {
     /// Only what the first stage needs, in the order the player needs it.
     static let all: [CoachStep] = [
         CoachStep(target: .cards, title: "選一張，相信直覺",
-                  text: "格子越多越危險，分數也越高。爆了只會少一手，不會結束。",
+                  text: "格子越多越危險，分數也越高。落空只會少一手，不會結束。",
                   a11yTitle: String(localized: "選一張，相信直覺")),
         CoachStep(target: .score, title: "把分數打到白線",
                   text: "手數用完之前打到目標，這關就過了。",
@@ -144,7 +144,7 @@ struct CoachMarkOverlay: View {
                     .font(Theme.number(19))
                     .foregroundStyle(Theme.sheetText)
                 Text(data.text)
-                    .font(.system(size: 13.5))
+                    .appFont(15)
                     .lineSpacing(3.5)
                     .foregroundStyle(Theme.sheetBody)
                     .fixedSize(horizontal: false, vertical: true)
@@ -181,7 +181,7 @@ private struct CoachButtonStyle: ButtonStyle {
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.system(size: 14, weight: .bold))
+            .appFont(16, .bold)
             .foregroundStyle(primary ? Color.white : Theme.sheetText)
             .padding(.horizontal, 16)
             .frame(minWidth: 64)

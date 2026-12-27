@@ -2,7 +2,7 @@
 //  LocalizationUITests.swift
 //  BoomOrBonusUITests
 //
-//  Phase 7b locale sweep: for each of the six languages it launches the app with the Debug hooks and walks through
+//  Phase 7b locale sweep: for each of the eleven languages it launches the app with the Debug hooks and walks through
 //  every screen (main, boss / rule banner, toasts, pills, shop, fail, results, difficulty, rules, the four
 //  dashboard tabs, onboarding). Every screen is screenshotted and audited.
 //
@@ -11,7 +11,7 @@
 //  What the audit can and cannot prove:
 //   - SwiftUI exposes the FULL text as the accessibility label even when it is drawn truncated, so truncation cannot be
 //     read from a label or a frame (a Text fills the width it is offered). The audit therefore checks what is reliable:
-//       1. no missing translation: en and ru labels contain no CJK; zh-Hans and ja contain no Traditional-only characters;
+//       1. no missing translation: en, ru, de, fr, es, pt-BR and ko labels contain no CJK; zh-Hans and ja contain no Traditional-only characters;
 //       2. no label ends with an ellipsis (a hand-truncated string), except the known loading texts;
 //       3. nothing is drawn outside the screen horizontally (an overflowing row, a chip that does not wrap);
 //       4. sibling buttons of one row do not overlap.
@@ -35,12 +35,18 @@ final class LocalizationUITests: XCTestCase {
         Loc(tag: "zh-Hans", language: "zh-Hans", locale: "zh_CN"),
         Loc(tag: "zh-Hant", language: "zh-Hant", locale: "zh_TW"),
         Loc(tag: "zh-HK", language: "zh-HK", locale: "zh_HK"),
+        Loc(tag: "de", language: "de", locale: "de_DE"),
+        Loc(tag: "fr", language: "fr", locale: "fr_FR"),
+        Loc(tag: "es", language: "es", locale: "es_ES"),
+        Loc(tag: "pt-BR", language: "pt-BR", locale: "pt_BR"),
+        Loc(tag: "ko", language: "ko", locale: "ko_KR"),
     ]
 
     /// Characters that exist only in Traditional Chinese (the ja list leaves out characters Japanese shares).
     private static let hantOnly = Set("關戰紀錄廣擋數購還層過開這個們點戲變賣啟閉總歸續獎複覽麼請讓亂")
     /// Loading texts that really end with an ellipsis.
-    private static let allowedEllipsis = ["Loading ad…", "広告を読み込み中…", "Загрузка рекламы…", "广告加载中…", "廣告載入中…"]
+    private static let allowedEllipsis = ["Loading ad…", "広告を読み込み中…", "Загрузка рекламы…", "广告加载中…", "廣告載入中…",
+                                          "Werbung lädt…", "Chargement de la pub…", "Cargando anuncio…", "Carregando anúncio…", "광고 불러오는 중…"]
 
     private var loc = LocalizationUITests.locales[0]
     private var counter = 0
@@ -58,6 +64,11 @@ final class LocalizationUITests: XCTestCase {
     func testSweepSimplifiedChinese() throws { sweep(Self.locales[3]) }
     func testSweepTraditionalChinese() throws { sweep(Self.locales[4]) }
     func testSweepHongKong() throws { sweep(Self.locales[5]) }
+    func testSweepGerman() throws { sweep(Self.locales[6]) }
+    func testSweepFrench() throws { sweep(Self.locales[7]) }
+    func testSweepSpanish() throws { sweep(Self.locales[8]) }
+    func testSweepPortuguese() throws { sweep(Self.locales[9]) }
+    func testSweepKorean() throws { sweep(Self.locales[10]) }
 
     // MARK: - Sweep
 
@@ -81,6 +92,13 @@ final class LocalizationUITests: XCTestCase {
         _ = app.buttons["card.0"].waitForExistence(timeout: 8)
         waitForToastToGo(app)
         shot(app, "main-rule-target-reached")
+        app.terminate()
+
+        // 2b. The widest picks and streak row: nine picks, eight streak marks.
+        app = launch(base + ["-stage", "5", "-picks", "9", "-streak", "8", "-blessings", "hot,hand,hand"])
+        _ = app.buttons["card.0"].waitForExistence(timeout: 8)
+        waitForToastToGo(app)
+        shot(app, "main-widest-row")
         app.terminate()
 
         // 3. Daily challenge main screen (day chip), first pick marks.
@@ -239,6 +257,11 @@ final class LocalizationUITests: XCTestCase {
 
         // 15. Onboarding, all three steps.
         app = launch(base + ["-onboarding"])
+        if app.buttons["card.0"].waitForExistence(timeout: 8) {
+            shot(app, "first-launch")
+            app.buttons["topbar.menu"].tap()
+            if app.buttons["rules.tour"].waitForExistence(timeout: 5) { app.buttons["rules.tour"].tap() }
+        }
         for step in 1...3 {
             guard app.buttons["coach.next"].waitForExistence(timeout: 8) else { break }
             shot(app, "onboarding-\(step)")
@@ -329,7 +352,7 @@ final class LocalizationUITests: XCTestCase {
         let scalars = label.unicodeScalars
         let hasCJK = scalars.contains { (0x4E00...0x9FFF).contains($0.value) || (0x3040...0x30FF).contains($0.value) }
         switch loc.tag {
-        case "en", "ru":
+        case "en", "ru", "de", "fr", "es", "pt-BR", "ko":
             if hasCJK { return "untranslated (CJK in \(loc.tag))" }
         case "zh-Hans", "ja":
             // 個 and 層 are Japanese too.

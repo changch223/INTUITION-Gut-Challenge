@@ -58,7 +58,9 @@ enum SynthSounds {
             return [Tone(freq: f, dur: 0.24, wave: .triangle, gain: 0.14),
                     Tone(freq: f * 1.5, dur: 0.32, wave: .sine, gain: 0.06, delay: 0.06)]
         case .boom:
-            return [Tone(freq: 120, dur: 0.4, wave: .sawtooth, gain: 0.1)]     // plus the noise burst, see `render`
+            // Two soft falling notes: a miss, not a crash.
+            return [Tone(freq: 294, dur: 0.2, wave: .triangle, gain: 0.13),
+                    Tone(freq: 208, dur: 0.34, wave: .triangle, gain: 0.13, delay: 0.12)]
         case .shield:
             return [Tone(freq: 880, dur: 0.12, wave: .sine, gain: 0.1),
                     Tone(freq: 1320, dur: 0.26, wave: .sine, gain: 0.08, delay: 0.08)]
@@ -72,7 +74,7 @@ enum SynthSounds {
             }
         case .fail:
             return [392, 330, 262].enumerated().map { i, f in
-                Tone(freq: f, dur: 0.3, wave: .sawtooth, gain: 0.06, delay: Double(i) * 0.14)
+                Tone(freq: f, dur: 0.3, wave: .triangle, gain: 0.09, delay: Double(i) * 0.14)
             }
         case .coin:
             return [Tone(freq: 1319, dur: 0.08, wave: .square, gain: 0.045),
@@ -93,7 +95,7 @@ enum SynthSounds {
         }
     }
 
-    /// Mono samples at 44.1 kHz. Deterministic (the boom noise uses a fixed-seed generator).
+    /// Mono samples at 44.1 kHz. Deterministic.
     static func render(_ sfx: Sfx) -> [Float] {
         let tones = tones(for: sfx)
         let end = tones.map { $0.delay + $0.dur + 0.02 }.max() ?? 0.1
@@ -110,16 +112,6 @@ enum SynthSounds {
             }
         }
 
-        if sfx == .boom {
-            // 0.4 s of noise, amplitude (1 - t)^2, gain 0.28 (prototype `boom`).
-            let n = Int(0.4 * sampleRate)
-            var state: UInt32 = 0x1234_5678
-            for i in 0..<min(n, out.count) {
-                state = state &* 1_664_525 &+ 1_013_904_223
-                let r = Double(state >> 8) / Double(1 << 24) * 2 - 1
-                out[i] += Float(r * pow(1 - Double(i) / Double(n), 2) * 0.28)
-            }
-        }
         // Keep clear of clipping where the layers add up.
         for i in out.indices { out[i] = max(-1, min(1, out[i])) }
         return out

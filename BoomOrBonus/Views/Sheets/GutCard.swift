@@ -23,16 +23,16 @@ struct GutCard: View {
                 MascotView(mood: reading.type.mood, size: 78, tint: tint)
                 VStack(alignment: .leading, spacing: 2) {
                     HStack(spacing: 6) {
-                        Text("直覺力").font(.system(size: 13, weight: .bold)).foregroundStyle(Theme.inkMuted)
+                        Text("直覺力").appFont(15, .bold).foregroundStyle(Theme.inkMuted)
                         if isBest {
-                            Text("新紀錄").font(.system(size: 11, weight: .bold)).foregroundStyle(Theme.goldText)
+                            Text("新紀錄").appFont(13, .bold).foregroundStyle(Theme.goldText)
                                 .padding(.horizontal, 7).padding(.vertical, 3).background(Theme.gold, in: Capsule())
                         }
                     }
                     HStack(alignment: .firstTextBaseline, spacing: 8) {
                         Text(verbatim: "\(shown)").font(Theme.number(48)).foregroundStyle(Theme.gold)
                             .contentTransition(.numericText(value: Double(shown)))
-                        Text("50 是平均").font(.system(size: 13, weight: .semibold)).foregroundStyle(Theme.inkMuted)
+                        Text("50 是平均").appFont(15, .semibold).foregroundStyle(Theme.inkMuted)
                             .lineLimit(1).minimumScaleFactor(0.7)
                     }
                     .frame(height: 50)
@@ -41,10 +41,10 @@ struct GutCard: View {
                 }
                 Spacer(minLength: 0)
             }
-            Text(verbatim: reading.type.line).font(.system(size: 14, weight: .semibold)).foregroundStyle(Theme.ink)
+            Text(verbatim: reading.type.line).appFont(16, .semibold).foregroundStyle(Theme.ink)
                 .fixedSize(horizontal: false, vertical: true)
-            Text("你選的 \(reading.picks) 張牌，照機率會爆 \(Fmt.dec1(reading.expected)) 次，實際爆了 \(reading.booms) 次。")
-                .font(.system(size: 12.5)).foregroundStyle(Theme.inkMuted)
+            Text("你選的 \(reading.picks) 張牌，照機率會落空 \(Fmt.dec1(reading.expected)) 次，實際落空 \(reading.booms) 次。")
+                .appFont(15).foregroundStyle(Theme.inkMuted)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .padding(14)

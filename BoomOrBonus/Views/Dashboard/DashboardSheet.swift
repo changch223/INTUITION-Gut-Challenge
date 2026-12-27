@@ -20,6 +20,8 @@ struct DashboardSheet: View {
     let hasRecords: Bool
     /// RecordID raw values broken in the run on screen (「這局剛破」).
     let broken: [String]
+    /// The Game Center leaderboard of the daily challenge.
+    var openBoard: () -> Void = {}
     let close: () -> Void
 
     enum Tab: String, CaseIterable {
@@ -88,7 +90,7 @@ struct DashboardSheet: View {
                 title
                 if showSample {
                     Text("範例資料，不是你的紀錄")
-                        .font(.system(size: 11, weight: .bold))
+                        .appFont(13, .bold)
                         .foregroundStyle(Theme.goldText)
                         .padding(.horizontal, 8).padding(.vertical, 5)
                         .background(Theme.gold, in: RoundedRectangle(cornerRadius: 6))
@@ -102,6 +104,13 @@ struct DashboardSheet: View {
                 case .overview:
                     OverviewTab(stats: data.0, gut: showSample ? SampleData.gut(today: today) : gut, unlock: data.2, broken: showSample ? [] : broken)
                 case .daily:
+                    if !showSample {
+                        Button(action: openBoard) {
+                            Label { Text("今日挑戰排行榜") } icon: { Image(systemName: "trophy.fill") }
+                        }
+                        .buttonStyle(SheetButtonStyle(height: 46))
+                        .accessibilityIdentifier("dash.board")
+                    }
                     DailyTab(log: data.1, today: today)
                 case .levels:
                     LevelsTab(stats: data.0, unlock: data.2)
@@ -135,7 +144,7 @@ struct DashboardSheet: View {
             ForEach(Tab.allCases, id: \.self) { t in
                 Button { tab = t } label: {
                     Text(verbatim: t.title)
-                        .font(.system(size: 13.5, weight: .bold))
+                        .appFont(15, .bold)
                         .lineLimit(1)
                         .minimumScaleFactor(0.8)
                         .foregroundStyle(tab == t ? Color.white : Theme.sheetText)
@@ -153,7 +162,7 @@ struct DashboardSheet: View {
     private var legacyLink: some View {
         Button { showLegacy = true } label: {
             Text("舊版紀錄")
-                .font(.system(size: 13, weight: .semibold))
+                .appFont(15, .semibold)
                 .underline()
                 .foregroundStyle(Theme.sheetMuted)
                 .frame(maxWidth: .infinity, minHeight: 44)
@@ -175,14 +184,14 @@ struct DashTile: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 3) {
-            label.font(.system(size: 12)).foregroundStyle(Theme.sheetMuted).lineLimit(1).minimumScaleFactor(0.8)
+            label.appFont(14).foregroundStyle(Theme.sheetMuted).lineLimit(1).minimumScaleFactor(0.8)
             Text(verbatim: value)
                 .font(Theme.number(24))
                 .foregroundStyle(Theme.sheetText)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
             Text(verbatim: sub.isEmpty ? " " : sub)
-                .font(.system(size: 11)).foregroundStyle(Theme.sheetMuted).lineLimit(1).minimumScaleFactor(0.8)
+                .appFont(13).foregroundStyle(Theme.sheetMuted).lineLimit(1).minimumScaleFactor(0.8)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, 12).padding(.vertical, 10)
@@ -205,7 +214,7 @@ struct DashTable<Content: View>: View {
     var body: some View {
         Grid(alignment: .leading, horizontalSpacing: 8, verticalSpacing: 9) { content }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .font(.system(size: 13))
+            .appFont(15)
             .foregroundStyle(Theme.sheetText)
             .padding(.horizontal, 12).padding(.vertical, 10)
             .background(Color(hex: 0xF0F1FA), in: RoundedRectangle(cornerRadius: 12))

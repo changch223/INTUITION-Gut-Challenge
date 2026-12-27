@@ -28,6 +28,36 @@ struct ShareCard: View {
                     .font(.system(size: 13, weight: .semibold)).foregroundStyle(Theme.inkMuted)
             }
             Spacer(minLength: 0)
+            if let best = run.duel?.best {
+                HStack(spacing: 18) {
+                    MiniCard(best: best, width: 116)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("落空率 \(Int((best.p * 100).rounded()))%，還是選了").font(.system(size: 15, weight: .bold))
+                            .lineLimit(2).minimumScaleFactor(0.7)
+                        Text(verbatim: "+" + Fmt.int(best.delta)).font(Theme.number(56)).foregroundStyle(Theme.gold)
+                            .lineLimit(1).minimumScaleFactor(0.4)
+                    }
+                    Spacer(minLength: 0)
+                }
+                HStack(spacing: 14) {
+                    MascotView(mood: reading?.type.mood ?? .happy, size: 82, tint: skin.mascot)
+                    VStack(alignment: .leading, spacing: 0) {
+                        if let reading {
+                            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                                Text("直覺力").font(.system(size: 15, weight: .bold))
+                                Text(verbatim: "\(reading.score)").font(Theme.number(44)).foregroundStyle(Theme.gold)
+                            }
+                            Text(verbatim: reading.type.name).font(Theme.number(18)).lineLimit(1).minimumScaleFactor(0.6)
+                        } else {
+                            Text("總分").font(.system(size: 15, weight: .bold))
+                            Text(verbatim: Fmt.int(run.total)).font(Theme.number(44)).foregroundStyle(Theme.gold)
+                                .lineLimit(1).minimumScaleFactor(0.4)
+                        }
+                    }
+                    Spacer(minLength: 0)
+                }
+                .padding(.top, 18)
+            } else {
             MascotView(mood: reading?.type.mood ?? (cleared >= Rules.STAGES ? .happy : .idle), size: 132, tint: skin.mascot)
             if let reading {
                 Text("直覺力").font(.system(size: 15, weight: .bold)).foregroundStyle(Theme.inkMuted).padding(.top, 6)
@@ -42,13 +72,14 @@ struct ShareCard: View {
                     .lineLimit(1).minimumScaleFactor(0.4).padding(.top, 10)
                 Text("總分").font(.system(size: 15, weight: .bold)).foregroundStyle(Theme.inkMuted)
             }
+            }
             Spacer(minLength: 0)
             HStack(spacing: 6) {
                 ForEach(0..<Rules.STAGES, id: \.self) { i in
                     RoundedRectangle(cornerRadius: 7).fill(color(i < run.marks.count ? run.marks[i] : nil)).frame(height: 24)
                 }
             }
-            Text("你的直覺，贏得過機率嗎？")
+            Text(run.duel?.best == nil ? "你的直覺，贏得過機率嗎？" : "這一手，你敢跟嗎？")
                 .font(.system(size: 14, weight: .bold)).lineLimit(1).minimumScaleFactor(0.7).padding(.top, 14)
         }
         .foregroundStyle(Theme.ink)

@@ -27,13 +27,13 @@ final class GameFlowUITests: XCTestCase {
     }
 
     private func danger(of label: String) -> Int {
-        // "加 7 分，危險度 2 格，爆炸機率 25%"; fog cards carry no number.
+        // "加 7 分，危險度 2 格，落空機率 25%"; fog cards carry no number.
         guard let r = label.range(of: "危險度 ") else { return 0 }
         return Int(label[r.upperBound...].prefix(while: { $0.isNumber })) ?? 0
     }
 
     private func isResultLabel(_ l: String) -> Bool {
-        ["安全", "爆炸", "保命符擋下", "拆彈成功"].contains { l.hasPrefix($0) }
+        ["安全", "落空", "保命符擋下", "勾銷成功"].contains { l.hasPrefix($0) }
     }
 
     /// Taps a card and waits until the next pair is dealt, or a panel shows up.
@@ -119,7 +119,7 @@ final class GameFlowUITests: XCTestCase {
         add(shot)
     }
 
-    /// Number of pixels close to the peek tag colors (green 安全 / red 會爆) in the top quarter of a card.
+    /// Number of pixels close to the peek tag colors (green 安全 / red 會落空) in the top quarter of a card.
     private func tagPixels(_ card: XCUIElement) -> Int {
         guard let cg = card.screenshot().image.cgImage else { return -1 }
         let w = cg.width, h = cg.height / 4
@@ -161,11 +161,13 @@ final class GameFlowUITests: XCTestCase {
         let app = launch(extra: ["-shop"])
         XCTAssertTrue(app.buttons["shop.next"].waitForExistence(timeout: 10))
         app.buttons["shop.next"].tap()
-        let toast = app.staticTexts["toast"]
+        // The announcement is short; the line it is written on ("toast", then "say") keeps its place.
+        XCTAssertTrue(app.buttons["card.0"].waitForExistence(timeout: 5))
+        let toast = app.staticTexts.matching(NSPredicate(format: "identifier IN {'toast', 'say'}")).firstMatch
         XCTAssertTrue(toast.waitForExistence(timeout: 3))
         let banner = app.descendants(matching: .any)["ruleBanner"]
         XCTAssertTrue(banner.exists)
-        XCTAssertTrue(banner.label.contains("濃霧"))
+        XCTAssertTrue(banner.label.contains("蓋著"))
         XCTAssertFalse(toast.frame.intersects(banner.frame), "toast \(toast.frame) covers banner \(banner.frame)")
         // The toast also stays clear of both cards and the bank button.
         for id in ["card.0", "card.1", "bank"] {
@@ -348,6 +350,10 @@ final class GameFlowUITests: XCTestCase {
     func testFailResultButtonMatrix() throws {
         let app = launch(extra: ["-stage", "3", "-fail"])
         XCTAssertTrue(app.buttons["result.retry"].waitForExistence(timeout: 10))
+        // 2.3: the challenge is the main button, with the picture beside it.
+        XCTAssertTrue(app.buttons["result.challenge"].exists)
+        XCTAssertGreaterThan(app.buttons["result.challenge"].frame.width, 200)
+        XCTAssertTrue(app.descendants(matching: .any)["result.best"].exists)
         for id in ["result.changeLevel", "result.new", "result.retry"] {
             XCTAssertTrue(app.buttons[id].isHittable, id)
         }
@@ -374,12 +380,11 @@ final class GameFlowUITests: XCTestCase {
     func testCrushBossHalvesScoreOnBoom() throws {
         let app = launch(extra: ["-stage", "6", "-value", "40", "-boomPair", "-shield", "0"])
         XCTAssertTrue(app.buttons["card.0"].waitForExistence(timeout: 10))
-        XCTAssertTrue(app.descendants(matching: .any)["ruleBanner"].label.contains("重壓"))
+        XCTAssertTrue(app.descendants(matching: .any)["ruleBanner"].label.contains("減半"))
         app.buttons["card.0"].tap()
-        let toast = app.staticTexts["toast"]
-        XCTAssertTrue(toast.waitForExistence(timeout: 5))
-        XCTAssertTrue(toast.label.contains("分數減半"), toast.label)
-        XCTAssertEqual(app.staticTexts["score"].label, "分數 20")
+        // The score stays; the passing message (3 s) is checked in DuelTests, where no slow computer can miss it.
+        let halved = expectation(for: NSPredicate(format: "label == %@", "分數 20"), evaluatedWith: app.staticTexts["score"])
+        wait(for: [halved], timeout: 15)
         let shot = XCTAttachment(screenshot: app.screenshot())
         shot.name = "crush-toast"
         shot.lifetime = .keepAlways
@@ -408,15 +413,16 @@ final class GameFlowUITests: XCTestCase {
         app.buttons["card.0"].tap()
         let toast = app.staticTexts["toast"]
         XCTAssertTrue(toast.waitForExistence(timeout: 5))
-        XCTAssertTrue(toast.label.contains("拆彈"), toast.label)
+        XCTAssertTrue(toast.label.contains("勾銷"), toast.label)
     }
 
     func testAccessibilityIdentifiersExist() throws {
         let app = launch()
         XCTAssertTrue(app.buttons["card.0"].waitForExistence(timeout: 10))
-        for id in ["card.1", "item.shield", "item.peek", "item.roll", "item.dbl", "bank"] {
+        for id in ["card.1", "item.shield", "item.peek", "item.roll", "bank"] {
             XCTAssertTrue(app.buttons[id].exists, id)
         }
+        XCTAssertFalse(app.buttons["item.dbl"].exists, "only owned items are shown")
         XCTAssertTrue(app.staticTexts["score"].exists)
         XCTAssertTrue(app.descendants(matching: .any)["picks"].exists)
     }
@@ -469,6 +475,47 @@ final class GameFlowUITests: XCTestCase {
             app.buttons["topbar.menu"].tap()
         }
         XCTAssertTrue(app.buttons["rules.close"].waitForExistence(timeout: 3), "the rules panel opens")
+    }
+
+    /// The result first, the system's prompt a few seconds later, and not while the share sheet is open.
+    private func finishARunThatWantsAReview() -> XCUIApplication {
+        let app = launch(extra: ["-reviewAsk", "-picks", "1", "-boomPair", "-shield", "0"])
+        XCTAssertTrue(app.buttons["card.0"].waitForExistence(timeout: 10))
+        _ = pick(app, 0)
+        XCTAssertTrue(app.buttons["fail.end"].waitForExistence(timeout: 6))
+        app.buttons["fail.end"].tap()
+        XCTAssertTrue(app.buttons["result.retry"].waitForExistence(timeout: 6))
+        return app
+    }
+
+    func testReviewPromptComesAfterTheResultWasSeen() {
+        let app = finishARunThatWantsAReview()
+        XCTAssertTrue(app.buttons["result.retry"].isHittable, "the result comes first")
+        sleep(6)
+        screenshot(app, "review-prompt")
+        XCTAssertFalse(app.buttons["result.retry"].isHittable, "the prompt is over the result")
+    }
+
+    func testNoReviewPromptOverTheShareSheet() {
+        let app = finishARunThatWantsAReview()
+        app.buttons["result.share"].tap()
+        sleep(6)
+        screenshot(app, "review-share")
+        XCTAssertTrue(app.otherElements["ActivityListView"].exists || app.navigationBars["UIActivityContentView"].exists)
+    }
+
+    func testReviewAndFeedbackButtonsAreInTheMenu() {
+        let app = launch()
+        XCTAssertTrue(app.buttons["card.0"].waitForExistence(timeout: 10))
+        app.buttons["topbar.menu"].tap()
+        for id in ["rules.review", "rules.feedback"] {
+            XCTAssertTrue(app.buttons[id].waitForExistence(timeout: 5), id)
+            XCTAssertTrue(app.buttons[id].isHittable, id)
+        }
+        screenshot(app, "rules-review")
+        app.buttons["rules.feedback"].tap()          // no Mail on the simulator: the support page opens instead
+        XCTAssertTrue(XCUIApplication(bundleIdentifier: "com.apple.mobilesafari").wait(for: .runningForeground, timeout: 15)
+            || XCUIApplication(bundleIdentifier: "com.apple.mobilemail").state == .runningForeground)
     }
 
     func testSwitchToDailyAndBackKeepsBothRuns() throws {
@@ -748,7 +795,12 @@ final class GameFlowUITests: XCTestCase {
 
     func testOnboardingWalksThreeStepsAlignedThenNeverReturns() throws {
         let app = launch(extra: ["-onboarding"])
-        XCTAssertTrue(any(app, "coach.callout").waitForExistence(timeout: 10), "onboarding opens by itself")
+        XCTAssertTrue(app.buttons["card.0"].waitForExistence(timeout: 10))
+        XCTAssertFalse(any(app, "coach.callout").exists, "2.3: the first launch is the game itself")
+        XCTAssertFalse(app.buttons["item.peek"].exists, "items come after the first stage")
+        openMenu(app)
+        app.buttons["rules.tour"].tap()
+        XCTAssertTrue(any(app, "coach.callout").waitForExistence(timeout: 3))
         for step in 0..<3 {
             assertHighlight(app, step: step)
             XCTAssertTrue(any(app, "coach.text").label.contains("新手導覽 \(step + 1) / 3"), any(app, "coach.text").label)
@@ -780,7 +832,10 @@ final class GameFlowUITests: XCTestCase {
 
     func testOnboardingSkipOnStepOneAndReplayFromMenu() throws {
         let app = launch(extra: ["-onboarding"])
-        XCTAssertTrue(any(app, "coach.callout").waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["card.0"].waitForExistence(timeout: 10))
+        openMenu(app)
+        app.buttons["rules.tour"].tap()
+        XCTAssertTrue(any(app, "coach.callout").waitForExistence(timeout: 3))
         XCTAssertTrue(any(app, "coach.text").label.contains("1 / 3"))
         app.buttons["coach.skip"].tap()
         XCTAssertFalse(any(app, "coach.callout").waitForExistence(timeout: 1.5))
@@ -803,7 +858,10 @@ final class GameFlowUITests: XCTestCase {
         assertHighlight(again, step: 1)
         again.buttons["coach.skip"].tap()
         XCTAssertFalse(any(again, "coach.callout").waitForExistence(timeout: 1.5))
-        XCTAssertTrue(again.buttons["topbar.menu"].isHittable)
+        // The game is back: the menu opens again.
+        screenshot(again, "after-tour")
+        print("MENU \(again.buttons["topbar.menu"].frame) hittable=\(again.buttons["topbar.menu"].isHittable) mode=\(again.buttons.allElementsBoundByIndex.map { "\($0.identifier):\($0.isHittable)" })")
+        openMenu(again)
     }
 
     func testRulesPanelScrollsAndAbandonsInDaily() throws {
@@ -814,7 +872,7 @@ final class GameFlowUITests: XCTestCase {
         XCTAssertTrue(app.buttons["rules.abandon"].waitForExistence(timeout: 3))
         let window = app.windows.firstMatch.frame
         // The buttons are pinned: on screen before any scrolling (iPhone SE too).
-        for id in ["rules.mute", "rules.tour", "rules.level", "rules.records", "rules.abandon", "rules.close"] {
+        for id in ["rules.review", "rules.feedback", "rules.mute", "rules.tour", "rules.level", "rules.records", "rules.abandon", "rules.close"] {
             XCTAssertTrue(app.buttons[id].isHittable, id)
             XCTAssertTrue(window.contains(app.buttons[id].frame), id)
         }

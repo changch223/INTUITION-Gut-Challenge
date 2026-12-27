@@ -10,18 +10,23 @@
 //
 //    直覺力 92 · 天選勝負師        (rated runs only)
 //
-//    https://apps.apple.com/app/id6744003417
+//    換你試試，不用下載：
+//    https://changch223.github.io/intuition/zh-Hant/?c=…&s=share
 //
 //  🟩 cleared, 🟨 stretch, 🟥 failed, ⬜ not reached (endless stages extend the row).
 //
-//  The link is the App Store page itself: one tap to install, and the store picks the reader's own country.
+//  The link is the free web page: the reader plays the same deck at once (or today's daily challenge when this run
+//  cannot be a challenge, e.g. a deck seen before), and the store button waits there.
 //
 
 import Foundation
 
 enum ShareText {
-    /// Appended to every shared result, so a pasted result can turn a reader into an install.
-    static let footer = "https://apps.apple.com/app/id6744003417"
+    /// Appended to every shared result, so a reader can play right away.
+    static func footer(_ link: DuelLink?) -> String {
+        String(localized: "換你試試，不用下載：") + "\n" + (link?.shareURL.absoluteString ?? AppLinks.playPage() + "?s=share")
+    }
+
     static func marksLine(_ marks: [Int]) -> String {
         (0..<max(Rules.STAGES, marks.count)).map { i -> String in
             guard i < marks.count else { return "⬜" }
@@ -33,7 +38,11 @@ enum ShareText {
         }.joined()
     }
 
-    static func make(_ run: RunState) -> String {
+    /// What is shared and copied.
+    static func make(_ run: RunState, link: DuelLink? = nil) -> String { body(run) + "\n\n" + footer(link) }
+
+    /// The result alone, as the result sheet shows it.
+    static func body(_ run: RunState) -> String {
         let cleared = run.marks.filter { $0 > 0 }.count
         let won = run.marks.count >= Rules.STAGES && DailyRecord.isWin(run.marks)
         let daily = run.mode == .daily
@@ -60,6 +69,6 @@ enum ShareText {
         if let gut = run.gut.flatMap(Gut.read) {
             lines.append(String(localized: "直覺力 \(gut.score)") + " · " + gut.type.name)
         }
-        return lines.joined(separator: "\n") + "\n\n" + Self.footer
+        return lines.joined(separator: "\n")
     }
 }

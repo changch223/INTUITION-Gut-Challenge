@@ -49,7 +49,7 @@ struct OverviewTab: View {
         let recent = Array(gut.suffix(14))
         return VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .firstTextBaseline) {
-                Text("直覺力").font(.system(size: 14, weight: .bold)).foregroundStyle(Theme.ink)
+                Text("直覺力").appFont(16, .bold).foregroundStyle(Theme.ink)
                 Spacer()
                 Text("最高 \(GutHistory.best(gut) ?? 0)").font(Theme.number(15)).foregroundStyle(Theme.gold)
                 Text("近 10 局平均 \(GutHistory.average(gut) ?? 0)").font(Theme.number(13)).foregroundStyle(Theme.inkMuted)
@@ -87,7 +87,7 @@ struct OverviewTab: View {
             row(Text("保命符擋下"), String(localized: "\(stats.shields) 次"), id: "shields")
             row(Text("全關超標"), String(localized: "\(stats.allSuper) 次"), id: "allSuper")
         }
-        .font(.system(size: 13))
+        .appFont(15)
         .padding(.horizontal, 12).padding(.vertical, 10)
         .background(Color(hex: 0xF0F1FA), in: RoundedRectangle(cornerRadius: 12))
     }
@@ -141,7 +141,7 @@ struct RecordRow: View {
                 }
                 .frame(height: 6)
                 Text(verbatim: targetText)
-                    .font(.system(size: 11))
+                    .appFont(13)
                     .foregroundStyle(Theme.sheetMuted)
                     .lineLimit(1)
                     .fixedSize()

@@ -29,23 +29,28 @@ final class StoreScreenshotsUITests: XCTestCase {
     func testStoreShotsSimplifiedChinese() { shots(LocalizationUITests.locales[3]) }
     func testStoreShotsTraditionalChinese() { shots(LocalizationUITests.locales[4]) }
     func testStoreShotsHongKong() { shots(LocalizationUITests.locales[5]) }
+    func testStoreShotsGerman() { shots(LocalizationUITests.locales[6]) }
+    func testStoreShotsFrench() { shots(LocalizationUITests.locales[7]) }
+    func testStoreShotsSpanish() { shots(LocalizationUITests.locales[8]) }
+    func testStoreShotsPortuguese() { shots(LocalizationUITests.locales[9]) }
+    func testStoreShotsKorean() { shots(LocalizationUITests.locales[10]) }
 
     /// The raw screens. `-skin.chosen` goes through UserDefaults' argument domain, so every shot wears its own theme
     /// (`-stats sample` has them all open).
     private func shots(_ l: LocalizationUITests.Loc) {
         loc = l
-        let base = ["-seed", "20261116", "-noAds", "-today", "20261116"]
+        let base = ["-seed", "20261116", "-noAds", "-today", "20261116", "-noPrice"]
         func skin(_ name: String) -> [String] { ["-skin.chosen", name] }
 
-        // 1. The 直覺力 of a won daily challenge.
-        var app = launch(base + skin("cobalt") + ["-daily", "-shop", "-stage", "6", "-gut", "high", "-stats", "sample"])
-        if app.buttons["result.endless"].waitForExistence(timeout: 10) { settle(app); shot(app, "1-gut") }
+        // 1. Main screen in the middle of a run: the choice.
+        var app = launch(base + skin("cobalt") + ["-stats", "sample", "-stage", "3", "-value", "31", "-coins", "9", "-streak", "3", "-peeks", "1",
+                                                  "-blessings", "cool,hot,snow"])
+        if app.buttons["card.0"].waitForExistence(timeout: 10) { settle(app); shot(app, "1-main") }
         app.terminate()
 
-        // 2. Main screen in the middle of a run.
-        app = launch(base + skin("sunset") + ["-stats", "sample", "-stage", "3", "-value", "31", "-coins", "9", "-streak", "6", "-peeks", "1",
-                                              "-blessings", "cool,hot,snow"])
-        if app.buttons["card.0"].waitForExistence(timeout: 10) { settle(app); shot(app, "2-main") }
+        // 2. The boldest pick of a won daily challenge, with the button that sends it to a friend.
+        app = launch(base + skin("sunset") + ["-daily", "-shop", "-stage", "6", "-gut", "high", "-stats", "sample"])
+        if app.buttons["result.challenge"].waitForExistence(timeout: 10) { settle(app); shot(app, "2-dare") }
         app.terminate()
 
         // 3. A boss stage (Fog: one card is hidden).
