@@ -7,10 +7,15 @@
 //  (no network, no message configured, form error) leaves the game running without ads loaded. While consent is
 //  unavailable `failed` is true (the fail sheet's ad button says the ad cannot be loaded), and the update is retried
 //  whenever the app becomes active again, at most once per `retryInterval`.
+//  Order at launch: the UMP form where the law asks for one (EEA, UK, Switzerland), then Apple's App Tracking
+//  Transparency alert, then the ads SDK. No ad is requested while the ATT status is undetermined; after any answer,
+//  "do not allow" included, ads load (without the IDFA when not allowed). If iOS could not show the alert, it is asked
+//  again when the app becomes active.
 //  The message itself (GDPR) is configured in the AdMob console, not here.
 //  Debug only: `-umpEEA` makes the simulator look like it is in the EEA and resets the stored consent.
 //
 
+import AppTrackingTransparency
 import Foundation
 import GoogleMobileAds
 import Observation
@@ -66,6 +71,34 @@ final class UMPBackend: ConsentBackend {
     }
 }
 
+/// What ConsentManager needs from App Tracking Transparency, as a protocol so tests can drive it with a fake.
+@MainActor
+protocol TrackingBackend: AnyObject {
+    /// The player has not answered the system alert yet.
+    var undetermined: Bool { get }
+    /// Shows the system alert. `undetermined` may still be true afterwards when iOS could not show it.
+    func request(completion: @escaping () -> Void)
+}
+
+@MainActor
+final class ATTBackend: TrackingBackend {
+    var undetermined: Bool { ATTrackingManager.trackingAuthorizationStatus == .notDetermined }
+
+    func request(completion: @escaping () -> Void) {
+        Task { @MainActor in
+            // iOS shows the alert only while the app is active, and drops it while the UMP form is still closing.
+            try? await Task.sleep(nanoseconds: 600_000_000)
+            for _ in 0..<20 where UIApplication.shared.applicationState != .active {
+                try? await Task.sleep(nanoseconds: 250_000_000)
+            }
+            if UIApplication.shared.applicationState == .active {
+                _ = await ATTrackingManager.requestTrackingAuthorization()
+            }
+            completion()
+        }
+    }
+}
+
 @Observable
 @MainActor
 final class ConsentManager {
@@ -79,22 +112,28 @@ final class ConsentManager {
     private(set) var failed = false
 
     @ObservationIgnored private let backend: ConsentBackend
+    @ObservationIgnored private let tracking: TrackingBackend
     @ObservationIgnored private let enabled: Bool
     @ObservationIgnored private let retryInterval: TimeInterval
     @ObservationIgnored private let now: () -> Date
     @ObservationIgnored private let startAds: () -> Void
     @ObservationIgnored private var started = false
     @ObservationIgnored private var adsStarted = false
+    /// A consent update, the UMP form or the ATT alert is running.
     @ObservationIgnored private var inFlight = false
+    /// The first consent update came back, so the ATT alert may be shown (the UMP form goes first).
+    @ObservationIgnored private var updateFinished = false
     @ObservationIgnored private var lastAttempt = Date.distantPast
     @ObservationIgnored private var observers: [() -> Void] = []
 
     init(backend: ConsentBackend? = nil,
+         tracking: TrackingBackend? = nil,
          enabled: Bool = !AdConfig.suppressed,
          retryInterval: TimeInterval = 30,
          now: @escaping () -> Date = { Date() },
          startAds: (() -> Void)? = nil) {
         self.backend = backend ?? UMPBackend()
+        self.tracking = tracking ?? ATTBackend()
         self.enabled = enabled
         self.retryInterval = retryInterval
         self.now = now
@@ -112,14 +151,21 @@ final class ConsentManager {
     func start() {
         guard enabled, !started else { return }
         started = true
-        // A previous session may already have gathered consent: start at once, and refresh below.
-        if backend.canRequestAds { openAds() }
+        // A previous session may already have gathered both answers: start at once, and refresh below.
+        if adsAllowed { openAds() }
         runUpdate()
     }
 
-    /// The app became active again: a consent check that failed (offline at launch...) is tried again, throttled.
+    /// The app became active again: an ATT alert that iOS could not show is asked again at once, and a consent check
+    /// that failed (offline at launch...) is tried again, throttled.
     func appBecameActive() {
-        guard enabled, started, !inFlight, !canRequestAds, now().timeIntervalSince(lastAttempt) >= retryInterval else { return }
+        guard enabled, started, !inFlight else { return }
+        if updateFinished, backend.canRequestAds, tracking.undetermined {
+            inFlight = true
+            askTracking()
+            return
+        }
+        guard !canRequestAds, now().timeIntervalSince(lastAttempt) >= retryInterval else { return }
         runUpdate()
     }
 
@@ -151,14 +197,29 @@ final class ConsentManager {
     }
 
     private func finishUpdate() {
-        inFlight = false
-        refresh()
+        updateFinished = true
+        askTracking()
     }
+
+    /// Runs with `inFlight` set, and clears it.
+    private func askTracking() {
+        guard tracking.undetermined else {
+            inFlight = false
+            refresh()
+            return
+        }
+        tracking.request { [weak self] in
+            self?.inFlight = false
+            self?.refresh()
+        }
+    }
+
+    private var adsAllowed: Bool { backend.canRequestAds && !tracking.undetermined }
 
     private func refresh() {
         privacyOptionsRequired = backend.privacyOptionsRequired
-        if backend.canRequestAds { openAds() }
-        failed = !backend.canRequestAds
+        if adsAllowed { openAds() }
+        failed = !adsAllowed
         observers.forEach { $0() }
     }
 
