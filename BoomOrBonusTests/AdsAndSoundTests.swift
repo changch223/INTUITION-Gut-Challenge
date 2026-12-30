@@ -85,14 +85,43 @@ final class FakeConsentBackend: ConsentBackend {
 }
 
 @MainActor
+final class FakeTracking: TrackingBackend {
+    var undetermined: Bool
+    /// False: iOS drops the alert and the status stays undetermined.
+    var showsAlert = true
+    /// True: the alert stays open until `answer()`.
+    var holds = false
+    var onRequest: () -> Void = {}
+    private(set) var requests = 0
+    private var pending: (() -> Void)?
+
+    init(undetermined: Bool) { self.undetermined = undetermined }
+
+    func request(completion: @escaping () -> Void) {
+        requests += 1
+        onRequest()
+        pending = completion
+        if !holds { answer() }
+    }
+
+    func answer() {
+        if showsAlert { undetermined = false }
+        let p = pending
+        pending = nil
+        p?()
+    }
+}
+
+@MainActor
 final class AdsAndSoundTests: XCTestCase {
 
     // MARK: - Consent (UMP) with a fake backend
 
     private struct Offline: Error {}
 
-    private func consent(_ backend: FakeConsentBackend, clock: @escaping () -> Date, started: @escaping () -> Void = {}) -> ConsentManager {
-        ConsentManager(backend: backend, enabled: true, retryInterval: 30, now: clock, startAds: started)
+    private func consent(_ backend: FakeConsentBackend, tracking: FakeTracking? = nil,
+                         clock: @escaping () -> Date, started: @escaping () -> Void = {}) -> ConsentManager {
+        ConsentManager(backend: backend, tracking: tracking ?? FakeTracking(undetermined: false), enabled: true, retryInterval: 30, now: clock, startAds: started)
     }
 
     func testConsentFailureIsTheFailedStateAndRetriesOnActivationThrottled() {
@@ -158,11 +187,66 @@ final class AdsAndSoundTests: XCTestCase {
 
     func testConsentManagerDoesNothingWhenDisabled() {
         let backend = FakeConsentBackend()
-        let manager = ConsentManager(backend: backend, enabled: false, startAds: { XCTFail("no ads when suppressed") })
+        let tracking = FakeTracking(undetermined: true)
+        let manager = ConsentManager(backend: backend, tracking: tracking, enabled: false, startAds: { XCTFail("no ads when suppressed") })
         manager.start()
         manager.appBecameActive()
         XCTAssertEqual(backend.updates, 0)
+        XCTAssertEqual(tracking.requests, 0)
         XCTAssertFalse(manager.failed)
+    }
+
+    // MARK: - App Tracking Transparency
+
+    /// An update from 2.2: the consent is stored, the ATT alert was never shown.
+    func testStoredConsentLoadsNoAdsBeforeTheTrackingAnswer() {
+        let backend = FakeConsentBackend()
+        backend.canRequestAds = true
+        let tracking = FakeTracking(undetermined: true)
+        tracking.holds = true
+        tracking.onRequest = { XCTAssertEqual(backend.forms, 1, "the UMP form goes first") }
+        var adsStarted = 0
+        let manager = consent(backend, tracking: tracking, clock: { Date() }, started: { adsStarted += 1 })
+        manager.start()
+        XCTAssertEqual(tracking.requests, 1)
+        XCTAssertFalse(manager.canRequestAds)
+        XCTAssertEqual(adsStarted, 0)
+
+        manager.appBecameActive()                      // the alert closing makes the app active: no second request
+        XCTAssertEqual(tracking.requests, 1)
+
+        tracking.answer()                              // any answer, "do not allow" included
+        XCTAssertTrue(manager.canRequestAds)
+        XCTAssertFalse(manager.failed)
+        XCTAssertEqual(adsStarted, 1)
+    }
+
+    func testTrackingAlertThatCouldNotBeShownIsAskedAgain() {
+        let backend = FakeConsentBackend()
+        let tracking = FakeTracking(undetermined: true)
+        tracking.showsAlert = false
+        var adsStarted = 0
+        let t = Date(timeIntervalSince1970: 1_000)
+        let manager = consent(backend, tracking: tracking, clock: { t }, started: { adsStarted += 1 })
+        manager.start()
+        XCTAssertEqual(adsStarted, 0)
+        XCTAssertFalse(manager.canRequestAds)
+
+        tracking.showsAlert = true
+        manager.appBecameActive()                      // not throttled, and no second consent update
+        XCTAssertEqual(tracking.requests, 2)
+        XCTAssertEqual(backend.updates, 1)
+        XCTAssertEqual(adsStarted, 1)
+    }
+
+    func testTrackingIsAskedEvenWhenTheConsentUpdateFails() {
+        let backend = FakeConsentBackend()
+        backend.updateError = Offline()
+        let tracking = FakeTracking(undetermined: true)
+        let manager = consent(backend, tracking: tracking, clock: { Date() }, started: { XCTFail("no consent, no ads") })
+        manager.start()
+        XCTAssertEqual(tracking.requests, 1)
+        XCTAssertTrue(manager.failed)
     }
 
 

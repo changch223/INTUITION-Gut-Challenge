@@ -7,3 +7,4 @@
 
 "CFBundleDisplayName" = "INTUITION++";
 "NSPhotoLibraryAddUsageDescription" = "「画像を保存」を選んだときに、結果の画像を写真に保存します。";
+"NSUserTrackingUsageDescription" = "興味に合った広告をGoogleが表示するために使います。どちらを選んでも、ゲームの内容は変わりません。";

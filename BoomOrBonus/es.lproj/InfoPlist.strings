@@ -1,2 +1,3 @@
 "CFBundleDisplayName" = "INTUITION++";
 "NSPhotoLibraryAddUsageDescription" = "Guarda la imagen de tu resultado cuando eliges «Guardar imagen».";
+"NSUserTrackingUsageDescription" = "Permite que Google te muestre anuncios acordes con tus intereses. El juego es igual elijas lo que elijas.";

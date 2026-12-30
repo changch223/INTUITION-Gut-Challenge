@@ -7,3 +7,4 @@
 
 "CFBundleDisplayName" = "INTUITION++";
 "NSPhotoLibraryAddUsageDescription" = "Saves your result picture when you choose \"Save Image\".";
+"NSUserTrackingUsageDescription" = "Lets Google show you ads that match your interests. The game plays the same whichever you choose.";

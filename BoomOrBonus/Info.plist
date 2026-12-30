@@ -8,6 +8,8 @@
 	<false/>
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>Saves your result picture when you choose "Save Image".</string>
+	<key>NSUserTrackingUsageDescription</key>
+	<string>Lets Google show you ads that match your interests. The game plays the same whichever you choose.</string>
 	<key>SKAdNetworkItems</key>
 	<array>
 		<dict>

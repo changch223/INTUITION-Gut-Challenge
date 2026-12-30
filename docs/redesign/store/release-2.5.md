@@ -1,4 +1,6 @@
-# Release 2.5 (build 7)
+# Release 2.5 (build 8)
+
+Build 7 was rejected on 2026-12-30 (guideline 5.1.2(i)): the app showed Google's consent form but never asked through App Tracking Transparency. Build 8 asks with ATT at first launch, after the consent form where one is shown and before any ad is requested. The App Privacy label has to say that data is used for tracking.
 
 Five more languages: German (de), French (fr), Spanish (es), Korean (ko), Portuguese for Brazil (pt-BR). Rules, purchase, ads and privacy label are the same as in [release-2.4.md](release-2.4.md). The translations have not been read by a native speaker.
 
@@ -38,7 +40,11 @@ The ? menu has two buttons for everyone: "Write a review" opens the App Store's 
 
 In-app purchase: "Remove Ads" (intuition.removeads, non-consumable). To find it, tap the ? button on the main screen, then "Themes & no ads". It removes the full-screen and banner ads and opens all five themes. Restore is on the same sheet. Coins in the game are earned by playing only; they cannot be bought.
 
-Ads are from Google AdMob: a banner in the shop and result screens, an interstitial between runs (never in a player's first five runs), and optional rewarded ads (two extra picks, or progress towards a theme). In the EEA / UK a Google UMP consent form can appear at first launch.
+Tracking permission (new in build 8): the App Tracking Transparency request appears at the first launch, on the main game screen, a few seconds after the app opens and without any tap. No ad is requested before the user has answered it. If the user chooses "Ask App Not to Track", the app does not get the advertising identifier and the game works the same. iOS shows the request only once per installation: to see it again, delete the app and install it again.
+
+Regional difference: in the EEA, the UK and Switzerland only, Google's consent form (required there by GDPR) is shown first, and the App Tracking Transparency request follows as soon as it is closed. The form does not replace the App Tracking Transparency request. In all other regions the App Tracking Transparency request is the only one shown at launch. The attached video shows the first launch in Europe.
+
+Ads are from Google AdMob: a banner in the shop and result screens, an interstitial between runs (never in a player's first five runs), and optional rewarded ads (two extra picks, or progress towards a theme).
 
 There is no betting, no prize and no real money involved.
 
